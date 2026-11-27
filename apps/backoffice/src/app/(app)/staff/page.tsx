@@ -18,7 +18,8 @@ const rolesHelp: Record<StaffRole, string> = {
   super_admin: "Tout, y compris gérer l'équipe",
   support: "Lire, bloquer un compte, révoquer un téléphone",
   compliance: "Lire, bloquer, suspendre une tontine, trancher les litiges",
-  finance: "Lire (numéros masqués)",
+  finance: "Lire (numéros masqués), commission et factures des boutiques",
+  commerce: "Boutiques, zones et offres seulement : aucun accès aux tontines",
   read_only: "Lire (numéros masqués)",
 };
 

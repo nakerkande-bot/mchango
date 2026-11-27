@@ -1138,7 +1138,7 @@ label.check input {
   width: auto;
 }
 
-/* ---------- Signature nuru-k ---------- */
+/* ---------- Signature ---------- */
 
 .by {
   display: block;
@@ -1338,4 +1338,18 @@ label.check input {
 /* Les ancres ne passent pas sous la barre du haut */
 .card[id] {
   scroll-margin-top: 80px;
+}
+
+/* ---------- Jauge de réservations (offre) ---------- */
+.meter {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
 }

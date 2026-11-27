@@ -64,7 +64,7 @@ export async function apiLogin(email: string, password: string, code: string) {
   return body as { token: string; expiresIn: number; mustChangePassword: boolean; staff: Staff };
 }
 
-export type StaffRole = "super_admin" | "support" | "compliance" | "finance" | "read_only";
+export type StaffRole = "super_admin" | "support" | "compliance" | "finance" | "read_only" | "commerce";
 
 export interface Staff {
   id: string;
@@ -83,6 +83,9 @@ export const CAN = {
   verifyIdentity: ["super_admin", "compliance"] as StaffRole[],
   supportMembers: ["super_admin", "support", "compliance"] as StaffRole[],
   exportData: ["super_admin", "compliance", "finance"] as StaffRole[],
+  manageCommerce: ["super_admin", "compliance", "commerce"] as StaffRole[],
+  billMerchants: ["super_admin", "finance"] as StaffRole[],
+  exportCommerce: ["super_admin", "compliance", "finance", "commerce"] as StaffRole[],
 };
 
 export interface Inbox {

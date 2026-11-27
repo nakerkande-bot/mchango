@@ -16,6 +16,13 @@ Périmètre : les modules **MVP** de la section 8.3 du document de cadrage.
 | Litiges | File (ouverts, clos) ; rejet d'une déclaration ou avis consultatif. |
 | Audit | Journal par chaîne (`global` ou une tontine) ; vérification d'intégrité ; actions de l'équipe. |
 | Équipe | Comptes, rôles, désactivation (super admin). Création avec mot de passe provisoire et QR code 2FA affichés une seule fois. |
+| Achats groupés : vue d'ensemble | Offres ouvertes, réservations, retraits du jour, non-retraits, part des offres qui atteignent leur seuil, ventes retirées et commission du mois, alertes du commerce. |
+| Boutiques | Création, activation, suspension (motif), taux de commission, personnes autorisées (compte existant, par numéro). Mchango ne touche jamais l'argent des achats. |
+| Zones de retrait | Liste fermée par commune : ajout, retrait de la liste. |
+| Offres et commandes | Liste et fiche (paliers, réservations, prix atteint), annulation par l'équipe avec motif (réservations annulées, personne ne paie), suivi des commandes, paiements et retraits, non-retraits. |
+| Factures | Commission mensuelle par boutique, calculée sur les retraits confirmés du mois (fuseau de Lubumbashi) ; émission d'un mois terminé sans doublon ; réglée ou annulée une seule fois ; export CSV. |
+| Rapport de pilote | Seuil atteint, taux de retrait, SMS par acheteur, boutiques (docs/modele-economique.md §6). |
+| Recherche | Un nom, un numéro, un code de retrait, un produit : boutiques, offres, commandes, et pour les autres rôles membres et tontines. |
 
 ## Sécurité
 
@@ -35,6 +42,9 @@ Périmètre : les modules **MVP** de la section 8.3 du document de cadrage.
 | Support | ✓ | ✓ | ✓ | | | | | |
 | Finance | ✓ | masqués (`+243 99 *** **67`) | | | | | ✓ | |
 | Lecture seule | ✓ | masqués | | | | | | |
+| Commerce | commerce seulement | masqués | | | | | commerce | |
+
+**Commerce** : le rôle « Commerce » gère les boutiques, les zones et l'annulation d'une offre, et ne voit **aucune** donnée des tontines ni des membres (l'API refuse tout ce qui n'est pas sous `/admin/commerce`). Le **taux de commission** et les **factures** sont réservés à la Finance et au Super admin. Exports du commerce : Commerce, Conformité, Finance, Super admin.
 
 Les droits sont contrôlés **par l'API**. L'interface ne fait que masquer les boutons inutiles.
 

@@ -17,7 +17,7 @@ import { appendAudit, Db, isUniqueViolation, type Queryable } from '../infra/dat
 import { REDIS } from '../infra/redis.js';
 import { newTotpSecret, openSecret, otpauthUrl, sealSecret, verifyTotp } from './totp.js';
 
-export const STAFF_ROLES = ['super_admin', 'support', 'compliance', 'finance', 'read_only'] as const;
+export const STAFF_ROLES = ['super_admin', 'support', 'compliance', 'finance', 'read_only', 'commerce'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export interface StaffClaims {

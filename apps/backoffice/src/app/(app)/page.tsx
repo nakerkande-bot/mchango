@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { api, CAN, currentStaff, inbox } from "@/lib/api";
 
@@ -71,7 +72,10 @@ function SectionTitle({ title, children }: { title: string; children?: React.Rea
 }
 
 export default async function DashboardPage() {
-  const [d, todo, staff] = await Promise.all([api<Dashboard>("/admin/dashboard"), inbox(), currentStaff()]);
+  const staff = await currentStaff();
+  // Le rôle Commerce n'a pas accès aux tontines : son accueil est le tableau de bord du commerce
+  if (staff.role === "commerce") redirect("/commerce");
+  const [d, todo] = await Promise.all([api<Dashboard>("/admin/dashboard"), inbox()]);
   const c = todo.counts;
   const cases: { label: string; n: number; href: string; icon: IconName }[] = [
     { label: "Suivis en cours", n: c.followUps, href: "/support#suivis", icon: "note" },

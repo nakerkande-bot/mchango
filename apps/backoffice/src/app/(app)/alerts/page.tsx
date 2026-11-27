@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CommerceAlerts } from "@/components/commerce-alerts";
 import { api } from "@/lib/api";
 import { dateTime, methodLabels } from "@/lib/format";
 
@@ -108,6 +109,8 @@ export default async function AlertsPage() {
           </div>
         </div>
       </div>
+
+      <CommerceAlerts />
 
       <section className="card">
         <div className="section-head">

@@ -26,6 +26,7 @@ export const roleLabels: Record<string, string> = {
   compliance: "Conformité",
   finance: "Finance",
   read_only: "Lecture seule",
+  commerce: "Commerce",
 };
 
 export const groupStatus: Record<string, string> = {
@@ -90,3 +91,38 @@ export const frequencyLabels: Record<string, string> = {
   weekly: "Hebdomadaire",
   monthly: "Mensuelle",
 };
+
+/** Commerce : statuts des boutiques, offres, commandes et factures. */
+export const merchantStatus: Record<string, string> = { pending: "À activer", active: "Active", suspended: "Suspendue" };
+export const merchantBadge = (s: string) => (s === "active" ? "badge-ok" : s === "suspended" ? "badge-danger" : "badge-warn");
+
+export const offerStatus: Record<string, string> = {
+  draft: "Brouillon",
+  open: "Ouverte",
+  closed: "Clôturée",
+  cancelled: "Annulée",
+  fulfilled: "Terminée",
+};
+export const offerBadge = (s: string) => (s === "open" ? "badge-ok" : s === "cancelled" ? "badge-danger" : s === "draft" ? "badge-warn" : "");
+
+export const orderStatus: Record<string, string> = {
+  reserved: "Réservée",
+  ready: "À payer et retirer",
+  paid: "Payée, à retirer",
+  picked_up: "Retirée",
+  cancelled: "Annulée",
+  expired: "Non retirée",
+};
+export const orderBadge = (s: string) => (s === "picked_up" ? "badge-ok" : s === "expired" ? "badge-danger" : s === "cancelled" ? "" : "badge-warn");
+
+export const invoiceStatus: Record<string, string> = { issued: "À régler", paid: "Réglée", void: "Annulée" };
+export const invoiceBadge = (s: string) => (s === "paid" ? "badge-ok" : s === "void" ? "" : "badge-warn");
+
+/** 300 → « 3 % », 250 → « 2,5 % ». */
+export const percent = (bps: number) => `${(bps / 100).toString().replace(".", ",")} %`;
+
+/** « 2026-10 » → « octobre 2026 ». */
+export function monthLabel(period: string): string {
+  const [y, m] = period.slice(0, 7).split("-");
+  return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(Number(y), Number(m) - 1, 1)));
+}

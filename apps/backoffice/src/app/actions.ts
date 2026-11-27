@@ -195,3 +195,107 @@ export async function changePassword(_: ActionState, form: FormData) {
     return "Mot de passe changé.";
   });
 }
+
+// ---------- Commerce ----------
+
+/** « 2,5 » (pourcent) → 250 (points de base). */
+const bpsFrom = (form: FormData, name: string) => Math.round(Number(text(form, name).replace(",", ".")) * 100);
+const phoneFrom = (form: FormData, name: string) => text(form, name).replace(/[\s.-]/g, "");
+
+export async function createZone(_: ActionState, form: FormData) {
+  return run(async () => {
+    await api("/admin/commerce/zones", { method: "POST", body: { city: text(form, "city"), commune: text(form, "commune") } });
+    return "Zone ajoutée.";
+  });
+}
+
+export async function setZoneActive(zoneId: string, active: boolean) {
+  return run(async () => {
+    await api(`/admin/commerce/zones/${zoneId}/active`, { method: "POST", body: { active } });
+    return active ? "Zone réactivée." : "Zone retirée de la liste.";
+  });
+}
+
+export async function createMerchant(_: ActionState, form: FormData) {
+  let id: string;
+  try {
+    const r = await api<{ id: string }>("/admin/commerce/merchants", {
+      method: "POST",
+      body: {
+        name: text(form, "name"),
+        zoneId: text(form, "zoneId"),
+        address: text(form, "address"),
+        phone: phoneFrom(form, "phone"),
+        commissionBps: bpsFrom(form, "commission"),
+      },
+    });
+    id = r.id;
+  } catch (e) {
+    if (!(e instanceof ApiError)) throw e;
+    return { error: e.message };
+  }
+  revalidatePath("/", "layout");
+  redirect(`/merchants/${id}`);
+}
+
+export async function setMerchantStatus(
+  merchantId: string,
+  status: "pending" | "active" | "suspended",
+  _: ActionState,
+  form: FormData,
+) {
+  return run(async () => {
+    await api(`/admin/commerce/merchants/${merchantId}/status`, { method: "POST", body: { status, reason: text(form, "reason") } });
+    return status === "active" ? "Boutique activée." : status === "suspended" ? "Boutique suspendue." : "Boutique remise à activer.";
+  });
+}
+
+export async function setCommission(merchantId: string, _: ActionState, form: FormData) {
+  return run(async () => {
+    await api(`/admin/commerce/merchants/${merchantId}/commission`, { method: "POST", body: { commissionBps: bpsFrom(form, "commission") } });
+    return "Taux de commission enregistré : il s'applique aux retraits à venir.";
+  });
+}
+
+export async function addMerchantMember(merchantId: string, _: ActionState, form: FormData) {
+  return run(async () => {
+    await api(`/admin/commerce/merchants/${merchantId}/members`, {
+      method: "POST",
+      body: { phone: phoneFrom(form, "phone"), role: text(form, "role") || "staff" },
+    });
+    return "Personne autorisée ajoutée.";
+  });
+}
+
+export async function removeMerchantMember(merchantId: string, memberId: string) {
+  return run(async () => {
+    await api(`/admin/commerce/merchants/${merchantId}/members/${memberId}/remove`, { method: "POST", body: {} });
+    return "Personne retirée de la boutique.";
+  });
+}
+
+export async function cancelOffer(offerId: string, _: ActionState, form: FormData) {
+  return run(async () => {
+    const r = await api<{ ordersCancelled: number }>(`/admin/commerce/offers/${offerId}/cancel`, {
+      method: "POST",
+      body: { reason: text(form, "reason") },
+    });
+    return `Offre annulée. ${r.ordersCancelled} réservation(s) annulée(s) : personne ne paie.`;
+  });
+}
+
+export async function generateInvoices(_: ActionState, form: FormData) {
+  return run(async () => {
+    const r = await api<{ created: number }>("/admin/commerce/invoices/generate", { method: "POST", body: { month: text(form, "month") } });
+    return r.created === 0
+      ? "Aucune nouvelle facture : rien à facturer ce mois-là, ou déjà émises."
+      : `${r.created} facture(s) émise(s).`;
+  });
+}
+
+export async function settleInvoice(invoiceId: string, status: "paid" | "void", _: ActionState, form: FormData) {
+  return run(async () => {
+    await api(`/admin/commerce/invoices/${invoiceId}/settle`, { method: "POST", body: { status, note: text(form, "note") } });
+    return status === "paid" ? "Facture marquée réglée." : "Facture annulée.";
+  });
+}

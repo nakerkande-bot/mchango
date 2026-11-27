@@ -12,7 +12,10 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const query = new URLSearchParams({ kind: params.get("kind") ?? "" });
   if (params.get("chain")) query.set("chain", params.get("chain")!);
-  const res = await fetch(`${API_URL}/admin/export?${query}`, {
+  // scope=commerce : commandes, retraits, factures, offres (autre point d'accès de l'API)
+  const commerce = params.get("scope") === "commerce";
+  if (commerce && params.get("month")) query.set("month", params.get("month")!);
+  const res = await fetch(`${API_URL}${commerce ? "/admin/commerce/export" : "/admin/export"}?${query}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   }).catch(() => null);

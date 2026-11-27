@@ -30,10 +30,19 @@ export const CAN = {
   supportMembers: ['super_admin', 'support', 'compliance'] as StaffRole[],
   /** Exports CSV : données personnelles hors de l'outil, chaque export est journalisé. */
   exportData: ['super_admin', 'compliance', 'finance'] as StaffRole[],
+  /** Boutiques, zones de retrait, annulation d'une offre. */
+  manageCommerce: ['super_admin', 'compliance', 'commerce'] as StaffRole[],
+  /** Commission et factures des boutiques : décisions financières. */
+  billMerchants: ['super_admin', 'finance'] as StaffRole[],
+  /** Exports CSV du commerce (commandes, retraits, factures). */
+  exportCommerce: ['super_admin', 'compliance', 'finance', 'commerce'] as StaffRole[],
 };
 
 /** Rôles qui voient les numéros de téléphone en entier (les autres les voient masqués). */
 export const SEES_PHONE_NUMBERS: StaffRole[] = ['super_admin', 'support', 'compliance'];
+
+/** Le rôle Commerce ne voit que le commerce : jamais les tontines, les membres ni l'audit des groupes. */
+export const COMMERCE_ONLY_PREFIXES = ['/admin/commerce', '/admin/me'];
 
 type StaffRequest = Request & { staff?: StaffMember };
 
@@ -49,6 +58,9 @@ export class StaffGuard implements CanActivate {
     const [scheme, token] = (request.headers.authorization ?? '').split(' ');
     if (scheme !== 'Bearer' || !token) throw new UnauthorizedException('Connexion requise.');
     request.staff = await this.auth.authenticate(token);
+    if (request.staff.role === 'commerce' && !COMMERCE_ONLY_PREFIXES.some((p) => request.path.startsWith(p))) {
+      throw new ForbiddenException("Votre rôle ne donne accès qu'au commerce.");
+    }
     const roles = this.reflector.getAllAndOverride<StaffRole[] | undefined>(ROLES_KEY, [
       context.getHandler(),
       context.getClass(),

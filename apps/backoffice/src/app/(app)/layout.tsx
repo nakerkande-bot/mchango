@@ -4,7 +4,6 @@ import { Logo } from "@/components/logo";
 import { Nav, type NavSection } from "@/components/nav";
 import { CAN, currentStaff, inbox } from "@/lib/api";
 import { roleLabels } from "@/lib/format";
-import { PUBLISHER } from "@/lib/brand";
 
 const today = () =>
   new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Lubumbashi", weekday: "long", day: "numeric", month: "long" }).format(
@@ -13,18 +12,36 @@ const today = () =>
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   // Sans session valide, api() renvoie vers /login
-  const [staff, todo] = await Promise.all([currentStaff(), inbox()]);
-  const sections: NavSection[] = [
+  const staff = await currentStaff();
+  // Le rôle Commerce ne voit que le commerce : pas d'« À traiter » (support des membres)
+  const commerceOnly = staff.role === "commerce";
+  const todo = commerceOnly ? null : await inbox();
+  const commerceSection: NavSection = {
+    title: "Achats groupés",
+    items: [
+      { href: "/commerce", label: "Vue d'ensemble", icon: "shop" },
+      { href: "/merchants", label: "Boutiques", icon: "shop" },
+      { href: "/offers", label: "Offres", icon: "offer" },
+      { href: "/orders", label: "Commandes", icon: "receipt" },
+      { href: "/invoices", label: "Factures", icon: "receipt" },
+      { href: "/zones", label: "Zones de retrait", icon: "map" },
+      { href: "/report", label: "Rapport de pilote", icon: "chart" },
+    ],
+  };
+  const sections: NavSection[] = commerceOnly
+    ? [commerceSection, { title: "Administration", items: [{ href: "/account", label: "Mon compte", icon: "account" }] }]
+    : [
     {
       title: "Suivi",
       items: [
         { href: "/", label: "Tableau de bord", icon: "dashboard" },
-        { href: "/support", label: "À traiter", icon: "inbox", badge: todo.counts.total },
-        { href: "/disputes", label: "Litiges", icon: "disputes", badge: todo.counts.disputesOpen },
+        { href: "/support", label: "À traiter", icon: "inbox", badge: todo?.counts.total },
+        { href: "/disputes", label: "Litiges", icon: "disputes", badge: todo?.counts.disputesOpen },
         { href: "/alerts", label: "Alertes", icon: "alert" },
         { href: "/ai", label: "Analyse IA", icon: "ai" },
       ],
     },
+    commerceSection,
     {
       title: "Données",
       items: [
@@ -55,7 +72,6 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div>
             Mchango
             <small>Back-office</small>
-            <span className="by">par {PUBLISHER}</span>
           </div>
         </div>
         <Nav sections={sections} />
@@ -74,9 +90,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </aside>
       <div className="content">
         <header className="topbar">
-          <form className="search" action="/users" method="get" role="search">
+          <form className="search" action="/search" method="get" role="search">
             <Icon name="search" size={18} />
-            <input name="q" placeholder="Rechercher un membre (nom ou numéro)…" aria-label="Rechercher un membre" />
+            <input
+              name="q"
+              placeholder={commerceOnly ? "Rechercher une boutique, une offre, un code de retrait…" : "Rechercher un membre, une boutique, une offre, un code…"}
+              aria-label="Recherche"
+            />
           </form>
           <div className="topbar-meta">
             <Icon name="calendar" size={17} />
@@ -89,7 +109,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <main className="main">
           {children}
           <footer className="app-footer">
-            Mchango · par <strong>{PUBLISHER}</strong> · Mchango ne détient, ne transfère et ne garantit aucun fonds.
+            Mchango ne détient, ne transfère et ne garantit aucun fonds.
           </footer>
         </main>
       </div>
