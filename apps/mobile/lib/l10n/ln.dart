@@ -1462,6 +1462,7 @@ const ln = <String, String>{
       "Boutique etalaka, na nsima endimaka. Mchango esimbaka mbongo te.",
   "Paiement déclaré : la boutique doit le confirmer.":
       "Lifuti esakolami: boutique esengeli kondima yango.",
+  "Aucun paiement confirmé pour l'instant.": 'Naino kofuta moko te endimami.',
   "Aucun paiement n'attend votre réponse.":
       "Lifuti moko te ezali kozela eyano na yo.",
   "1 paiement attend votre réponse":

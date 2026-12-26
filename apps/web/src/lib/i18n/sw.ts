@@ -544,6 +544,7 @@ export const SW: Record<string, string> = {
   "Payé : {1} sur {2}": "Wamelipa: {1} kati ya {2}",
   "Objectif : {1}": "Lengo: {1}",
   "{1} (vous)": "{1} (wewe)",
+  "Aucun paiement confirmé pour l'instant.": "Bado hakuna malipo yaliyothibitishwa.",
   "Aucun paiement n'attend votre réponse.": "Hakuna malipo yanayosubiri jibu lako.",
   "1 paiement attend votre réponse": "Malipo 1 yanasubiri jibu lako",
   "{1} paiements attendent votre réponse": "Malipo {1} yanasubiri jibu lako",

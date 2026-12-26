@@ -543,6 +543,7 @@ export const EN: Record<string, string> = {
   "Payé : {1} sur {2}": "Paid: {1} of {2}",
   "Objectif : {1}": "Goal: {1}",
   "{1} (vous)": "{1} (you)",
+  "Aucun paiement confirmé pour l'instant.": "No confirmed payment yet.",
   "Aucun paiement n'attend votre réponse.": "No payment is waiting for your answer.",
   "1 paiement attend votre réponse": "1 payment is waiting for your answer",
   "{1} paiements attendent votre réponse": "{1} payments are waiting for your answer",

@@ -10,6 +10,9 @@ List<String> statusesOf(List<Group> groups) => [
   ...{for (final g in byUrgency(groups)) g.status},
 ];
 
+/// Le tri n'aide qu'à partir de quatre tontines : avant, on les voit toutes d'un coup d'œil.
+bool showsStatusFilter(List<Group> groups) => groups.length > 3 && statusesOf(groups).length > 1;
+
 /// « Toutes », « En cours », « Terminé »… : seulement les statuts que j'ai.
 class GroupStatusFilter extends StatelessWidget {
   const GroupStatusFilter({super.key, required this.statuses, required this.selected, required this.onSelected});
@@ -48,6 +51,7 @@ class GroupStatusFilter extends StatelessWidget {
   );
 }
 
+/// L'essentiel pour reconnaître une tontine : nom, mise, rythme, statut. Le reste est dans la tontine.
 class GroupCard extends StatelessWidget {
   const GroupCard({super.key, required this.group, required this.onTap});
 
@@ -67,65 +71,84 @@ class GroupCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: Brand.mint,
-                    foregroundColor: Brand.green,
-                    child: Text(
-                      g.name.characters.first.toUpperCase(),
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              _GroupMark(group: g),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Nom long ou gros caractères : le statut passe dessous au lieu de déborder
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         Text(
                           g.name,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                         ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            StatusPill(groupStatusLabels[g.status] ?? g.status, color: color, background: bg),
-                            if (g.isPresident)
-                              StatusPill(
-                                t('Président(e)'),
-                                color: Brand.goldDark,
-                                background: Brand.goldLight,
-                                icon: AppIcons.starFill,
-                              ),
-                          ],
-                        ),
+                        StatusPill(groupStatusLabels[g.status] ?? g.status, color: color, background: bg),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const RoundChevron(),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      '${formatAmount(g.contributionAmountMinor, g.currency)} · ${frequencyLabels[g.frequency] ?? g.frequency}',
+                      style: TextStyle(fontSize: 14, color: Brand.muted),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              StatPanel([
-                (frequencyLabels[g.frequency] ?? g.frequency, formatAmount(g.contributionAmountMinor, g.currency)),
-                (t('Membres'), '${g.memberCount}'),
-              ]),
+              const SizedBox(width: 8),
+              Icon(AppIcons.caretRight, size: 18, color: Brand.muted),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Initiale de la tontine, avec une étoile si j'en suis le président.
+class _GroupMark extends StatelessWidget {
+  const _GroupMark({required this.group});
+
+  final Group group;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      CircleAvatar(
+        radius: 22,
+        backgroundColor: Brand.mint,
+        foregroundColor: Brand.green,
+        child: Text(
+          group.name.characters.first.toUpperCase(),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+      ),
+      if (group.isPresident)
+        Positioned(
+          right: -4,
+          bottom: -4,
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: Brand.goldLight,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: Icon(AppIcons.starFill, size: 12, color: Brand.goldDark, semanticLabel: t('Président(e)')),
+          ),
+        ),
+    ],
+  );
 }
 
 /// Tontines en cours d'abord, puis en préparation, puis les autres (terminées, suspendues).

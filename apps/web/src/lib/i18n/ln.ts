@@ -544,6 +544,7 @@ export const LN: Record<string, string> = {
   "Payé : {1} sur {2}": "Bafuti: {1} na {2}",
   "Objectif : {1}": "Mokano: {1}",
   "{1} (vous)": "{1} (yo)",
+  "Aucun paiement confirmé pour l'instant.": "Naino kofuta moko te endimami.",
   "Aucun paiement n'attend votre réponse.": "Lifuti moko te ezali kozela eyano na yo.",
   "1 paiement attend votre réponse": "Lifuti 1 ezali kozela eyano na yo",
   "{1} paiements attendent votre réponse": "Mafuti {1} ezali kozela eyano na yo",

@@ -133,6 +133,12 @@ a.card.open { text-decoration: none; }
 .filters button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--panel); font-size: 15px; }
 .filters [aria-pressed="true"] { background: var(--green); color: #fff; }
 
+/* Une tontine sur l'accueil : une ligne, l'essentiel */
+.card.group { gap: 12px; margin: 10px 0; padding: 12px 14px; }
+.group .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.group .pill { flex: none; margin: 0; }
+.group .mark.star { right: -4px; bottom: -4px; min-width: 22px; height: 22px; padding: 0; background: var(--gold-light); color: var(--gold-dark); }
+
 /* Badges, chiffres, listes */
 .pill { display: inline-block; margin: 0 6px 4px 0; padding: 3px 11px; border-radius: 999px; background: var(--gold-light); color: var(--gold-dark); font-size: 14px; font-weight: 700; }
 .pill.active { background: var(--mint); color: var(--green); }

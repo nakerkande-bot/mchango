@@ -10,17 +10,23 @@ export interface Carnet {
   groups: { groupId: string; name: string; status: string; currency: string; myTurn: { cycleNumber: number; dueDate: string } | null; paidCount: number; paidMinor: number; receivedCount: number; receivedMinor: number; pendingCount: number; goal: { label: string; progressPercent: number; reached: boolean } | null }[];
 }
 
-/** Versé et reçu, dans une monnaie. */
-export function Totals({ total: t }: { total: Carnet["totals"][number] }) {
+/** Versé et reçu, en un seul bloc : une ligne par monnaie utilisée. */
+export function Totals({ totals }: { totals: Carnet["totals"] }) {
+  const used = totals.filter((t) => t.paidMinor > 0 || t.receivedMinor > 0);
+  if (!used.length) return <p className="card">{tr("Aucun paiement confirmé pour l'instant.")}</p>;
   return (
     <dl>
       <div>
         <dt>{tr("J'ai versé")}</dt>
-        <dd>{amount(t.paidMinor, t.currency)}</dd>
+        {used.map((t) => (
+          <dd key={t.currency}>{amount(t.paidMinor, t.currency)}</dd>
+        ))}
       </div>
       <div>
         <dt>{tr("J'ai reçu")}</dt>
-        <dd>{amount(t.receivedMinor, t.currency)}</dd>
+        {used.map((t) => (
+          <dd key={t.currency}>{amount(t.receivedMinor, t.currency)}</dd>
+        ))}
       </div>
     </dl>
   );
@@ -32,9 +38,7 @@ export function CarnetScreen({ go }: { go: (to: string) => void }) {
   return (
     <>
       <h1>{tr("Mon carnet")}</h1>
-      {data.totals.map((t) => (
-        <Totals key={t.currency} total={t} />
-      ))}
+      <Totals totals={data.totals} />
       <p>{tr("Seuls les paiements confirmés comptent. Ce n'est pas un solde : Mchango ne détient aucun fonds.")}</p>
       <h2>{tr("À venir")}</h2>
       {data.upcoming.length === 0 && <p>{tr("Rien à venir.")}</p>}

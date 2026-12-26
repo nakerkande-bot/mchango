@@ -36,7 +36,7 @@ class CarnetScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                 ),
-              for (final t in c.totals) TotalsCard(total: t),
+              if (c.groups.isNotEmpty) TotalsCard(totals: c.totals),
               if (c.groups.isNotEmpty)
                 Card(
                   color: Brand.mint,
@@ -78,48 +78,53 @@ class CarnetScreen extends StatelessWidget {
   }
 }
 
-/// Versé et reçu dans une devise (les francs et les dollars ne s'additionnent pas).
+/// Versé et reçu, en une seule carte : une ligne par devise utilisée
+/// (les francs et les dollars ne s'additionnent pas).
 class TotalsCard extends StatelessWidget {
-  const TotalsCard({super.key, required this.total});
+  const TotalsCard({super.key, required this.totals});
 
-  final CarnetTotal total;
+  final List<CarnetTotal> totals;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Expanded(
-            child: _Amount(
-              icon: AppIcons.arrowUpRight,
-              label: t("J'ai versé"),
-              value: formatAmount(total.paidMinor, total.currency),
-              color: Brand.ink,
-            ),
-          ),
-          Container(width: 1, height: 44, color: Brand.ink.withValues(alpha: 0.08)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _Amount(
-              icon: AppIcons.arrowDownLeft,
-              label: t("J'ai reçu"),
-              value: formatAmount(total.receivedMinor, total.currency),
-              color: Brand.green,
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final used = totals.where((c) => c.paidMinor > 0 || c.receivedMinor > 0).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: used.isEmpty
+            ? Text(t("Aucun paiement confirmé pour l'instant."), style: TextStyle(fontSize: 15, color: Brand.muted))
+            : Row(
+                children: [
+                  Expanded(
+                    child: _Amounts(
+                      icon: AppIcons.arrowUpRight,
+                      label: t("J'ai versé"),
+                      values: [for (final c in used) formatAmount(c.paidMinor, c.currency)],
+                      color: Brand.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _Amounts(
+                      icon: AppIcons.arrowDownLeft,
+                      label: t("J'ai reçu"),
+                      values: [for (final c in used) formatAmount(c.receivedMinor, c.currency)],
+                      color: Brand.green,
+                    ),
+                  ),
+                ],
+              ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class _Amount extends StatelessWidget {
-  const _Amount({required this.icon, required this.label, required this.value, required this.color});
+class _Amounts extends StatelessWidget {
+  const _Amounts({required this.icon, required this.label, required this.values, required this.color});
 
   final IconData icon;
   final String label;
-  final String value;
+  final List<String> values;
   final Color color;
 
   @override
@@ -130,15 +135,23 @@ class _Amount extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: Brand.ink.withValues(alpha: 0.65))),
+          Flexible(
+            child: Text(label, style: TextStyle(color: Brand.muted)),
+          ),
         ],
       ),
-      const SizedBox(height: 4),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
-      ),
+      for (final value in values)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color),
+            ),
+          ),
+        ),
     ],
   );
 }

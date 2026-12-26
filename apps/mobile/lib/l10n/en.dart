@@ -1462,6 +1462,7 @@ const en = <String, String>{
       "The shop checks, then confirms. Mchango never touches the money.",
   "Paiement déclaré : la boutique doit le confirmer.":
       "Payment declared: the shop must confirm it.",
+  "Aucun paiement confirmé pour l'instant.": 'No confirmed payment yet.',
   "Aucun paiement n'attend votre réponse.":
       "No payment is waiting for your answer.",
   "1 paiement attend votre réponse":

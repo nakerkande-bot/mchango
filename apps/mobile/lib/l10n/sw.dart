@@ -1462,6 +1462,7 @@ const sw = <String, String>{
       "Duka linakagua, kisha linathibitisha. Mchango haigusi pesa.",
   "Paiement déclaré : la boutique doit le confirmer.":
       "Malipo yametangazwa: duka linapaswa kuyathibitisha.",
+  "Aucun paiement confirmé pour l'instant.": 'Bado hakuna malipo yaliyothibitishwa.',
   "Aucun paiement n'attend votre réponse.":
       "Hakuna malipo yanayosubiri jibu lako.",
   "1 paiement attend votre réponse":

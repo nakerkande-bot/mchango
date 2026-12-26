@@ -113,7 +113,8 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
   const groups = data && [...data].sort((a, b) => (RANK[a.status] ?? 2) - (RANK[b.status] ?? 2));
   const statuses = [...new Set(groups?.map((g) => g.status))];
   // Un filtre dont le statut n'existe plus (tontine démarrée depuis) ne cache rien
-  const shown = filter && statuses.includes(filter) ? groups?.filter((g) => g.status === filter) : groups;
+  const filterable = (groups?.length ?? 0) > 3 && statuses.length > 1;
+  const shown = filterable && filter && statuses.includes(filter) ? groups?.filter((g) => g.status === filter) : groups;
   const hello = tr("Bonjour {1}", firstName(name));
   const sum = next && amount(next.amountMinor, next.currency);
   const todo = next && (next.kind === "pay" ? tr("Payer {1} à {2}", sum, next.counterpart) : tr("Mon tour : je reçois {1}", sum));
@@ -193,13 +194,17 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
           <Icon name="chevron" />
         </button>
       ))}
-      <div className="heading">
-        <h2>{tr("Mon carnet")}</h2>
-        <button className="link" onClick={() => go("carnet")}>
-          {tr("Tout voir")}
-        </button>
-      </div>
-      {carnet?.totals.map((t) => <Totals key={t.currency} total={t} />)}
+      {carnet && carnet.groups.length > 0 && (
+        <>
+          <div className="heading">
+            <h2>{tr("Mon carnet")}</h2>
+            <button className="link" onClick={() => go("carnet")}>
+              {tr("Tout voir")}
+            </button>
+          </div>
+          <Totals totals={carnet.totals} />
+        </>
+      )}
       <h2>{tr("Mes tontines")}</h2>
       {!groups && <Status error={error} reload={reload} />}
       {groups?.length === 0 && (
@@ -210,7 +215,8 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
           <small>{tr("Seul, épargner prend du temps. Ensemble, chacun reçoit à son tour.")}</small>
         </div>
       )}
-      {statuses.length > 1 && (
+      {/* Le tri n'aide qu'à partir de quatre tontines : avant, on les voit toutes d'un coup d'œil */}
+      {filterable && (
         <div className="filters">
           {[null, ...statuses].map((s) => (
             <button key={s ?? "all"} aria-pressed={(shown === groups ? null : filter) === s} onClick={() => setFilter(s)}>
@@ -220,26 +226,25 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
         </div>
       )}
       {shown?.map((g) => (
-        <button className="card open" key={g.id} onClick={() => go(`g/${g.id}`)}>
-          <div className="line">
+        <button className="card open line group" key={g.id} onClick={() => go(`g/${g.id}`)}>
+          <span className="portrait">
             <Avatar name={g.name} letters={1} />
-            <div>
-              <h3>{g.name}</h3>
+            {g.myRole === "president" && (
+              <span className="mark star" role="img" aria-label={tr("Président(e)")} title={tr("Président(e)")}>
+                <Icon name="starFill" size={12} />
+              </span>
+            )}
+          </span>
+          <span>
+            <span className="title">
+              <b>{g.name}</b>
               <span className={`pill ${g.status}`}>{STATUS[g.status] ?? g.status}</span>
-              {g.myRole === "president" && <span className="pill"><Icon name="starFill" size={14} /> {tr("Président(e)")}</span>}
-            </div>
-            <Icon name="chevron" />
-          </div>
-          <dl>
-            <div>
-              <dt>{FREQUENCY[g.frequency] ?? g.frequency}</dt>
-              <dd>{amount(g.contributionAmountMinor, g.currency)}</dd>
-            </div>
-            <div>
-              <dt>{tr("Membres")}</dt>
-              <dd>{g.memberCount}</dd>
-            </div>
-          </dl>
+            </span>
+            <small>
+              {amount(g.contributionAmountMinor, g.currency)} · {FREQUENCY[g.frequency] ?? g.frequency}
+            </small>
+          </span>
+          <Icon name="chevron" size={18} />
         </button>
       ))}
       <div className="settings">

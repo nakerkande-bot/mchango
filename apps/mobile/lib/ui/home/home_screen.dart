@@ -40,7 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _filter;
 
   /// Un filtre dont le statut n'existe plus (tontine démarrée depuis) ne cache rien.
-  bool _shown(Group g, List<Group> all) => _filter == null || g.status == _filter || !statusesOf(all).contains(_filter);
+  bool _shown(Group g, List<Group> all) =>
+      _filter == null || g.status == _filter || !showsStatusFilter(all) || !statusesOf(all).contains(_filter);
 
   void _refresh() => setState(() => _version++);
 
@@ -258,14 +259,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
-                      for (final t in data.$3!.totals) TotalsCard(total: t),
+                      TotalsCard(totals: data.$3!.totals),
                     ],
                     const SizedBox(height: 24),
                     Text(t('Mes tontines'), style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
                     if (data.$1.isEmpty) const NoGroupYet(),
                     // Ce qui demande une action d'abord : en cours, puis en préparation, puis terminées
-                    if (statusesOf(data.$1).length > 1)
+                    if (showsStatusFilter(data.$1))
                       GroupStatusFilter(
                         statuses: statusesOf(data.$1),
                         selected: _filter,
