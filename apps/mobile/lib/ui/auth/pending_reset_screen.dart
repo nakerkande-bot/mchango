@@ -76,7 +76,7 @@ class _PendingResetScreenState extends State<PendingResetScreen> {
                           backgroundColor: Brand.mint,
                           child: Icon(AppIcons.user, color: Brand.green),
                         ),
-                        title: Text(g.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        title: Text(g.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Text(t('Tontine {name}', {'name': g.groupName})),
                       ),
                     const SizedBox(height: 4),

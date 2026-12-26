@@ -64,7 +64,7 @@ class ProductThumb extends StatelessWidget {
           letter,
           style: TextStyle(
             fontSize: size * 0.46,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: Brand.green,
           ),
         ),
@@ -132,7 +132,7 @@ class SectionCard extends StatelessWidget {
                   title!,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

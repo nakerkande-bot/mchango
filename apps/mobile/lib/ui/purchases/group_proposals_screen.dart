@@ -46,7 +46,7 @@ class GroupProposalsScreen extends StatelessWidget {
                         groupName,
                         style: const TextStyle(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -118,7 +118,7 @@ class _ProposalCard extends StatelessWidget {
                           Text(
                             '${p.title} · ${p.unitLabel}',
                             style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               fontSize: 16,
                             ),
                           ),

@@ -92,7 +92,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(r.fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                                Text(r.fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                                 Text(t('{phone} · tontine {group}', {'phone': r.phone, 'group': r.groupName})),
                               ],
                             ),

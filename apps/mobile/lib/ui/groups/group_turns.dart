@@ -53,7 +53,7 @@ class CurrentCycleCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(color: white, fontSize: 22, height: 1.2, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: white, fontSize: 22, height: 1.2, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -75,7 +75,7 @@ class CurrentCycleCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           t('Payé : {done} sur {total}', {'done': cycle.confirmedCount, 'total': cycle.expectedCount}),
-          style: const TextStyle(color: white, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: white, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -176,7 +176,7 @@ class SwapCard extends StatelessWidget {
                           'a': s.requesterCycleNumber,
                           'b': s.targetCycleNumber,
                         }),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],

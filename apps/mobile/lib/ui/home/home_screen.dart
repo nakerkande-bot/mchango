@@ -161,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 sliver: SliverList.list(
                   children: [
                     if (data.$3?.upcoming.firstOrNull case final step?)
@@ -172,10 +172,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           onOpen: () => _open(context, GroupScreen(groupId: step.groupId)),
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: ToVerifyBanner(count: data.$6, onTap: () => _open(context, const ToVerifyScreen())),
-                    ),
+                    if (data.$6 case final waiting? when waiting > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ToVerifyBanner(
+                          key: const Key('to_verify_banner'),
+                          count: waiting,
+                          onTap: () => _open(context, const ToVerifyScreen()),
+                        ),
+                      ),
                     if (data.$2.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
@@ -190,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               data.$2.length == 1
                                   ? t('{name} demande un nouveau PIN', {'name': data.$2.first.fullName})
                                   : t('{n} demandes de nouveau PIN', {'n': data.$2.length}),
-                              style: const TextStyle(fontWeight: FontWeight.w800),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(t('Vous êtes garant : confirmez seulement après lui avoir parlé.')),
                             trailing: const Icon(AppIcons.caretRight),
@@ -208,28 +213,43 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: HomeActionTile(
-                            icon: DuoIcons.userPlus,
-                            label: t('Rejoindre'),
-                            caption: t('avec un code'),
-                            onTap: () => _open(context, const JoinGroupScreen()),
-                          ),
+                        HomeShortcut(
+                          key: const Key('open_join'),
+                          icon: DuoIcons.userPlus,
+                          label: t('Rejoindre'),
+                          hint: t('avec un code'),
+                          onTap: () => _open(context, const JoinGroupScreen()),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: HomeActionTile(
-                            icon: DuoIcons.plusCircle,
-                            label: t('Créer'),
-                            caption: t('une tontine'),
-                            onTap: () => _open(context, const CreateGroupScreen()),
-                          ),
+                        HomeShortcut(
+                          key: const Key('open_create'),
+                          icon: DuoIcons.plusCircle,
+                          label: t('Créer'),
+                          hint: t('une tontine'),
+                          onTap: () => _open(context, const CreateGroupScreen()),
+                        ),
+                        // Toujours là, même quand rien n'attend
+                        HomeShortcut(
+                          key: const Key('open_to_verify'),
+                          icon: DuoIcons.sealCheck,
+                          label: t('À vérifier'),
+                          hint: data.$6 == 0
+                              ? t("Aucun paiement n'attend votre réponse.")
+                              : t('Voir les paiements qui attendent votre réponse'),
+                          count: data.$6 ?? 0,
+                          onTap: () => _open(context, const ToVerifyScreen()),
+                        ),
+                        HomeShortcut(
+                          key: const Key('open_purchases'),
+                          icon: DuoIcons.basket,
+                          label: t('Achats groupés'),
+                          hint: t('Avec ton groupe, achète moins cher.'),
+                          gold: true,
+                          onTap: () => _open(context, const OffersScreen()),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    PurchasesBanner(onTap: () => _open(context, const OffersScreen())),
                     for (final m in data.$4)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -239,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(AppIcons.storefront, color: Brand.green),
                             title: Text(
                               t('Ma boutique : {name}', {'name': m.name}),
-                              style: const TextStyle(fontWeight: FontWeight.w800),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(t('Encaisser, remettre, publier une offre')),
                             trailing: const Icon(AppIcons.caretRight),

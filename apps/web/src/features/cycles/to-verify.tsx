@@ -11,27 +11,17 @@ import { Action, Status, useLoad } from "@/components/ui-extra";
 const PATH = "/me/payments-to-verify";
 
 /** Entrée « À vérifier » de l'accueil : toujours visible, dorée quand une réponse est attendue. */
-export function ToVerifyEntry({ go }: { go: (to: string) => void }) {
-  const count = useLoad<PaymentToVerify[]>(PATH).data?.length;
+export function useToVerifyCount() {
+  return useLoad<PaymentToVerify[]>(PATH).data?.length;
+}
+
+/** Bandeau de l'accueil : seulement quand un paiement attend ma réponse. */
+export function ToVerifyBanner({ count, go }: { count: number; go: (to: string) => void }) {
   return (
-    <button className={`card open line ${count ? "buy" : ""}`} onClick={() => go("verify")}>
-      <span className="bubble">
-        <Icon name="verify" />
-      </span>
-      <span>
-        <b>{tr("À vérifier")}</b>
-        <small>
-          {count === undefined
-            ? tr("Voir les paiements qui attendent votre réponse")
-            : count === 0
-              ? tr("Aucun paiement n'attend votre réponse.")
-              : count === 1
-                ? tr("1 paiement attend votre réponse")
-                : tr("{1} paiements attendent votre réponse", count)}
-        </small>
-      </span>
-      {!!count && <span className="count">{count}</span>}
-      <Icon name="chevron" />
+    <button className="card open line notice" onClick={() => go("verify")}>
+      <Icon name="verify" size={22} />
+      <b>{count === 1 ? tr("1 paiement attend votre réponse") : tr("{1} paiements attendent votre réponse", count)}</b>
+      <Icon name="chevron" size={18} />
     </button>
   );
 }

@@ -59,7 +59,7 @@ class TontineScoreHero extends StatelessWidget {
                 ? const DuoIconView(DuoIcons.plant, size: 40, color: Colors.white)
                 : Text(
                     '${score.value}',
-                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
                   ),
           ),
           const SizedBox(width: 18),
@@ -70,7 +70,7 @@ class TontineScoreHero extends StatelessWidget {
                 Text(t('Toute la tontine'), style: const TextStyle(color: Colors.white, fontSize: 15)),
                 Text(
                   scoreLook(score).label,
-                  style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.2, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.2, fontWeight: FontWeight.w700),
                 ),
                 if (score.value == null) ...[
                   const SizedBox(height: 4),
@@ -116,7 +116,7 @@ class MemberScoreCard extends StatelessWidget {
               children: [
                 Text(
                   '${score.value}',
-                  style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, color: look.color),
+                  style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, color: look.color),
                 ),
                 Text('/ 100', style: TextStyle(fontSize: 13, color: Brand.muted)),
               ],
@@ -147,7 +147,7 @@ class MyContributionCounts extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$count', style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
+                  Text('$count', style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w600)),
                   Text(label, style: TextStyle(fontSize: 14, color: Brand.muted)),
                 ],
               ),

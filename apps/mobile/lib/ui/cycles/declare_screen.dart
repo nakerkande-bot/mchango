@@ -183,24 +183,30 @@ class _DeclareScreenState extends State<DeclareScreen> {
           const SizedBox(height: 16),
           Text(t('Comment avez-vous payé ?'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.4,
-            children: [
-              for (final (method, icon) in _methods)
-                ChoiceChip(
-                  key: Key('method_$method'),
-                  avatar: Icon(icon),
-                  label: SizedBox(width: double.infinity, child: Text(methodLabels[method]!)),
-                  selected: _method == method,
-                  onSelected: (_) => setState(() => _method = method),
-                ),
-            ],
-          ),
+          // Deux par ligne, assez hauts pour le pouce
+          for (var i = 0; i < _methods.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  for (final (n, (method, icon)) in _methods.skip(i).take(2).indexed) ...[
+                    if (n > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: ChoiceChip(
+                        key: Key('method_$method'),
+                        avatar: Icon(icon),
+                        showCheckmark: false,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                        side: BorderSide(color: _method == method ? Brand.green : Brand.outline),
+                        label: SizedBox(width: double.infinity, child: Text(methodLabels[method]!)),
+                        selected: _method == method,
+                        onSelected: (_) => setState(() => _method = method),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
           if (_method != null && _method != 'cash') ...[
             OutlinedButton.icon(
@@ -245,7 +251,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
                 details: [t('Président'), president.phone],
               )
             else ...[
-              Text(t('Touchez la personne qui a vu :'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(t('Touchez la personne qui a vu :'), style: const TextStyle(fontWeight: FontWeight.w600)),
               PersonPicker(people: witnesses, selected: _witnessId, onPick: (id) => setState(() => _witnessId = id)),
             ],
             if (witnesses.isEmpty)
@@ -297,7 +303,7 @@ class _SmsCheck extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t('ID trouvé : {id}', {'id': sms.txId}), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(t('ID trouvé : {id}', {'id': sms.txId}), style: const TextStyle(fontWeight: FontWeight.w600)),
             line(
               amountOk,
               amountOk

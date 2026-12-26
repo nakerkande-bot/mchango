@@ -25,7 +25,7 @@ export function PaymentsToConfirm({ group, show, changed }: { group: Group; show
           key={p.contributionId}
           name={p.payer.fullName}
           photo={photo(p.payer.membershipId)}
-          title={`${p.payer.fullName} → ${p.receiver.fullName}`}
+          title={tr("{1} à {2}", p.payer.fullName, p.receiver.fullName)}
           value={50}
           tone={p.status === "disputed" ? "low" : ""}
           details={[

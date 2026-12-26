@@ -14,64 +14,36 @@ import 'cycle_screen.dart';
 class ToVerifyBanner extends StatelessWidget {
   const ToVerifyBanner({super.key, required this.count, required this.onTap});
 
-  /// null : le nombre n'a pas pu être chargé.
-  final int? count;
+  final int count;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final waiting = (count ?? 0) > 0;
-    return Material(
-      color: waiting ? Brand.goldLight : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: waiting ? Brand.goldDark : Brand.outline, width: waiting ? 1.5 : 1),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('open_to_verify'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              RoundIcon(
-                DuoIcons.sealCheck,
-                color: waiting ? Brand.goldDark : Brand.green,
-                background: waiting ? Colors.white : Brand.mint,
+  Widget build(BuildContext context) => Material(
+    color: Brand.goldLight,
+    borderRadius: BorderRadius.circular(16),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            const Icon(AppIcons.sealCheck, size: 22, color: Brand.goldDark),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                count == 1
+                    ? t('1 paiement attend votre réponse')
+                    : t('{n} paiements attendent votre réponse', {'n': count}),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t('À vérifier'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                    Text(switch (count) {
-                      null => t('Voir les paiements qui attendent votre réponse'),
-                      0 => t("Aucun paiement n'attend votre réponse."),
-                      1 => t('1 paiement attend votre réponse'),
-                      final n => t('{n} paiements attendent votre réponse', {'n': n}),
-                    }, style: TextStyle(color: Brand.ink.withValues(alpha: 0.7))),
-                  ],
-                ),
-              ),
-              if (waiting) ...[
-                Container(
-                  constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Brand.goldDark, borderRadius: BorderRadius.circular(15)),
-                  child: Text('$count', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-                ),
-                const SizedBox(width: 8),
-              ],
-              const Icon(AppIcons.caretRight),
-            ],
-          ),
+            ),
+            const Icon(AppIcons.caretRight, size: 18, color: Brand.goldDark),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Menu « À vérifier » : les paiements qui attendent ma réponse, toutes tontines confondues (spec/cycles.md).
@@ -153,7 +125,7 @@ class ToVerifyScreen extends StatelessWidget {
       ],
       pill: StatusPill(style.label, icon: style.icon, color: style.color, background: style.background),
       children: [
-        Text(_question(v), style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(_question(v), style: const TextStyle(fontWeight: FontWeight.w600)),
         switch (p.myAction) {
           'validate' => BusyButton(label: t('Je valide'), icon: AppIcons.sealCheck, onPressed: answer),
           'witness' => BusyButton(label: t("J'ai vu la remise"), icon: AppIcons.eye, onPressed: answer),

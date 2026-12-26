@@ -30,7 +30,7 @@ class MerchantScreen extends StatelessWidget {
             indicatorColor: Brand.green,
             indicatorWeight: 3,
             dividerColor: Brand.outline,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w800),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w600),
             tabs: [
               Tab(key: const Key('tab_counter'), text: t('Comptoir')),
               Tab(key: const Key('tab_offers'), text: t('Mes offres')),
@@ -146,7 +146,7 @@ class _CounterTabState extends State<_CounterTab> {
                         leading: ProductThumb(o.title, size: 46),
                         title: Text(
                           '${o.pickupCode} · ${o.pickupName}',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
                           '${o.title} · ${o.quantity} ${o.unitLabel} · ${formatAmount(o.amountDueMinor, o.currency)}',

@@ -125,7 +125,7 @@ class _ReserveSheetState extends State<ReserveSheet> {
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 38,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Brand.green,
                         ),
                       ),
@@ -153,7 +153,7 @@ class _ReserveSheetState extends State<ReserveSheet> {
                   }),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),

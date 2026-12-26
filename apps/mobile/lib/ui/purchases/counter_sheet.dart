@@ -133,7 +133,7 @@ class _CounterSheetState extends State<CounterSheet> {
                   t('Le client dit avoir payé : vérifiez avant de confirmer.'),
                   style: const TextStyle(
                     color: Brand.warning,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -144,7 +144,7 @@ class _CounterSheetState extends State<CounterSheet> {
                   ].join(' · '),
                   key: const Key('declared_payment'),
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),
@@ -203,7 +203,7 @@ class _CounterSheetState extends State<CounterSheet> {
                     t('Paiement confirmé.'),
                     style: const TextStyle(
                       color: Brand.success,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

@@ -49,7 +49,7 @@ class FrequencyPicker extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                           Text(caption, style: TextStyle(fontSize: 14, color: Brand.muted)),
                         ],
                       ),

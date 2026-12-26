@@ -88,7 +88,7 @@ class NetworkScreen extends StatelessWidget {
         SectionTitle(t('Membres recommandés')),
         for (final r in n.recommendations)
           _box([
-            Text(r.fullName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+            Text(r.fullName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
             Align(alignment: Alignment.centerLeft, child: ScorePill(r.score)),
             Text(t('Recommandé par « {name} »', {'name': r.tontine}), style: muted),
             BusyButton(label: t('Accepter'), onPressed: then(() => api.decideRecommendation(r.id, 'approve'))),
@@ -131,7 +131,7 @@ class NetworkScreen extends StatelessWidget {
         for (final r in n.sent)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('${r.fullName} → ${r.tontine}'),
+            title: Text('${r.fullName} · ${r.tontine}'),
             subtitle: Text(switch (r.status) {
               'joined' => t('A rejoint la tontine'),
               'declined' => t("N'a pas abouti"),
@@ -157,7 +157,7 @@ class NetworkScreen extends StatelessWidget {
     return _card(o, [
       if (o.presidentPhone != null) ...[
         Text(t('Président(e) : {name}', {'name': o.presidentName ?? ''})),
-        SelectableText(o.presidentPhone!, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        SelectableText(o.presidentPhone!, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       ],
       if (group.isPresident) ...[
         BusyButton(
@@ -198,7 +198,7 @@ class NetworkScreen extends StatelessWidget {
   ) {
     final services = Services.of(context);
     return _box([
-      Text(o.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+      Text(o.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
       Text('${o.tontine} · ${formatDateTime(o.endsAt)}', style: TextStyle(color: Brand.muted)),
       TextButton(
         onPressed: () =>
@@ -214,7 +214,7 @@ class NetworkScreen extends StatelessWidget {
   }
 
   Widget _card(OtherTontine o, List<Widget> actions) => _box([
-    Text(o.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+    Text(o.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
     Align(alignment: Alignment.centerLeft, child: ScorePill(o.score)),
     Text(t('{n} membres', {'n': o.memberCount}), style: TextStyle(color: Brand.muted)),
     ...actions,

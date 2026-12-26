@@ -10,7 +10,7 @@ import { Approvals } from "@/features/auth/approvals";
 import { AttestationScreen } from "@/features/attestations/attestation";
 import { BiometricSetting } from "@/features/auth/biometric";
 import { type Carnet, CarnetScreen, Totals } from "@/features/carnet/carnet";
-import { ToVerify, ToVerifyEntry } from "@/features/cycles/to-verify";
+import { ToVerify, ToVerifyBanner, useToVerifyCount } from "@/features/cycles/to-verify";
 import { Feedback } from "@/features/feedback/feedback";
 import { GroupScreen } from "@/features/groups/group";
 import { HistoryScreen } from "@/features/history/history";
@@ -107,6 +107,7 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
   const { data, error, reload } = useLoad<Group[]>("/groups");
   const shops = useLoad<{ id: string; name: string }[]>("/me/merchants");
   const carnet = useLoad<Carnet>("/me/carnet").data;
+  const waiting = useToVerifyCount();
   const photo = useMyPhoto();
   const [filter, setFilter] = useState<string | null>(null);
   const next = carnet?.upcoming[0];
@@ -143,8 +144,11 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
               <Icon name={next.kind === "pay" ? "pay" : "receive"} />
             </span>
             <div>
-              <h2>{todo}</h2>
-              <small>{tr("{1} · tour {2} · {3} {4}", next.groupName, next.cycleNumber, next.late ? tr("en retard depuis le") : "le", date(next.dueDate))}</small>
+              <small>{next.kind === "pay" ? tr("À payer à {1}", next.counterpart) : tr("Mon tour de recevoir")}</small>
+              <b className="sum">{sum}</b>
+              <small>
+                {next.groupName} · {next.late ? tr("en retard depuis le {1}", date(next.dueDate)) : tr("le {1}", date(next.dueDate)).replace(" ", "\u00a0")}
+              </small>
             </div>
           </div>
           <button className="primary" onClick={() => go(`g/${next.groupId}`)}>
@@ -152,36 +156,41 @@ function Groups({ name, go, lock, signOut }: { name: string; go: (to: string) =>
           </button>
         </section>
       )}
-      <ToVerifyEntry go={go} />
+      {!!waiting && <ToVerifyBanner count={waiting} go={go} />}
       <Approvals />
       <Recommendations go={go} />
       {data && <Invitations groups={data} go={go} />}
-      <div className="pair" style={{ marginTop: 14 }}>
-        <button className="tile" onClick={() => go("join")}>
+      <nav className="shortcuts">
+        <button onClick={() => go("join")} aria-label={`${tr("Rejoindre")}, ${tr("avec un code")}`}>
           <span className="bubble">
             <Icon name="join" />
           </span>
-          <b>{tr("Rejoindre")}</b>
-          <small>{tr("avec un code")}</small>
+          {tr("Rejoindre")}
         </button>
-        <button className="tile" onClick={() => go("new")}>
+        <button onClick={() => go("new")} aria-label={`${tr("Créer")}, ${tr("une tontine")}`}>
           <span className="bubble">
             <Icon name="plus" />
           </span>
-          <b>{tr("Créer")}</b>
-          <small>{tr("une tontine")}</small>
+          {tr("Créer")}
         </button>
-      </div>
-      <button className="card open buy line" onClick={() => go("offers")}>
-        <span className="bubble">
-          <Icon name="basket" />
-        </span>
-        <span>
-          <b>{tr("Achats groupés")}</b>
-          <small>{tr("Avec ton groupe, achète moins cher.")}</small>
-        </span>
-        <Icon name="chevron" />
-      </button>
+        {/* Toujours là, même quand rien n'attend */}
+        <button
+          onClick={() => go("verify")}
+          aria-label={`${tr("À vérifier")}, ${waiting === 0 ? tr("Aucun paiement n'attend votre réponse.") : tr("Voir les paiements qui attendent votre réponse")}`}
+        >
+          <span className="bubble">
+            <Icon name="verify" />
+            {!!waiting && <span className="count">{waiting}</span>}
+          </span>
+          {tr("À vérifier")}
+        </button>
+        <button className="gold" onClick={() => go("offers")} aria-label={`${tr("Achats groupés")}, ${tr("Avec ton groupe, achète moins cher.")}`}>
+          <span className="bubble">
+            <Icon name="basket" />
+          </span>
+          {tr("Achats groupés")}
+        </button>
+      </nav>
       {shops.data?.map((m) => (
         <button className="card open line" key={m.id} onClick={() => go(`m/${m.id}`)}>
           <span className="bubble">

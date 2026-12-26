@@ -26,7 +26,7 @@ class GroupHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(g.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15)),
+          Text(g.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.15)),
           if (g.presidentFeeBps > 0)
             Text(
               '${t('Part du président')} · ${g.presidentFeeBps ~/ 100} %',
@@ -168,7 +168,7 @@ class GroupPurchasesCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t('Achats groupés'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text(t('Achats groupés'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   Text(
                     t('Avec ton groupe, achète moins cher.'),
                     style: TextStyle(color: Brand.ink.withValues(alpha: 0.7)),

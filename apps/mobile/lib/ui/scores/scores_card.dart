@@ -76,7 +76,7 @@ class _ScoresCardState extends State<ScoresCard> {
             child: Text(t('Seul le président voit le score des autres membres.'), style: muted),
           ),
         const SizedBox(height: 18),
-        Text(t('Vos cotisations'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        Text(t('Vos cotisations'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
         MyContributionCounts(scores),
         ExpansionTile(
@@ -85,7 +85,7 @@ class _ScoresCardState extends State<ScoresCard> {
           childrenPadding: const EdgeInsets.only(bottom: 12),
           shape: const Border(),
           trailing: const Icon(AppIcons.caretUpDown, size: 20),
-          title: Text(t('Comment le score est calculé'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(t('Comment le score est calculé'), style: const TextStyle(fontWeight: FontWeight.w600)),
           children: [
             Text(
               t(

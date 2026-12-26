@@ -1513,4 +1513,10 @@ const sw = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Kisha {name} atasema « Nimepokea » atakapopewa pesa.",
   "Oui, j'ai l'argent": "Ndiyo, nina pesa",
   "Paiement marqué. {name} doit maintenant confirmer.": "Malipo yameandikwa. Sasa {name} lazima athibitishe.",
+  'À payer à {name}':
+      'Kulipa kwa {name}',
+  'Mon tour de recevoir':
+      'Zamu yangu ya kupokea',
+  '{payer} à {receiver}':
+      '{payer} kwa {receiver}',
 };

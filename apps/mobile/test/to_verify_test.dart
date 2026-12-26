@@ -25,7 +25,10 @@ void main() {
     var list = <Object>[];
     final s = server(() => list)..on('GET', '/groups', (_, _) => <Object>[]);
     await show(tester, s, const HomeScreen());
-    expect(find.text("Aucun paiement n'attend votre réponse."), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel("À vérifier, Aucun paiement n'attend votre réponse."), findsOneWidget);
+    expect(find.byKey(const Key('to_verify_banner')), findsNothing);
+    semantics.dispose();
 
     list = [toVerify('confirm'), toVerify('validate')];
     await tester.tap(find.byKey(const Key('open_to_verify')));
@@ -33,6 +36,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('2 paiements attendent votre réponse'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('open_to_verify')), matching: find.text('2')), findsOneWidget);
   });
 
   testWidgets('bénéficiaire : on lui dit de regarder son compte, puis on ouvre le tour', (tester) async {

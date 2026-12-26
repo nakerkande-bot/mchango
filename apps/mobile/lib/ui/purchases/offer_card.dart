@@ -25,7 +25,7 @@ class OfferPrice extends StatelessWidget {
           formatAmount(o.displayPriceMinor, o.currency),
           style: TextStyle(
             fontSize: large ? 32 : 21,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.5,
             color: Brand.green,
           ),
@@ -81,7 +81,7 @@ class OfferProgress extends StatelessWidget {
             'threshold': o.thresholdUnits,
             'unit': o.unitLabel,
           }),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
         ClipRRect(
@@ -171,7 +171,7 @@ class OfferCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               height: 1.2,
                             ),
                           ),

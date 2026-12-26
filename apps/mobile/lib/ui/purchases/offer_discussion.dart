@@ -193,7 +193,7 @@ class _Bubble extends StatelessWidget {
                   Flexible(
                     child: Text(
                       m.mine ? t('Vous') : m.authorName,
-                      style: TextStyle(fontWeight: FontWeight.w800, color: m.fromMerchant ? Brand.goldDark : Brand.ink),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: m.fromMerchant ? Brand.goldDark : Brand.ink),
                     ),
                   ),
                 ],

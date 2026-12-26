@@ -238,7 +238,7 @@ Résumé personnel, toutes tontines confondues, pour le membre connecté :
 
 Ce sont des montants constatés entre membres, pas un solde : Mchango ne détient aucun fonds.
 
-Sur l'accueil (mobile et web), l'essentiel seulement : le carnet tient en **un bloc**, sans les devises qui n'ont aucun mouvement (« Aucun paiement confirmé pour l'instant. » s'il n'y en a aucun). Une tontine tient en **une carte basse** : nom, mise, rythme, statut, et une étoile si j'en suis le président. Le tri par statut n'apparaît qu'à partir de **quatre** tontines.
+Sur l'accueil (mobile et web), l'essentiel seulement. En haut, le **prochain paiement** ou mon tour : à qui, le montant en grand, la tontine et la date. Puis quatre **raccourcis** sur une ligne : Rejoindre, Créer, À vérifier, Achats groupés. « À vérifier » est toujours là ; une pastille donne le nombre de réponses attendues, et un bandeau doré s'ajoute seulement quand il y en a. le carnet tient en **un bloc**, sans les devises qui n'ont aucun mouvement (« Aucun paiement confirmé pour l'instant. » s'il n'y en a aucun). Une tontine tient en **une carte basse** : nom, mise, rythme, statut, et une étoile si j'en suis le président. Le tri par statut n'apparaît qu'à partir de **quatre** tontines.
 
 ## Journal (chaîne du groupe)
 

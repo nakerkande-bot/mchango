@@ -103,7 +103,7 @@ class _MerchantOffersTabState extends State<MerchantOffersTab> {
                               child: Text(
                                 '${o.title} · ${o.unitLabel}',
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 16,
                                 ),
                               ),

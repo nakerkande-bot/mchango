@@ -63,13 +63,13 @@ class PurchaseInvitationCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   t('{name} vous invite à acheter', {'name': p.proposedByName}),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(p.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(p.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           Text(
             t('Groupe : {name} · fin le {date}', {
               'name': invitation.groupName,

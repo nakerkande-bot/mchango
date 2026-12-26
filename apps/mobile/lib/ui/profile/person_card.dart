@@ -127,7 +127,7 @@ class PersonCard extends StatelessWidget {
                       children: [
                         Text(
                           title ?? name,
-                          style: const TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w600),
                         ),
                         for (final d in details) Text(d, style: TextStyle(fontSize: 14, color: Brand.muted)),
                         if (pill != null) ...[const SizedBox(height: 6), pill!],

@@ -114,7 +114,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
                 key: const Key('photo_removed'),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(color: Brand.goldLight, borderRadius: BorderRadius.circular(16)),
-                child: Text(removed, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.35)),
+                child: Text(removed, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35)),
               ),
               const SizedBox(height: 16),
             ],
@@ -122,7 +122,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
               Text(
                 t('Ajoutez votre photo'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
             ],

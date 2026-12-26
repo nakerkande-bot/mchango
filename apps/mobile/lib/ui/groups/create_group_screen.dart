@@ -131,7 +131,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     if (i > 0)
                       TextSpan(
                         text: formatAmount(amount * (max - 1), _currency),
-                        style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.green),
+                        style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.green),
                       ),
                     TextSpan(text: part),
                   ],
@@ -352,7 +352,7 @@ class _CategoryTile extends StatelessWidget {
     child: ListTile(
       selected: selected,
       leading: Icon(icon, color: Brand.green),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       trailing: selected ? const Icon(AppIcons.checkCircleFill, color: Brand.green) : null,
       onTap: onTap,
@@ -377,7 +377,7 @@ class _Section extends StatelessWidget {
           child: Text(
             title.toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: Brand.green, fontWeight: FontWeight.w800, letterSpacing: 1.1),
+                ?.copyWith(color: Brand.green, fontWeight: FontWeight.w600, letterSpacing: 1.1),
           ),
         ),
         ...children,

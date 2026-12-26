@@ -93,7 +93,7 @@ class PresidentFeeCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     t('Part du président : {amount}', {'amount': formatAmount(fee.amountMinor, currency)}),
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -108,7 +108,7 @@ class PresidentFeeCard extends StatelessWidget {
               children: [
                 Icon(icon, color: color),
                 const SizedBox(width: 6),
-                Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+                Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
               ],
             ),
             if (_iPay && (p == null || p.status == 'rejected')) ...[

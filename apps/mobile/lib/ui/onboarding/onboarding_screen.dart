@@ -229,7 +229,7 @@ class _LanguageButton extends StatelessWidget {
                     language.label.toUpperCase(),
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                       color: Brand.green,
                     ),
@@ -239,7 +239,7 @@ class _LanguageButton extends StatelessWidget {
                     hello,
                     style: const TextStyle(
                       fontSize: 22,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                       height: 1.25,
                     ),

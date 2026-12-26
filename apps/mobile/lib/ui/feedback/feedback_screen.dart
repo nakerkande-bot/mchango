@@ -65,7 +65,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             onChanged: (v) => setState(() => _groupId = v),
           ),
           const SizedBox(height: 20),
-          Text(t('Votre note (facultatif)'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(t('Votre note (facultatif)'), style: const TextStyle(fontWeight: FontWeight.w600)),
           Row(
             children: [
               for (var i = 1; i <= 5; i++)

@@ -71,7 +71,7 @@ Erreurs : `400` entrée invalide, `401` pas de session, `403` pas le droit, `404
 
 Mêmes fonctions des deux côtés. « Mes commandes » : changer la quantité ou annuler tant que l'offre est ouverte ; « J'ai payé » après la clôture. « Ma boutique » : publier ou retirer une offre, encaisser, remettre. Si le client a déclaré son paiement, la boutique voit le moyen et l'ID, vérifie, puis confirme. Côté web : `apps/web/src/features/purchases/`.
 
-Écrans dans `apps/mobile/lib/ui/purchases/`, client dans `apps/mobile/lib/api/purchases_api.dart`. Entrée « Achats groupés » en tête de l'accueil ; « Ma boutique » n'apparaît que pour les employés d'une boutique ; « Achats proposés » depuis l'écran d'un groupe. Sur la fiche d'une offre : les photos en haut (on les fait défiler du doigt), la discussion en bas. À la création d'une offre, la boutique prend ou choisit ses photos (réduites à 1280 px pour économiser la data) ; elles sont envoyées avant la publication.
+Écrans dans `apps/mobile/lib/ui/purchases/`, client dans `apps/mobile/lib/api/purchases_api.dart`. Entrée « Achats groupés » dans les raccourcis de l'accueil ; « Ma boutique » n'apparaît que pour les employés d'une boutique ; « Achats proposés » depuis l'écran d'un groupe. Sur la fiche d'une offre : les photos en haut (on les fait défiler du doigt), la discussion en bas. À la création d'une offre, la boutique prend ou choisit ses photos (réduites à 1280 px pour économiser la data) ; elles sont envoyées avant la publication.
 
 ## Pas encore fait
 

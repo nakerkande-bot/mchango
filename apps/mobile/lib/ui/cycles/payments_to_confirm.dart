@@ -80,7 +80,7 @@ class _PaymentsToConfirmState extends State<PaymentsToConfirm> {
     return PersonCard(
       name: p.payerName,
       photo: photo,
-      title: '${p.payerName} → ${p.receiverName}',
+      title: t('{payer} à {receiver}', {'payer': p.payerName, 'receiver': p.receiverName}),
       ring: 50,
       color: style.color,
       track: style.background,

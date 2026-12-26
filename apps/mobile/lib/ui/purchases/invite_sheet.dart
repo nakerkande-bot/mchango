@@ -86,7 +86,7 @@ class InviteSheet extends StatelessWidget {
                 ),
                 title: Text(
                   t('Partager via WhatsApp'),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 trailing: const Icon(AppIcons.caretRight),
                 onTap: () => _whatsApp(context),
@@ -95,7 +95,7 @@ class InviteSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               t('Proposer à un de mes groupes'),
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             Flexible(
@@ -126,7 +126,7 @@ class InviteSheet extends StatelessWidget {
                               title: Text(
                                 g.name,
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               trailing: const Icon(AppIcons.paperPlaneTiltLine),

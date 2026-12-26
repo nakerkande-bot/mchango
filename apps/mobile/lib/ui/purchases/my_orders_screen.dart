@@ -135,7 +135,7 @@ class _OrderCard extends StatelessWidget {
                       '${o.title} · ${o.quantity} ${o.unitLabel}',
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         height: 1.25,
                       ),
                     ),
@@ -167,7 +167,7 @@ class _OrderCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               amount,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
           ],
           if (o.pickupCode != null) ...[
@@ -215,7 +215,7 @@ class _OrderCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               t('Paiement déclaré : la boutique doit le confirmer.'),
-              style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600),
             ),
           ],
           if (o.canChange) ...[
@@ -281,7 +281,7 @@ class _PickupTicket extends StatelessWidget {
           key: const Key('pickup_code'),
           style: const TextStyle(
             fontSize: 34,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: 4,
             color: Brand.green,
           ),
@@ -289,7 +289,7 @@ class _PickupTicket extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           t('Au nom de {name}', {'name': order.pickupName}),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ],
     ),

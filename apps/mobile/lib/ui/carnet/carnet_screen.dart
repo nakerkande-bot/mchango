@@ -43,7 +43,7 @@ class CarnetScreen extends StatelessWidget {
                   child: ListTile(
                     key: const Key('open_attestation'),
                     leading: const Icon(AppIcons.sealCheck, color: Brand.green),
-                    title: Text(t('Attestation de régularité'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    title: Text(t('Attestation de régularité'), style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(t('Montrez vos paiements à temps à une IMF ou une coopec.')),
                     trailing: const Icon(AppIcons.caretRight),
                     onTap: () => Navigator.push(
@@ -148,7 +148,7 @@ class _Amounts extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: color),
             ),
           ),
         ),
@@ -178,7 +178,7 @@ class StepTile extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         leading: CircleAvatar(backgroundColor: bg, foregroundColor: color, child: Icon(icon)),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(t('{group} · tour {n} · {when}', {'group': s.groupName, 'n': s.cycleNumber, 'when': when})),
         trailing: const Icon(AppIcons.caretRight),
         onTap: () => Navigator.push(
@@ -224,7 +224,7 @@ class _GroupLine extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(g.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    child: Text(g.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                   Text(groupStatusLabels[g.status] ?? g.status, style: TextStyle(color: Brand.ink.withValues(alpha: 0.6))),
                 ],

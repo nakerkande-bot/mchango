@@ -121,7 +121,7 @@ class ReceiptCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: text.headlineMedium?.copyWith(color: Colors.black87),
               ),
-              Text('${r.payerName}  →  ${r.beneficiaryName}', textAlign: TextAlign.center),
+              Text(t('{payer} à {receiver}', {'payer': r.payerName, 'receiver': r.beneficiaryName}), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               InfoRow(t('Tontine'), r.groupName),
               InfoRow(t('Tour'), '${r.cycleNumber}'),

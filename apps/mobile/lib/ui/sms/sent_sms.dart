@@ -63,7 +63,7 @@ class SentSms extends StatelessWidget {
                 ),
                 Text(
                   t('Avez-vous payé {name} avec ce SMS ?', {'name': to}),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 BusyButton(label: t("Oui, c'est ça"), icon: AppIcons.check, onPressed: () => onYes(f)),
               ],

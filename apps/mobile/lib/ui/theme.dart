@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-import '../l10n/l10n.dart';
 import 'app_icons.dart';
+
+export 'brand_mark.dart';
 
 /// Couleurs de l'app : le vert et le doré de la marque, plus vifs que dans le logo et les illustrations
 /// (tool/illustrations.py). Chaque texte garde un contraste d'au moins 4,5 avec son fond.
@@ -68,14 +68,14 @@ ThemeData buildTheme() {
     textTheme: base.textTheme
         .apply(bodyColor: Brand.ink, displayColor: Brand.ink)
         .copyWith(
-          headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6, color: Brand.ink),
-          headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5, color: Brand.ink),
-          titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3, color: Brand.ink),
-          titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: Brand.ink),
-          // Lisible sans lunettes : rien en dessous de 14 px, le texte courant à 16 px
-          bodyLarge: base.textTheme.bodyLarge?.copyWith(letterSpacing: 0, fontWeight: FontWeight.w500, color: Brand.ink),
-          bodyMedium: base.textTheme.bodyMedium?.copyWith(letterSpacing: 0, fontSize: 16, fontWeight: FontWeight.w500, color: Brand.ink),
-          bodySmall: base.textTheme.bodySmall?.copyWith(letterSpacing: 0, fontSize: 14, fontWeight: FontWeight.w500, color: Brand.ink),
+          headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.6, color: Brand.ink),
+          headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5, color: Brand.ink),
+          titleLarge: base.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: Brand.ink),
+          titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: Brand.ink),
+          // Lisible sans lunettes : rien en dessous de 14 px, le texte courant à 15 px
+          bodyLarge: base.textTheme.bodyLarge?.copyWith(letterSpacing: 0, fontWeight: FontWeight.w400, color: Brand.ink),
+          bodyMedium: base.textTheme.bodyMedium?.copyWith(letterSpacing: 0, fontSize: 15, fontWeight: FontWeight.w400, color: Brand.ink),
+          bodySmall: base.textTheme.bodySmall?.copyWith(letterSpacing: 0, fontSize: 14, fontWeight: FontWeight.w400, color: Brand.ink),
           labelMedium: base.textTheme.labelMedium?.copyWith(letterSpacing: 0, fontSize: 14),
           labelSmall: base.textTheme.labelSmall?.copyWith(letterSpacing: 0, fontSize: 14),
         ),
@@ -87,9 +87,9 @@ ThemeData buildTheme() {
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontFamily: Brand.font,
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
         color: Brand.ink,
       ),
     ),
@@ -98,32 +98,32 @@ ThemeData buildTheme() {
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: Brand.outline),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: Brand.green,
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(50),
         shape: rounded,
-        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: Brand.green,
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(50),
         shape: rounded,
-        side: const BorderSide(color: Brand.green, width: 1.5),
-        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w700),
+        side: BorderSide(color: Brand.green.withValues(alpha: 0.35)),
+        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     // Zones à toucher d'au moins 48 px, même pour un lien « texte »
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(64, 48),
-        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: Brand.font, fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -150,8 +150,8 @@ ThemeData buildTheme() {
       selectedColor: Brand.mint,
     ),
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (_) => const Icon(AppIcons.arrowLeft),
-      closeButtonIconBuilder: (_) => const Icon(AppIcons.x),
+      backButtonIconBuilder: (_) => const _BarIcon(AppIcons.arrowLeft),
+      closeButtonIconBuilder: (_) => const _BarIcon(AppIcons.x),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -161,8 +161,29 @@ ThemeData buildTheme() {
   );
 }
 
-/// Bouton rond de l'en-tête : une icône sur un fond gris pâle.
-final roundIconStyle = IconButton.styleFrom(backgroundColor: Brand.panel, minimumSize: const Size(48, 48));
+/// Bouton rond de l'en-tête : une icône sur un fond gris pâle (la zone à toucher reste de 48 px).
+final roundIconStyle = IconButton.styleFrom(
+  backgroundColor: Brand.panel,
+  foregroundColor: Brand.ink,
+  iconSize: 22,
+  minimumSize: const Size(42, 42),
+  tapTargetSize: MaterialTapTargetSize.padded,
+);
+
+/// « Retour » et « Fermer » : une petite icône dans un rond gris.
+class _BarIcon extends StatelessWidget {
+  const _BarIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: const BoxDecoration(color: Brand.panel, shape: BoxShape.circle),
+    child: Icon(icon, size: 20, color: Brand.ink),
+  );
+}
 
 /// Icône dans un rond de couleur, en tête d'une carte ou d'un raccourci.
 class RoundIcon extends StatelessWidget {
@@ -219,7 +240,7 @@ class StatPanel extends StatelessWidget {
               children: [
                 Text(label, style: TextStyle(fontSize: 14, color: Brand.muted)),
                 const SizedBox(height: 2),
-                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -317,78 +338,10 @@ class StatusPill extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w700),
+            style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
       ],
-    ),
-  );
-}
-
-/// Illustration de la marque (`assets/illustrations/<name>.svg`).
-class Illustration extends StatelessWidget {
-  const Illustration(this.name, {super.key, this.height, this.semanticLabel});
-
-  final String name;
-  final double? height;
-  final String? semanticLabel;
-
-  @override
-  // Fond blanc, comme les écrans où le dessin est posé
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: SvgPicture.asset(
-      'assets/illustrations/$name.svg',
-      height: height,
-      fit: BoxFit.contain,
-      semanticsLabel: semanticLabel,
-    ),
-  );
-}
-
-/// Logo + nom.
-class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 40});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SvgPicture.asset('assets/illustrations/logo.svg', height: size, semanticsLabel: 'Mchango'),
-      SizedBox(width: size * 0.3),
-      Text(
-        t('Mchango'),
-        style: TextStyle(
-          fontSize: size * 0.62,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-          color: Brand.green,
-        ),
-      ),
-    ],
-  );
-}
-
-/// Signature affichée sur les écrans et les reçus, jamais dans les SMS
-/// (chaque caractère en plus peut faire facturer un SMS de plus).
-const publisher = 'Mchango';
-
-/// Signature « Mchango », discrète, en bas des écrans qui n'affichent pas déjà le logo.
-class PublisherSignature extends StatelessWidget {
-  const PublisherSignature({super.key});
-
-  @override
-  Widget build(BuildContext context) => Text(
-    publisher,
-    key: const Key('publisher'),
-    textAlign: TextAlign.center,
-    style: TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.4,
-      color: Brand.ink.withValues(alpha: 0.5),
     ),
   );
 }

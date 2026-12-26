@@ -98,6 +98,7 @@ abstract final class AppIcons {
   static const shieldCheckFill = IconData(0xe40c, fontFamily: 'PhosphorFill');
   static const shieldWarning = IconData(0xe412, fontFamily: 'PhosphorRegular');
   static const shieldWarningFill = IconData(0xe412, fontFamily: 'PhosphorFill');
+  static const signOut = IconData(0xe42a, fontFamily: 'PhosphorRegular');
   static const signature = IconData(0xebac, fontFamily: 'PhosphorRegular');
   static const speakerHigh = IconData(0xe44a, fontFamily: 'PhosphorRegular');
   static const star = IconData(0xe46a, fontFamily: 'PhosphorRegular');

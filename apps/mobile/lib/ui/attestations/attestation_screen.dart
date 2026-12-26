@@ -98,7 +98,7 @@ class _AttestationScreenState extends State<AttestationScreen> {
                         ),
                         title: Text(
                           a.displayCode,
-                          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+                          style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
                         ),
                         subtitle: Text(
                           '${_statusLabel(a.status)} · ${t('jusqu\'au {date}', {'date': formatDateTime(a.expiresAt)})}',
@@ -156,7 +156,7 @@ class StatsCard extends StatelessWidget {
               s.onTimeRatePercent == null ? '—' : '${s.onTimeRatePercent} %',
               key: const Key('on_time_rate'),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800, color: Brand.green),
+              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: Brand.green),
             ),
             Text(t('des paiements confirmés faits à temps'), textAlign: TextAlign.center),
             const Divider(height: 24),
@@ -261,7 +261,7 @@ class _AttestationCardScreenState extends State<AttestationCardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(t('Attestation de régularité'), style: text.titleLarge?.copyWith(color: Colors.black87)),
-                      Text(a.holderName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(a.holderName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
                         '${_statusLabel(a.status)} · ${t('émise le {date}', {'date': formatDateTime(a.issuedAt)})}',
@@ -285,7 +285,7 @@ class _AttestationCardScreenState extends State<AttestationCardScreen> {
                         style: const TextStyle(
                           fontSize: 24,
                           letterSpacing: 3,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Brand.green,
                         ),
                       ),

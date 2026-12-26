@@ -108,7 +108,7 @@ export function NetworkScreen({ groupId }: { groupId: string }) {
       {n.sentRecommendations.map((r) => (
         <p key={r.id}>
           <b>
-            {r.fullName} → {r.tontine}
+            {r.fullName} · {r.tontine}
           </b>{" "}
           <small>{r.status === "joined" ? tr("A rejoint la tontine") : r.status === "declined" ? tr("N'a pas abouti") : tr("En attente")}</small>
         </p>

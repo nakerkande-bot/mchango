@@ -50,7 +50,7 @@ Future<({String? receivedTxReference})?> riskCheck(BuildContext context, Contrib
                 ),
                 Text(
                   t('Ne confirmez jamais sous la pression, même si on vous presse.'),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 if (needsSms) ...[
                   const SizedBox(height: 12),
@@ -83,7 +83,7 @@ Future<({String? receivedTxReference})?> riskCheck(BuildContext context, Contrib
                   if (smsId != null)
                     Text(
                       t("L'ID du SMS correspond."),
-                      style: const TextStyle(color: Brand.success, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: Brand.success, fontWeight: FontWeight.w600),
                     ),
                   if (smsError != null) Text(smsError!, style: const TextStyle(color: Brand.danger)),
                 ],
@@ -213,7 +213,7 @@ class RiskBadge extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(color: color, fontWeight: FontWeight.w700),
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
           ),
         ),
       ],

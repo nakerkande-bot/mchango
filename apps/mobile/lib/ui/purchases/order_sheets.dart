@@ -127,7 +127,7 @@ class _DeclarePaymentSheetState extends State<DeclarePaymentSheet> {
       children: [
         Text(
           '${o.merchantName} · ${formatAmount(o.amountDueMinor ?? 0, o.currency)}',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
         ),
         const SizedBox(height: 6),
         Text(

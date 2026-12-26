@@ -61,7 +61,7 @@ class _RecommendationCardsState extends State<RecommendationCards> {
         children: [
           Text(
             t('{name} vous recommande à la tontine « {tontine} »', {'name': r.recommendedBy, 'tontine': r.tontine}),
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
           ),
           Text(
             [

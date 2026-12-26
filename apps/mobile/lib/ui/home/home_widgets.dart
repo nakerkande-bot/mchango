@@ -63,7 +63,7 @@ class HomeHeader extends StatelessWidget {
                     greeting,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                   Text(
                     groups.isEmpty
@@ -127,8 +127,22 @@ class HomeHeader extends StatelessWidget {
                     title: Text(t('Donner mon avis')),
                   ),
                 ),
-                PopupMenuItem(value: 'lock', child: Text(t('Verrouiller'))),
-                PopupMenuItem(value: 'forget', child: Text(t('Se déconnecter de ce téléphone'))),
+                PopupMenuItem(
+                  value: 'lock',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(AppIcons.lock),
+                    title: Text(t('Verrouiller')),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'forget',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(AppIcons.signOut),
+                    title: Text(t('Se déconnecter de ce téléphone')),
+                  ),
+                ),
               ],
             ),
           ],
@@ -138,37 +152,63 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-class HomeActionTile extends StatelessWidget {
-  const HomeActionTile({super.key, required this.icon, required this.label, required this.caption, required this.onTap});
+/// Raccourci de l'accueil : une icône et un mot, sans cadre. Quatre tiennent sur une ligne.
+class HomeShortcut extends StatelessWidget {
+  const HomeShortcut({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+    this.count = 0,
+    this.gold = false,
+  });
 
   final DuoIcon icon;
   final String label;
-  final String caption;
+
+  /// Précision lue par le lecteur d'écran : « Rejoindre, avec un code ».
+  final String hint;
   final VoidCallback onTap;
 
+  /// Nombre de choses qui attendent, sur une pastille.
+  final int count;
+  final bool gold;
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: Brand.outline),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-        child: Column(
-          children: [
-            RoundIcon(icon),
-            const SizedBox(height: 10),
-            Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            Text(
-              caption,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Brand.muted, fontSize: 14),
-            ),
-          ],
+  Widget build(BuildContext context) => Expanded(
+    child: Semantics(
+      button: true,
+      label: '$label, $hint',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              Badge(
+                isLabelVisible: count > 0,
+                label: Text('$count'),
+                backgroundColor: Brand.goldDark,
+                child: RoundIcon(
+                  icon,
+                  size: 54,
+                  color: gold ? Brand.goldDark : Brand.green,
+                  background: gold ? Brand.goldLight : Brand.mint,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, height: 1.2, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -208,15 +248,20 @@ class NextStepCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    s.isPayment
-                        ? t('Payer {amount} à {name}', {'amount': amount, 'name': s.counterpart})
-                        : t('Mon tour : je reçois {amount}', {'amount': amount}),
-                    style: const TextStyle(color: Colors.white, fontSize: 22, height: 1.2, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    t('{group} · tour {n} · {when}', {'group': s.groupName, 'n': s.cycleNumber, 'when': when}),
+                    s.isPayment ? t('À payer à {name}', {'name': s.counterpart}) : t('Mon tour de recevoir'),
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 15),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      amount,
+                      style: const TextStyle(color: Colors.white, fontSize: 26, height: 1.35, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Text(
+                    '${s.groupName} · $when',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 14),
                   ),
                 ],
               ),
@@ -250,46 +295,6 @@ class NoGroupYet extends StatelessWidget {
           style: TextStyle(color: Brand.ink.withValues(alpha: 0.65)),
         ),
       ],
-    ),
-  );
-}
-
-/// Entrée des achats groupés, la promesse de lancement : en tête de l'accueil.
-class PurchasesBanner extends StatelessWidget {
-  const PurchasesBanner({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Brand.goldLight,
-    borderRadius: BorderRadius.circular(18),
-    child: InkWell(
-      key: const Key('open_purchases'),
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const RoundIcon(DuoIcons.basket, color: Brand.goldDark, background: Colors.white),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t('Achats groupés'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  Text(
-                    t('Avec ton groupe, achète moins cher.'),
-                    style: TextStyle(color: Brand.ink.withValues(alpha: 0.7)),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(AppIcons.caretRight),
-          ],
-        ),
-      ),
     ),
   );
 }

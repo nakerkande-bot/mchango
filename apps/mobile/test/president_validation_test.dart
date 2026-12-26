@@ -70,13 +70,13 @@ void main() {
       return {...contribution('confirmed'), 'cycleStatus': 'open'};
     });
     await show(tester, server, const GroupScreen(groupId: 'g-1'));
-    expect(find.text('Maman Neema → Papa Kabila'), findsOneWidget);
+    expect(find.text('Maman Neema à Papa Kabila'), findsOneWidget);
     await tester.tap(find.text('Je valide'));
     await tester.pumpAndSettle();
     expect(server.bodiesOf('POST', '/contributions/c-1/decisions'), [
       {'decision': 'validate'},
     ]);
-    expect(find.text('Maman Neema → Papa Kabila'), findsNothing);
+    expect(find.text('Maman Neema à Papa Kabila'), findsNothing);
   });
 
   testWidgets("avant « J'ai reçu » : pas de bouton, on dit qui l'on attend", (tester) async {

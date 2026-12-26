@@ -236,8 +236,8 @@ class ListenButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     key: const Key('listen'),
     tooltip: t('Écouter'),
-    iconSize: 28,
-    color: light ? Colors.white : Brand.green,
+    iconSize: 22,
+    color: light ? Colors.white : Brand.ink,
     style: light ? null : roundIconStyle,
     icon: const Icon(AppIcons.speakerHigh),
     onPressed: () => Services.of(context).speaker.say(text()),

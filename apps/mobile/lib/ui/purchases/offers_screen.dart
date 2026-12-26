@@ -83,7 +83,7 @@ class _OffersScreenState extends State<OffersScreen> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 24,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         height: 1.2,
                       ),
                     ),
@@ -171,7 +171,7 @@ class _ZoneChip extends StatelessWidget {
         ? const Icon(AppIcons.mapPin, size: 16, color: Colors.white)
         : null,
     labelStyle: TextStyle(
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       color: selected ? Colors.white : Brand.ink,
     ),
     selectedColor: Brand.green,

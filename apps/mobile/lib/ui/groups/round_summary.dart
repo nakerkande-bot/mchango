@@ -76,7 +76,7 @@ class _RoundSummaryState extends State<_RoundSummary> {
                       ),
                       title: Text(
                         '${contributionStatusStyles[status]!.label} : ${rows.length}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(rows.map((p) => p.fullName).join(', ')),
                     ),

@@ -1513,4 +1513,10 @@ const en = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "{name} will then say “I received it” once handed the money.",
   "Oui, j'ai l'argent": "Yes, I have the money",
   "Paiement marqué. {name} doit maintenant confirmer.": "Payment marked. {name} must now confirm.",
+  'À payer à {name}':
+      'To pay to {name}',
+  'Mon tour de recevoir':
+      'My turn to receive',
+  '{payer} à {receiver}':
+      '{payer} to {receiver}',
 };

@@ -577,4 +577,8 @@ export const SW: Record<string, string> = {
   "Non, un autre SMS": "Hapana, SMS nyingine",
   "Coller le SMS": "Bandika SMS",
   "Collez le SMS ici": "Bandika SMS hapa",
+  "À payer à {1}": "Kulipa kwa {1}",
+  "Mon tour de recevoir": "Zamu yangu ya kupokea",
+  "{1} à {2}": "{1} kwa {2}",
+  "en retard depuis le {1}": "imechelewa tangu {1}",
 };

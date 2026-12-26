@@ -130,7 +130,7 @@ class _OfferScreenState extends State<OfferScreen> {
                       o.title,
                       style: const TextStyle(
                         fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         height: 1.15,
                       ),
                     ),
@@ -155,7 +155,7 @@ class _OfferScreenState extends State<OfferScreen> {
                           child: Text(
                             '${o.merchantName} · ${o.commune}',
                             style: const TextStyle(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -298,7 +298,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   'n': mine.quantity,
                   'unit': o.unitLabel,
                 }),
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 orderStatusStyles[mine.status]?.label ?? mine.status,
@@ -386,7 +386,7 @@ class _TierRow extends StatelessWidget {
           Text(
             formatAmount(tier.unitPriceMinor, o.currency),
             style: TextStyle(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               fontSize: 16,
               color: reached ? Brand.green : Brand.ink,
             ),

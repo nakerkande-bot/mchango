@@ -46,7 +46,7 @@ Future<bool> requestSwap(BuildContext context, Group g, Board board) async {
                 hintText: t('Ex. : minerval, deuil, loyer'),
               ),
             ),
-            Text(t('Que donnez-vous en échange ?'), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(t('Que donnez-vous en échange ?'), style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -77,7 +77,7 @@ Future<bool> requestSwap(BuildContext context, Group g, Board board) async {
               ),
             ],
             const SizedBox(height: 12),
-            Text(t('Choisissez le membre'), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(t('Choisissez le membre'), style: const TextStyle(fontWeight: FontWeight.w600)),
             if (candidates.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),

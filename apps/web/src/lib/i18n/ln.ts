@@ -577,4 +577,8 @@ export const LN: Record<string, string> = {
   "Non, un autre SMS": "Te, SMS mosusu",
   "Coller le SMS": "Kotya SMS",
   "Collez le SMS ici": "Tya SMS awa",
+  "À payer à {1}": "Kofuta na {1}",
+  "Mon tour de recevoir": "Tango na ngai ya kozwa",
+  "{1} à {2}": "{1} epai ya {2}",
+  "en retard depuis le {1}": "eumeli banda {1}",
 };

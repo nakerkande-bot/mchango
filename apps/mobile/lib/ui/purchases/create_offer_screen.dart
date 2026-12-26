@@ -230,7 +230,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                           child: Text(
                             '${i + 1}',
                             style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: Brand.green,
                               fontSize: 14,
                             ),
@@ -286,7 +286,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                   title: Text(t('Fin de l\'offre')),
                   subtitle: Text(
                     formatDateTime(_endsAt),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   trailing: const Icon(AppIcons.calendarPlus),
                   onTap: _pickEnd,

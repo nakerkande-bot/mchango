@@ -63,7 +63,7 @@ class _MemberAvatarState extends State<MemberAvatar> {
         onForegroundImageError: photo.hasData ? (_, _) {} : null,
         child: initials.isEmpty
             ? const Icon(AppIcons.user)
-            : Text(initials, style: TextStyle(fontWeight: FontWeight.w800, fontSize: r * 0.7)),
+            : Text(initials, style: TextStyle(fontWeight: FontWeight.w600, fontSize: r * 0.7)),
       ),
     );
     if (widget.badge == null) return circle;
@@ -84,7 +84,7 @@ class _MemberAvatarState extends State<MemberAvatar> {
               border: Border.all(color: Colors.white, width: 1.5),
             ),
             child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, height: 1.3),
+              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.3),
               child: IconTheme(
                 data: const IconThemeData(color: Colors.white, size: 14),
                 child: widget.badge!,

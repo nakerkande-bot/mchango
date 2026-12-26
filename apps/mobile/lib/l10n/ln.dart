@@ -1513,4 +1513,10 @@ const ln = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Na nsima {name} akoloba « Nazwi » ntango bakopesa ye mbongo.",
   "Oui, j'ai l'argent": "Iyo, nazali na mbongo",
   "Paiement marqué. {name} doit maintenant confirmer.": "Lifuti ekomami. Sikoyo {name} asengeli kondima.",
+  'À payer à {name}':
+      'Kofuta na {name}',
+  'Mon tour de recevoir':
+      'Tango na ngai ya kozwa',
+  '{payer} à {receiver}':
+      '{payer} epai ya {receiver}',
 };

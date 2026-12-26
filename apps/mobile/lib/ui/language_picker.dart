@@ -40,7 +40,7 @@ class LanguagePicker extends StatelessWidget {
     labelStyle: TextStyle(
       fontFamily: Brand.font,
       fontSize: 15,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       color: selected ? Colors.white : Brand.ink,
     ),
     labelPadding: const EdgeInsets.symmetric(horizontal: 5),

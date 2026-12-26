@@ -54,7 +54,7 @@ class PresidentFeePicker extends StatelessWidget {
           Text(
             t('Celui qui reçoit son tour donne {amount} au président.', {'amount': formatAmount(fee, currency)}),
             key: const Key('president_fee_example'),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       ],

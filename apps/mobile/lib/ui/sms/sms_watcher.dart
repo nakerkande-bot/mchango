@@ -133,7 +133,7 @@ class SmsPanel extends StatelessWidget {
                 background: Colors.white,
               ),
               const SizedBox(width: 12),
-              Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
               ListenButton(text: () => spoken([speech])),
             ],
           ),

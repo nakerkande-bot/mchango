@@ -22,7 +22,7 @@ Future<void> showInvitationDialog(BuildContext context, Invitation invitation) =
           decoration: BoxDecoration(color: Brand.mint, borderRadius: BorderRadius.circular(14)),
           child: SelectableText(
             invitation.code,
-            style: const TextStyle(fontSize: 32, letterSpacing: 4, fontWeight: FontWeight.w800, color: Brand.green),
+            style: const TextStyle(fontSize: 32, letterSpacing: 4, fontWeight: FontWeight.w700, color: Brand.green),
           ),
         ),
         const SizedBox(height: 12),

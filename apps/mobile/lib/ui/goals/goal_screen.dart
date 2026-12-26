@@ -206,7 +206,7 @@ class GoalProgressBar extends StatelessWidget {
             Icon(goalKindIcons[g.kind] ?? AppIcons.flag, size: 18, color: Brand.green),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(g.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(g.label, style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
             if (g.reached) const Icon(AppIcons.trophy, size: 18, color: Brand.goldDark),
           ],

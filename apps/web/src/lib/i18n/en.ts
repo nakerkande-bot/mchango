@@ -576,4 +576,8 @@ export const EN: Record<string, string> = {
   "Non, un autre SMS": "No, another SMS",
   "Coller le SMS": "Paste the SMS",
   "Collez le SMS ici": "Paste the SMS here",
+  "À payer à {1}": "To pay to {1}",
+  "Mon tour de recevoir": "My turn to receive",
+  "{1} à {2}": "{1} to {2}",
+  "en retard depuis le {1}": "late since {1}",
 };

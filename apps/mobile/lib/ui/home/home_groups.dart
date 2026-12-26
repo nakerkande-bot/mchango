@@ -35,7 +35,7 @@ class GroupStatusFilter extends StatelessWidget {
               label: Text(s == null ? t('Toutes') : groupStatusLabels[s] ?? s),
               labelStyle: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: s == selected ? Colors.white : Brand.ink,
               ),
               selectedColor: Brand.green,
@@ -91,7 +91,7 @@ class GroupCard extends StatelessWidget {
                           g.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                         StatusPill(groupStatusLabels[g.status] ?? g.status, color: color, background: bg),
                       ],
@@ -130,7 +130,7 @@ class _GroupMark extends StatelessWidget {
         foregroundColor: Brand.green,
         child: Text(
           group.name.characters.first.toUpperCase(),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
       if (group.isPresident)
