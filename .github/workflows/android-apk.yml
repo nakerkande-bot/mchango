@@ -1,6 +1,6 @@
 # Compile l'APK Android de l'app Mchango sur les machines de GitHub (rien à installer en local).
 # L'APK de test le plus récent se télécharge sans compte, même depuis le téléphone :
-#   https://github.com/kandefilskernel/mchango/releases/download/apk-test/mchango-test.apk
+#   https://github.com/nakerkande-bot/mchango/releases/download/apk-test/mchango-test.apk
 # (aussi dans l'onglet « Actions », section « Artifacts », avec un compte GitHub).
 name: APK Android
 
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
