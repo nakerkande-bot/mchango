@@ -1,0 +1,12 @@
+const fs=require("fs"),ot=require("opentype.js"),m=require("./marque.cjs")({arm:false,h:66});
+const OUT="C:/Repository/mchango/marketing/logo/finalistes",k="C";const G="#007A4B",D="#0B3B2A",O="#FFB81C",W="#FFFFFF";
+const b0=fs.readFileSync("node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff");const font=ot.parse(b0.buffer.slice(b0.byteOffset,b0.byteOffset+b0.byteLength));
+fs.mkdirSync(`${OUT}/${k}`,{recursive:true});
+const doc=(w,h,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Mchango"><title>Mchango</title>${b}</svg>\n`;
+const p=font.getPath("Mchango",0,0,82,{letterSpacing:-0.02}),b=p.getBoundingBox(),cap=-font.getPath("M",0,0,82).getBoundingBox().y1;
+const w=Math.ceil(146+b.x2-b.x1+8);
+const lock=(c,g,t)=>doc(w,128,`${m(c,g)}<path transform="translate(${(146-b.x1).toFixed(2)} ${(64+cap/2).toFixed(2)})" fill="${t}" d="${p.toPathData(2)}"/>`);
+const box=s=>`<g transform="translate(${64-64*s} ${64-64*s}) scale(${s})">${m(W,O)}</g>`;
+const f={icone:doc(128,128,`<rect width="128" height="128" rx="29" fill="${G}"/>${box(.92)}`),rond:doc(128,128,`<circle cx="64" cy="64" r="64" fill="${G}"/>${box(.88)}`),symbole:doc(128,128,m(G,O)),horizontal:lock(G,O,D),"horizontal-blanc":lock(W,O,W),"horizontal-noir":lock("#000","#000","#000")};
+for(const[n,s]of Object.entries(f))fs.writeFileSync(`${OUT}/${k}/mchango-${n}.svg`,s);
+fs.writeFileSync(`${OUT}/C.html`,fs.readFileSync(`${OUT}/B.html`,"utf8").replaceAll("B/mchango","C/mchango").replace("La tontine, vérifiable.","Ensemble, on relève les défis."));

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Mchango">
+  <title>Mchango</title>
+  <!-- Version ronde (photo de profil, avatar WhatsApp, favicon) -->
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B4F38"/>
+      <stop offset="1" stop-color="#2E8B57"/>
+    </linearGradient>
+    <radialGradient id="piece" cx="0.38" cy="0.34" r="0.78">
+      <stop offset="0" stop-color="#FFD98A"/>
+      <stop offset="0.55" stop-color="#F2B33D"/>
+      <stop offset="1" stop-color="#D9901C"/>
+    </radialGradient>
+    <g id="membre" fill="#FFFFFF">
+      <circle cx="64" cy="19" r="8"/>
+      <path d="M53 43 A11 11 0 0 1 75 43 Q75 45 73 45 L55 45 Q53 45 53 43 Z"/>
+    </g>
+  </defs>
+  <circle cx="64" cy="64" r="64" fill="url(#fond)"/>
+  <use xlink:href="#membre" href="#membre"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(72 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(144 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(216 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(288 64 64)"/>
+  <circle cx="64" cy="64" r="14" fill="url(#piece)" stroke="#946200" stroke-width="2"/>
+  <path d="M57.8 64.6 L62.2 69 L70.6 59.9" fill="none" stroke="#0B4F38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

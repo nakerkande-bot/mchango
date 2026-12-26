@@ -8,7 +8,7 @@ Mais quand un membre dit « j'ai payé » et que le bénéficiaire répond « je
 
 C'est pour cela que je construis Mchango 👇
 
-📲 Une application Android qui rend chaque cotisation vérifiable :
+📲 Une application, sur Android et sur le web, qui rend chaque cotisation vérifiable :
 → Chaque membre signe le règlement avant le premier tour
 → Je paie comme d'habitude (M-Pesa, Airtel Money, Orange Money ou espèces devant un témoin), puis je colle le SMS de l'opérateur
 → Le bénéficiaire confirme « J'ai reçu »
@@ -26,9 +26,7 @@ Vous animez une tontine, une mutuelle, un groupe d'épargne ? Ou vous travaillez
 
 Fils Kernel Mulumba Kande
 
-Mchango, une application nuru-k.
-
-#RDC #Tontine #Likelemba #Fintech #InclusionFinancière #MobileMoney #Lubumbashi #Kinshasa #nuruk
+#RDC #Tontine #Likelemba #Fintech #InclusionFinancière #MobileMoney #Lubumbashi #Kinshasa
 
 ---
 

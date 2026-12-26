@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Mchango">
+  <title>Mchango</title>
+  <!-- Icône « adaptable » (Android, web) : fond plein bord à bord, symbole dans la zone sûre
+       (cercle central de 80 %), car le système recadre l'icône en cercle, goutte ou carré. -->
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B4F38"/>
+      <stop offset="1" stop-color="#2E8B57"/>
+    </linearGradient>
+    <radialGradient id="piece" cx="0.38" cy="0.34" r="0.78">
+      <stop offset="0" stop-color="#FFD98A"/>
+      <stop offset="0.55" stop-color="#F2B33D"/>
+      <stop offset="1" stop-color="#D9901C"/>
+    </radialGradient>
+    <g id="membre" fill="#FFFFFF">
+      <circle cx="64" cy="16.5" r="8.5"/>
+      <path d="M52 41.5 A12 12 0 0 1 76 41.5 Q76 43.5 74 43.5 L54 43.5 Q52 43.5 52 41.5 Z"/>
+    </g>
+  </defs>
+  <rect width="128" height="128" fill="url(#fond)"/>
+  <g transform="translate(64 64) scale(0.78) translate(-64 -64)">
+    <use xlink:href="#membre" href="#membre"/>
+    <use xlink:href="#membre" href="#membre" transform="rotate(72 64 64)"/>
+    <use xlink:href="#membre" href="#membre" transform="rotate(144 64 64)"/>
+    <use xlink:href="#membre" href="#membre" transform="rotate(216 64 64)"/>
+    <use xlink:href="#membre" href="#membre" transform="rotate(288 64 64)"/>
+    <circle cx="64" cy="64" r="15" fill="url(#piece)" stroke="#946200" stroke-width="2"/>
+    <path d="M57.3 64.6 L62 69.3 L71 59.6" fill="none" stroke="#0B4F38" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

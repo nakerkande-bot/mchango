@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mchango · logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --green: #0F5E43; --green-dark: #0B4F38; --gold: #F2B33D; --gold-dark: #946200; --ink: #1F2933; --cream: #FFF8EC; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 1000px; }
+  body { font-family: "Plus Jakarta Sans", sans-serif; background: var(--cream); color: var(--ink); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .case { display: flex; align-items: center; justify-content: center; gap: 36px; position: relative; }
+  .case small { position: absolute; left: 32px; bottom: 26px; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .55; }
+  .sombre { background: linear-gradient(135deg, var(--green-dark), #2E8B57); color: #fff; }
+  .blanc { background: #fff; }
+  .lockup { display: flex; align-items: center; gap: 26px; }
+  .nom { font-size: 104px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+  .nom span { color: var(--gold); }
+  .sombre .nom { color: #fff; }
+  .blanc .nom { color: var(--green); }
+  .blanc .nom span { color: var(--gold-dark); }
+  .devise { font-size: 24px; font-weight: 600; margin-top: 10px; opacity: .8; letter-spacing: -.2px; }
+  .tailles { display: flex; align-items: flex-end; gap: 30px; }
+  .tailles figure { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; opacity: .9; }
+</style>
+</head>
+<body>
+  <div class="case sombre">
+    <div class="lockup">
+      <img src="mchango-symbole-blanc.svg" width="170" height="170" alt="">
+      <div><div class="nom">Mchan<span>go</span></div><div class="devise">Ensemble, chaque cotisation compte.</div></div>
+    </div>
+    <small>Sur fond vert</small>
+  </div>
+  <div class="case blanc">
+    <div class="lockup">
+      <img src="mchango-symbole-vert.svg" width="170" height="170" alt="">
+      <div><div class="nom">Mchan<span>go</span></div><div class="devise">Ensemble, chaque cotisation compte.</div></div>
+    </div>
+    <small>Sur fond clair</small>
+  </div>
+  <div class="case">
+    <img src="mchango-logo.svg" width="300" height="300" alt="">
+    <img src="mchango-logo-rond.svg" width="220" height="220" alt="">
+    <small>Icône de l'app · version ronde</small>
+  </div>
+  <div class="case blanc">
+    <div class="tailles">
+      <figure><img src="mchango-logo.svg" width="144" height="144" alt="">144</figure>
+      <figure><img src="mchango-logo.svg" width="96" height="96" alt="">96</figure>
+      <figure><img src="mchango-logo.svg" width="48" height="48" alt="">48</figure>
+      <figure><img src="mchango-logo-rond.svg" width="32" height="32" alt="">32</figure>
+      <figure><img src="mchango-logo-rond.svg" width="16" height="16" alt="">16</figure>
+    </div>
+    <small>Lisible en petit</small>
+  </div>
+</body>
+</html>

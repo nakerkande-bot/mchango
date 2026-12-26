@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="5 5 118 118" width="512" height="512" role="img" aria-label="Mchango">
+  <title>Mchango</title>
+  <!-- Symbole seul, sans fond : pour les fonds clairs (documents, reçus, site) -->
+  <defs>
+    <radialGradient id="piece" cx="0.38" cy="0.34" r="0.78">
+      <stop offset="0" stop-color="#FFD98A"/>
+      <stop offset="0.55" stop-color="#F2B33D"/>
+      <stop offset="1" stop-color="#D9901C"/>
+    </radialGradient>
+    <g id="membre" fill="#0F5E43">
+      <circle cx="64" cy="16.5" r="8.5"/>
+      <path d="M52 41.5 A12 12 0 0 1 76 41.5 Q76 43.5 74 43.5 L54 43.5 Q52 43.5 52 41.5 Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#membre" href="#membre"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(72 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(144 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(216 64 64)"/>
+  <use xlink:href="#membre" href="#membre" transform="rotate(288 64 64)"/>
+  <circle cx="64" cy="64" r="15" fill="url(#piece)" stroke="#946200" stroke-width="2"/>
+  <path d="M57.3 64.6 L62 69.3 L71 59.6" fill="none" stroke="#0F5E43" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mchango">
+  <title>Mchango</title>
+  <defs><linearGradient id="fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00945B"/><stop offset="1" stop-color="#00452E"/></linearGradient></defs>
+  <circle cx="64" cy="64" r="64" fill="url(#fond)"/>
+  <g transform="translate(64 64) scale(.86) translate(-64 -66)"><path d="M31 100 V67 C31 56 40 53 47 60 L64 77 L81 60 C88 53 97 56 97 67 V100" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="34" r="10.5" fill="#fff"/>
+  <circle cx="95" cy="34" r="10.5" fill="#fff"/>
+  <circle cx="64" cy="43" r="12.5" fill="#FFB81C"/></g>
+</svg>

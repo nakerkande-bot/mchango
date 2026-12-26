@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mchango">
+  <title>Mchango</title>
+  <path d="M31 100 V67 C31 56 40 53 47 60 L64 77 L81 60 C88 53 97 56 97 67 V100" fill="none" stroke="#007A4B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="34" r="10.5" fill="#007A4B"/>
+  <circle cx="95" cy="34" r="10.5" fill="#007A4B"/>
+  <circle cx="64" cy="43" r="12.5" fill="#FFB81C"/>
+</svg>
