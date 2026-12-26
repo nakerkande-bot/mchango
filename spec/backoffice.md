@@ -70,11 +70,21 @@ Les membres qui ont besoin de l'équipe, en une page. Le menu affiche le nombre 
 
 | Suivis en cours | Notes « à suivre » non closes (voir plus bas). |
 
+## Fiche tontine : retirer un participant
+
+`POST /admin/groups/:id/members/:userId/remove` (super admin), motif obligatoire (5 caractères au moins).
+
+- **Possible tant qu'aucun paiement n'est déclaré** dans la tontine (un paiement rejeté ne compte pas). Ensuite : `409`, il reste la suspension ou le blocage du compte.
+- **En préparation** : l'ordre des tours est effacé, chacun signera le nouveau règlement. **Démarrée** : le tour de la personne est annulé, les dates des autres ne changent pas, le tour suivant s'ouvre si le sien était en cours. La cagnotte de chaque tour baisse d'une cotisation.
+- **Refusé** pour le président, et s'il ne restait qu'un membre après le démarrage.
+- La personne garde son compte et ses autres tontines, reçoit un SMS avec le motif, et ne peut pas revenir avec un code d'invitation. Le groupe lit le retrait et son motif dans l'historique (`staff.member_removed`).
+
 ## Fiche membre : SMS, notes de suivi
 
 - **SMS reçus** : les 30 derniers, avec l'état (envoyé, échec et sa cause). Les codes de connexion ne sont jamais conservés, donc jamais affichés ni renvoyés.
 - **Renvoyer un rappel en échec** (`POST /admin/notifications/:id/resend`, support, conformité, super admin) : seulement un rappel de cotisation, seulement si le paiement n'est pas encore déclaré et le tour pas clos, **une fois** par SMS en échec, **3 renvois au plus** par membre et par jour (`429` au-delà). Journal : `staff.sms_resent`.
 - **Notes de suivi** (`POST /admin/users/:id/notes`, mêmes rôles) : internes, jamais visibles du membre, ni modifiables ni supprimables (`support_notes`, migration 012). « À suivre » fait apparaître la note dans « À traiter » ; une note de clôture (`closes`) l'en retire, une seule fois. Le journal garde l'ajout (`staff.support_note`, `staff.follow_up_closed`) mais pas le texte.
+- **Photo de profil** : visible du support, de la conformité et du super admin ; bouton « Retirer la photo » avec un motif ([`photos.md`](photos.md)).
 - **Débloquer le PIN** est aussi possible depuis la fiche.
 
 ## Alertes (`GET /admin/alerts`)
@@ -88,7 +98,7 @@ Signaux à vérifier, **pas des preuves** : rien n'est bloqué ni gelé automati
 | Nouveaux téléphones liés | 3 en 7 jours |
 | Déclarations rejetées | 2 en 30 jours |
 
-Les seuils sont dans `ALERT_RULES` (`apps/api/src/admin/admin.service.ts`) : à ajuster avec les vrais usages.
+Les seuils sont dans `ALERT_RULES` (`apps/api/src/admin/fraud-alerts.service.ts`) : à ajuster avec les vrais usages.
 
 ## Avis des membres et agent IA (`/feedback`, `/admin/ai/…`)
 

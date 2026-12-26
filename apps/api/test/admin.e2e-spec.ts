@@ -130,6 +130,41 @@ describe('Back-office (e2e)', () => {
       await http().get('/admin/staff').set(asStaff(ro)).expect(403);
     });
 
+    it('support : retire une photo déplacée ; le membre sait pourquoi et doit en mettre une autre', async () => {
+      const support = await staff('support');
+      const ro = await staff('read_only');
+      const { session } = await api.signUp();
+      const path = `/admin/users/${session.userId}`;
+      const detail = () => http().get(path).set(asStaff(support)).expect(200);
+      const version = (await detail()).body.photoVersion as string;
+      const remove = (s: Staff, body: object) => http().post(`${path}/photo/remove`).set(asStaff(s)).send(body);
+
+      expect((await http().get(`${path}/photo`).set(asStaff(support)).expect(200)).headers['content-type']).toBe('image/png');
+      await http().get(`${path}/photo`).set(asStaff(ro)).expect(403);
+      await remove(ro, { reason: 'no_face', version }).expect(403);
+      await remove(support, { reason: 'autre', version }).expect(400);
+      // Le membre a changé sa photo pendant que l'agent regardait l'ancienne
+      await remove(support, { reason: 'no_face', version: '000000000000' }).expect(409);
+      await remove(support, { reason: 'no_face', version }).expect(200);
+      await remove(support, { reason: 'no_face', version }).expect(404);
+
+      await http().get(`${path}/photo`).set(asStaff(support)).expect(404);
+      await http().get(`/users/${session.userId}/photo`).set(asMember(session)).expect(404);
+      const left = await api.db.query('SELECT 1 FROM user_photos WHERE user_id = $1 AND bytes IS NOT NULL', [session.userId]);
+      expect(left.rowCount).toBe(0);
+      const after = await detail();
+      expect(after.body).toMatchObject({ photoVersion: null, photoRemoved: 'no_face' });
+      expect(after.body.events.map((e: { action: string }) => e.action)).toContain('staff.user_photo_removed');
+
+      const me = () => http().get('/me').set(asMember(session)).expect(200);
+      expect((await me()).body).toMatchObject({ photo: null, photoRemoved: 'no_face' });
+      const group = { name: 'Kwetu', currency: 'CDF', contributionAmountMinor: 20000, frequency: 'weekly', startDate: '2099-01-01' };
+      await http().post('/groups').set(asMember(session)).send(group).expect(409);
+      await api.addPhoto(session);
+      expect((await me()).body).toMatchObject({ photo: expect.any(String), photoRemoved: null });
+      await http().post('/groups').set(asMember(session)).send(group).expect(201);
+    });
+
     it('support : bloque un compte (sessions coupées), voit les numéros, débloque', async () => {
       const support = await staff('support');
       const member = await api.signUp();
@@ -206,6 +241,105 @@ describe('Back-office (e2e)', () => {
 
       const back = await http().post(`/admin/groups/${d.groupId}/reactivate`).set(asStaff(compliance)).send({}).expect(200);
       expect(back.body.status).toBe('active');
+    });
+
+    it('retrait d’un participant : tour annulé, SMS, motif au journal ; refusé dès qu’un paiement est déclaré', async () => {
+      const admin = await staff('super_admin');
+      const compliance = await staff('compliance');
+      const people = [];
+      for (const name of ['Mama Furaha', 'Papa Jean', 'Papa Paul', 'Mama Anna']) {
+        people.push(await api.signUp(undefined, undefined, name));
+      }
+      const [president, jean, paul, anna] = people.map((p) => p.session);
+      const as = (s: TestSession) => asMember(s);
+      const startDate = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+      const { id } = (
+        await http().post('/groups').set(as(president)).send({ name: 'Kwetu', currency: 'CDF', contributionAmountMinor: 20000, frequency: 'weekly', startDate }).expect(201)
+      ).body as { id: string };
+      const { code } = (await http().post(`/groups/${id}/invitations`).set(as(president)).send({})).body;
+      for (const s of [jean, paul, anna]) await http().post('/groups/join').set(as(s)).send({ code, acceptRules: true }).expect(200);
+      const order = async (sessions: TestSession[]) => {
+        const { members } = (await http().get(`/groups/${id}`).set(as(president))).body;
+        const membershipIds = sessions.map((s) => members.find((m: { userId: string }) => m.userId === s.userId).membershipId);
+        await http().put(`/groups/${id}/turn-order`).set(as(president)).send({ membershipIds }).expect(200);
+      };
+      const remove = (s: Staff, who: TestSession, reason = 'Faux compte signalé') =>
+        http().post(`/admin/groups/${id}/members/${who.userId}/remove`).set(asStaff(s)).send({ reason });
+      const cycles = async () =>
+        (await http().get(`/groups/${id}/cycles`).set(as(president)).expect(200)).body.cycles.map((c: { status: string }) => c.status);
+      const pay = (s: TestSession, n: number) =>
+        http().post(`/groups/${id}/cycles/${n}/contributions`).set(as(s))
+          .send({ method: 'mpesa', txReference: `MP${randomUUID().slice(0, 8)}`, amountMinor: 20000, offlineId: randomUUID() });
+
+      await order([jean, president, paul, anna]);
+      await remove(compliance, anna).expect(403);
+      await remove(admin, anna, 'non').expect(400);
+      await remove(admin, president).expect(409);
+
+      // En préparation : l'ordre est à refaire, et la personne ne revient pas avec le même code
+      expect((await remove(admin, anna).expect(200)).body).toMatchObject({ removed: true, cancelledTurn: null, smsSent: true });
+      await http().get(`/groups/${id}`).set(as(anna)).expect(404);
+      await http().post('/groups/join').set(as(anna)).send({ code, acceptRules: true }).expect(403);
+      expect((await http().get(`/groups/${id}`).set(as(president))).body.terms.ready).toBe(false);
+
+      // Démarrée, sans paiement : le tour ouvert de Jean est annulé, le suivant s'ouvre
+      await order([jean, president, paul]);
+      await api.signTerms(id, [president, jean, paul]);
+      await http().post(`/groups/${id}/start`).set(as(president)).expect(200);
+      expect((await remove(admin, jean).expect(200)).body.cancelledTurn).toBe(1);
+      expect(await cycles()).toEqual(['cancelled', 'open', 'upcoming']);
+      const gone = (await http().get(`/groups/${id}/cycles/1`).set(as(president)).expect(200)).body;
+      expect(gone).toMatchObject({ status: 'cancelled', payers: [] });
+      await pay(paul, 1).expect(409);
+      await remove(admin, jean).expect(404);
+      await remove(admin, paul).expect(409); // il ne resterait que le président
+
+      const sms = await api.db.query<{ status: string; message: string }>(
+        "SELECT status, payload->>'message' AS message FROM notifications WHERE user_id = $1 AND template = 'member_removed'",
+        [jean.userId],
+      );
+      expect(sms.rows).toEqual([{ status: 'sent', message: expect.stringContaining('Faux compte') }]);
+      const detail = (await http().get(`/admin/groups/${id}`).set(asStaff(admin)).expect(200)).body;
+      expect(detail).toMatchObject({ hasPayments: false, chain: { intact: true } });
+      expect(detail.events.map((e: { action: string }) => e.action)).toContain('staff.member_removed');
+
+      // La tontine continue et se termine avec les deux restants
+      const paid = (await pay(paul, 2).expect(201)).body;
+      expect((await http().get(`/admin/groups/${id}`).set(asStaff(admin))).body.hasPayments).toBe(true);
+      await remove(admin, paul).expect(409).expect((r) => expect(r.body.message).toContain('paiements'));
+      await http().post(`/contributions/${paid.id}/decisions`).set(as(president)).send({ decision: 'confirm' }).expect(200);
+      expect(await cycles()).toEqual(['cancelled', 'completed', 'open']);
+      const last = (await pay(president, 3).expect(201)).body;
+      await http().post(`/contributions/${last.id}/decisions`).set(as(paul)).send({ decision: 'confirm' }).expect(200);
+      expect((await http().get(`/groups/${id}`).set(as(president))).body.status).toBe('closed');
+    });
+
+    it('retrait au milieu : après le tour 1, le tour 2 annulé est sauté', async () => {
+      const admin = await staff('super_admin');
+      const [president, jean, paul] = [
+        (await api.signUp()).session,
+        (await api.signUp()).session,
+        (await api.signUp()).session,
+      ];
+      const startDate = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+      const { id } = (
+        await http().post('/groups').set(asMember(president)).send({ name: 'Kwetu', currency: 'CDF', contributionAmountMinor: 20000, frequency: 'weekly', startDate }).expect(201)
+      ).body as { id: string };
+      const { code } = (await http().post(`/groups/${id}/invitations`).set(asMember(president)).send({})).body;
+      for (const s of [jean, paul]) await http().post('/groups/join').set(asMember(s)).send({ code, acceptRules: true }).expect(200);
+      const { members } = (await http().get(`/groups/${id}`).set(asMember(president))).body;
+      const membershipIds = [president, jean, paul].map((s) => members.find((m: { userId: string }) => m.userId === s.userId).membershipId);
+      await http().put(`/groups/${id}/turn-order`).set(asMember(president)).send({ membershipIds }).expect(200);
+      await api.signTerms(id, [president, jean, paul]);
+      await http().post(`/groups/${id}/start`).set(asMember(president)).expect(200);
+      await http().post(`/admin/groups/${id}/members/${jean.userId}/remove`).set(asStaff(admin)).send({ reason: 'Faux compte signalé' }).expect(200);
+      const paid = (
+        await http().post(`/groups/${id}/cycles/1/contributions`).set(asMember(paul))
+          .send({ method: 'mpesa', txReference: `MP${randomUUID().slice(0, 8)}`, amountMinor: 20000, offlineId: randomUUID() }).expect(201)
+      ).body;
+      await http().post(`/contributions/${paid.id}/decisions`).set(asMember(president)).send({ decision: 'confirm' }).expect(200);
+      const { cycles } = (await http().get(`/groups/${id}/cycles`).set(asMember(president))).body;
+      expect(cycles.map((c: { status: string }) => c.status)).toEqual(['completed', 'cancelled', 'open']);
     });
 
     it('litige : rejet par la conformité ; le payeur peut redéclarer ; visible des membres', async () => {
@@ -452,7 +586,7 @@ describe('Back-office (e2e)', () => {
       const admin = await staff('super_admin');
       const verify = await http().post('/admin/audit/verify').set(asStaff(admin)).send({ chainId: 'staff' }).expect(200);
       expect(verify.body).toMatchObject({ chainId: 'staff', intact: true });
-      const member = (await api.signUp()).session;
+      const member = (await api.signUp(undefined, undefined, undefined, false)).session;
       const own = await http().post('/admin/audit/verify').set(asStaff(admin)).send({ chainId: `user:${member.userId}` }).expect(200);
       expect(own.body).toMatchObject({ intact: true, events: 1 });
       // L'ancienne chaîne « global » reste vérifiable (vide dans une base neuve)
@@ -460,7 +594,10 @@ describe('Back-office (e2e)', () => {
       await http().post('/admin/audit/verify').set(asStaff(admin)).send({ chainId: 'n importe quoi' }).expect(400);
 
       const actions = await http().get('/admin/audit/staff').set(asStaff(admin)).expect(200);
-      expect(actions.body[0]).toMatchObject({ action: 'staff.login', staff: expect.stringContaining(admin.email) });
+      // Pas forcément la première : d'autres fichiers de tests écrivent dans la même chaîne en même temps
+      expect(actions.body).toContainEqual(
+        expect.objectContaining({ action: 'staff.login', staff: expect.stringContaining(admin.email) }),
+      );
       const events = await http().get('/admin/audit?chain=staff&limit=5').set(asStaff(admin)).expect(200);
       expect(events.body).toHaveLength(5);
     });

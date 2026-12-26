@@ -46,6 +46,7 @@ dependencies:
   local_auth: ^3.0.2
   flutter_tts: ^4.2.5
   image_picker: ^1.2.4
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +73,25 @@ flutter:
   # Illustrations vectorielles générées par tool/illustrations.py
   assets:
     - assets/illustrations/
+
+  # Plus Jakarta Sans (licence OFL dans assets/fonts), la même que sur le web : graisses 200 à 800
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+    # Icônes Phosphor (licence MIT) ; à la compilation, seules celles de lib/ui/app_icons.dart sont gardées
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Regular.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Bold.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
+    - family: PhosphorDuotone
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Duotone.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

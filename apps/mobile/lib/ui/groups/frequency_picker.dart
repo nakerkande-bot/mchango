@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../app_icons.dart';
 import '../theme.dart';
 
 /// « Tous les combien ? » : trois gros choix, chacun avec son image, plutôt qu'un menu caché.
@@ -12,9 +13,9 @@ class FrequencyPicker extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   static List<(String, IconData, String, String)> get choices => [
-    ('daily', Icons.today_rounded, t('Chaque jour'), t('Un tour par jour')),
-    ('weekly', Icons.view_week_rounded, t('Chaque semaine'), t('Un tour par semaine')),
-    ('monthly', Icons.calendar_month_rounded, t('Chaque mois'), t('Un tour par mois')),
+    ('daily', AppIcons.calendarDot, t('Chaque jour'), t('Un tour par jour')),
+    ('weekly', AppIcons.columns, t('Chaque semaine'), t('Un tour par semaine')),
+    ('monthly', AppIcons.calendarDots, t('Chaque mois'), t('Un tour par mois')),
   ];
 
   @override
@@ -53,7 +54,7 @@ class FrequencyPicker extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (value == code) const Icon(Icons.check_circle, color: Brand.green, size: 28),
+                    if (value == code) const Icon(AppIcons.checkCircleFill, color: Brand.green, size: 28),
                   ],
                 ),
               ),

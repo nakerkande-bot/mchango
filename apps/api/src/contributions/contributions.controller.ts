@@ -13,6 +13,10 @@ import { z } from 'zod';
 import { AccessGuard, CurrentAuth } from '../auth/access.guard.js';
 import type { AccessTokenClaims } from '../auth/auth.service.js';
 import { parseBody } from '../common/parse-body.js';
+import { ApprovalsService } from './approvals.service.js';
+import { CarnetService } from './carnet.service.js';
+import { CyclesService } from './cycles.service.js';
+import { ReceiptsService } from './receipts.service.js';
 import { ContributionsService } from './contributions.service.js';
 import { PresidentFeesService } from './president-fees.service.js';
 
@@ -21,6 +25,7 @@ const Declare = z.object({
   txReference: z.string().max(40).optional(),
   amountMinor: z.number().int().positive(),
   witnessMembershipId: z.uuid().optional(),
+  payerMembershipId: z.uuid().optional(),
   offlineId: z.uuid(),
   smsCheck: z
     .object({
@@ -32,7 +37,7 @@ const Declare = z.object({
 });
 
 const Decide = z.object({
-  decision: z.enum(['confirm', 'witness', 'dispute']),
+  decision: z.enum(['confirm', 'witness', 'validate', 'dispute']),
   note: z.string().max(500).optional(),
   riskAcknowledged: z.boolean().optional(),
   receivedTxReference: z.string().max(40).optional(),
@@ -56,7 +61,11 @@ const actorOf = (auth: AccessTokenClaims) => ({ type: 'user' as const, id: auth.
 export class ContributionsController {
   constructor(
     private readonly contributions: ContributionsService,
+    private readonly cycles: CyclesService,
+    private readonly receipts: ReceiptsService,
+    private readonly carnets: CarnetService,
     private readonly presidentFees: PresidentFeesService,
+    private readonly approvals: ApprovalsService,
   ) {}
 
   /** Le bénéficiaire déclare avoir payé la part du président (spec/president-fee.md). */
@@ -79,12 +88,24 @@ export class ContributionsController {
 
   @Get('me/carnet')
   carnet(@CurrentAuth() auth: AccessTokenClaims) {
-    return this.contributions.carnet(auth.sub);
+    return this.carnets.carnet(auth.sub);
+  }
+
+  /** Menu « À vérifier » : les paiements qui attendent ma réponse, toutes tontines confondues. */
+  @Get('me/payments-to-verify')
+  paymentsToVerify(@CurrentAuth() auth: AccessTokenClaims) {
+    return this.approvals.mine(auth.sub);
   }
 
   @Get('groups/:id/cycles')
   board(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) groupId: string) {
-    return this.contributions.board(auth.sub, groupId);
+    return this.cycles.board(auth.sub, groupId);
+  }
+
+  /** Président : les paiements déclarés, pas encore confirmés. */
+  @Get('groups/:id/payments-to-confirm')
+  paymentsToConfirm(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) groupId: string) {
+    return this.approvals.pending(auth.sub, groupId);
   }
 
   @Get('groups/:id/cycles/:number')
@@ -93,7 +114,7 @@ export class ContributionsController {
     @Param('id', ParseUUIDPipe) groupId: string,
     @Param('number', ParseIntPipe) cycleNumber: number,
   ) {
-    return this.contributions.cycle(auth.sub, groupId, cycleNumber);
+    return this.cycles.cycle(auth.sub, groupId, cycleNumber);
   }
 
   @Post('groups/:id/cycles/:number/contributions')
@@ -108,7 +129,7 @@ export class ContributionsController {
 
   @Get('contributions/:id/receipt')
   receipt(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) contributionId: string) {
-    return this.contributions.receipt(auth.sub, contributionId);
+    return this.receipts.receipt(auth.sub, contributionId);
   }
 
   @Post('contributions/:id/decisions')

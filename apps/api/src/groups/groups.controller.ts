@@ -76,6 +76,11 @@ const UpdateGroup = z
   .refine((v) => Object.keys(v).length > 0, 'Aucune modification demandée.');
 
 const ChosenOrder = z.object({ membershipIds: z.array(z.uuid()).min(2).max(100) });
+const Relaunch = z.object({
+  startDate,
+  // Membres qui continuent ; absent : tous. Le président en fait toujours partie.
+  membershipIds: z.array(z.uuid()).min(2).max(100).optional(),
+});
 const SignTerms = z.object({ termsHash: z.string().regex(/^[0-9a-f]{64}$/, 'Empreinte du règlement invalide.') });
 
 const CreateInvitation = z.object({
@@ -195,6 +200,19 @@ export class GroupsController {
   @HttpCode(200)
   start(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string) {
     return this.lifecycle.start(actorOf(auth), id);
+  }
+
+  /** Tontine terminée : nouveau cycle avec les mêmes règles, à signer de nouveau (spec/relance.md). */
+  @Post(':id/relaunch')
+  relaunch(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return this.lifecycle.relaunch(actorOf(auth), id, parseBody(Relaunch, body));
+  }
+
+  /** Quitter une tontine qui n'a pas démarré. */
+  @Post(':id/leave')
+  @HttpCode(200)
+  leave(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lifecycle.leave(actorOf(auth), id);
   }
 
   @Post(':id/invitations')

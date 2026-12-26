@@ -11,6 +11,81 @@ import 'l10n.dart';
 typedef _Says = ({String fr, String sw, String ln, String en});
 
 const Map<String, _Says> _exact = {
+  // Espèces chez le président
+  "Un paiement en espèces se fait chez le président : lui seul en est le témoin.": (
+    fr: "Un paiement en espèces se fait chez le président : lui seul en est le témoin.",
+    sw: "Malipo ya taslimu hufanywa kwa rais: yeye peke yake ndiye shahidi.",
+    ln: "Lifuti na loboko esalemaka epai ya mokambi: ye moko nde temwe.",
+    en: "A cash payment is made at the president's: only the president is the witness.",
+  ),
+  "Seul le président marque le paiement d'un autre membre.": (
+    fr: "Seul le président marque le paiement d'un autre membre.",
+    sw: "Rais pekee ndiye anayeandika malipo ya mwanachama mwingine.",
+    ln: "Kaka mokambi nde akomaka lifuti ya membre mosusu.",
+    en: "Only the president marks another member's payment.",
+  ),
+  "Le président marque seulement les paiements en espèces.": (
+    fr: "Le président marque seulement les paiements en espèces.",
+    sw: "Rais huandika malipo ya taslimu tu.",
+    ln: "Président akomaka kaka mafuti na loboko.",
+    en: "The president marks only cash payments.",
+  ),
+  "C'est votre tour de recevoir : le membre marque lui-même son paiement.": (
+    fr: "C'est votre tour de recevoir : le membre marque lui-même son paiement.",
+    sw: "Ni zamu yako kupokea: mwanachama anaandika malipo yake mwenyewe.",
+    ln: "Ezali tour na yo ya kozwa: membre akoma ye moko lifuti na ye.",
+    en: "It is your turn to receive: the member marks their own payment.",
+  ),
+  "Ce membre n'est pas dans la tontine.": (
+    fr: "Ce membre n'est pas dans la tontine.",
+    sw: "Mwanachama huyu hayumo kwenye tontine.",
+    ln: "Membre oyo azali na tontine te.",
+    en: "This member is not in the tontine.",
+  ),
+  "Le bénéficiaire du tour ne cotise pas pour lui-même.": (
+    fr: "Le bénéficiaire du tour ne cotise pas pour lui-même.",
+    sw: "Mpokeaji wa zamu hajilipi mwenyewe.",
+    ln: "Moto oyo azwi na tour afutaka mpo na ye moko te.",
+    en: "The turn's beneficiary does not pay themselves.",
+  ),
+  "Ce paiement est déjà marqué.": (
+    fr: "Ce paiement est déjà marqué.",
+    sw: "Malipo haya tayari yameandikwa.",
+    ln: "Lifuti oyo esi ekomami.",
+    en: "This payment is already marked.",
+  ),
+  // Photo de profil
+  "Ajoutez votre photo pour participer à une tontine.": (
+    fr: "Ajoutez d'abord votre photo : touchez le rond en haut de l'accueil.",
+    sw: "Weka picha yako kwanza: gusa duara lililo juu ya ukurasa wa mwanzo.",
+    ln: "Tya naino foto na yo: finá libungutulu oyo ezali likolo ya lokasa ya liboso.",
+    en: "Add your photo first: tap the circle at the top of the home screen.",
+  ),
+  "Ce fichier n’est pas une photo JPEG ou PNG.": (
+    fr: "Ce fichier n'est pas une photo. Choisissez-en une autre.",
+    sw: "Faili hii si picha. Chagua nyingine.",
+    ln: "Fichier oyo ezali foto te. Pona mosusu.",
+    en: "This file is not a photo. Choose another one.",
+  ),
+  "Photo trop lourde : 600 Ko au plus.": (
+    fr: "Cette photo est trop lourde. Choisissez-en une autre.",
+    sw: "Picha hii ni nzito sana. Chagua nyingine.",
+    ln: "Foto oyo ezali kilo mingi. Pona mosusu.",
+    en: "This photo is too heavy. Choose another one.",
+  ),
+  // Achats groupés
+  "Vous avez déjà déclaré ce paiement : la boutique doit le confirmer.": (
+    fr: "C'est déjà déclaré. La boutique doit maintenant confirmer.",
+    sw: "Tayari umetangaza. Sasa duka linapaswa kuthibitisha.",
+    ln: "Osilá kosakola yango. Sikoyo boutique esengeli kondima.",
+    en: "Already declared. The shop must now confirm.",
+  ),
+  "Cet identifiant de transaction a déjà servi pour un autre paiement.": (
+    fr: "Cet ID a déjà servi pour un autre paiement. Vérifiez votre SMS.",
+    sw: "Namba hii imeshatumika kwa malipo mengine. Kagua SMS yako.",
+    ln: "ID oyo esalelamaki mpo na lifuti mosusu. Talá SMS na yo.",
+    en: "This ID was already used for another payment. Check your SMS.",
+  ),
   // Connexion
   'Code invalide ou expiré.': (
     fr: 'Ce code ne marche pas. Demandez un nouveau code.',
@@ -135,6 +210,132 @@ const Map<String, _Says> _exact = {
     en: 'Only the president can invite.',
   ),
   // Payer et confirmer
+  "Ce tour n'a pas encore commencé : le tour précédent doit d'abord être terminé.": (
+    fr: "Ce tour n'a pas encore commencé. Attendez la fin du tour précédent.",
+    sw: "Zamu hii haijaanza bado. Subiri zamu iliyotangulia iishe.",
+    ln: "Tango oyo ebandi naino te. Zela ete oyo ya liboso esila.",
+    en: "This turn has not started yet. Wait for the previous turn to finish.",
+  ),
+  "Seul le président gère les connexions de la tontine.": (
+    fr: "Seul le président gère les connexions de la tontine.",
+    sw: "Rais peke yake ndiye anayesimamia miunganisho ya tontine.",
+    ln: "Kaka prezida nde atambwisaka bokangani ya tontine.",
+    en: "Only the president manages the tontine's connections.",
+  ),
+  "Il faut un score de 75 ou plus pour se connecter à d'autres tontines.": (
+    fr: "Il faut un score de 75 ou plus pour se connecter à d'autres tontines.",
+    sw: "Inahitajika alama 75 au zaidi ili kuungana na tontine nyingine.",
+    ln: "Esengeli bapwe 75 to koleka mpo na kokangana na batontine mosusu.",
+    en: "A score of 75 or more is needed to connect to other tontines.",
+  ),
+  "Le score de l'autre tontine n'est plus suffisant.": (
+    fr: "Le score de l'autre tontine n'est plus suffisant.",
+    sw: "Alama ya tontine nyingine haitoshi tena.",
+    ln: "Bapwe ya tontine mosusu ekoki lisusu te.",
+    en: "The other tontine's score is no longer high enough.",
+  ),
+  "Tontine introuvable.": (
+    fr: "Tontine introuvable.",
+    sw: "Tontine haipatikani.",
+    ln: "Tontine emonani te.",
+    en: "Tontine not found.",
+  ),
+  "Connexion introuvable.": (
+    fr: "Connexion introuvable.",
+    sw: "Muunganisho haupatikani.",
+    ln: "Bokangani emonani te.",
+    en: "Connection not found.",
+  ),
+  "Vous présidez déjà les deux tontines.": (
+    fr: "Vous présidez déjà les deux tontines.",
+    sw: "Tayari wewe ni rais wa tontine zote mbili.",
+    ln: "Ozali deja prezida ya batontine nyonso mibale.",
+    en: "You already preside over both tontines.",
+  ),
+  "Cette tontine a refusé. Vous pourrez redemander après 30 jours.": (
+    fr: "Cette tontine a refusé. Vous pourrez redemander après 30 jours.",
+    sw: "Tontine hii imekataa. Unaweza kuomba tena baada ya siku 30.",
+    ln: "Tontine oyo eboyaki. Okoki kosenga lisusu nsima ya mikolo 30.",
+    en: "This tontine declined. You can ask again after 30 days.",
+  ),
+  "Au plus 10 demandes en attente.": (
+    fr: "Au plus 10 demandes en attente.",
+    sw: "Maombi 10 tu yanaweza kusubiri.",
+    ln: "Bosenga 10 kaka nde ekoki kozela.",
+    en: "At most 10 pending requests.",
+  ),
+  "Une demande existe déjà entre ces deux tontines.": (
+    fr: "Une demande existe déjà entre ces deux tontines.",
+    sw: "Tayari kuna ombi kati ya tontine hizi mbili.",
+    ln: "Bosenga ezali deja kati ya batontine oyo mibale.",
+    en: "There is already a request between these two tontines.",
+  ),
+  "Cette demande a déjà reçu une réponse.": (
+    fr: "Cette demande a déjà reçu une réponse.",
+    sw: "Ombi hili tayari limejibiwa.",
+    ln: "Bosenga oyo ezwi deja eyano.",
+    en: "This request has already been answered.",
+  ),
+  "Rendez d'abord votre tontine visible des autres présidents.": (
+    fr: "Rendez d'abord votre tontine visible des autres présidents.",
+    sw: "Kwanza onyesha tontine yako kwa marais wengine.",
+    ln: "Liboso lakisa tontine na yo na baprezida mosusu.",
+    en: "First make your tontine visible to other presidents.",
+  ),
+  "Les deux tontines ne sont pas connectées.": (
+    fr: "Les deux tontines ne sont pas connectées.",
+    sw: "Tontine hizi mbili hazijaunganishwa.",
+    ln: "Batontine oyo mibale ekangami te.",
+    en: "The two tontines are not connected.",
+  ),
+  "Proposez d'abord cette offre à votre tontine.": (
+    fr: "Proposez d'abord cette offre à votre tontine.",
+    sw: "Kwanza pendekeza ofa hii kwa tontine yako.",
+    ln: "Liboso lakisa ofre oyo na tontine na yo.",
+    en: "First suggest this offer to your own tontine.",
+  ),
+  "Cette offre est déjà proposée à cette tontine.": (
+    fr: "Cette offre est déjà proposée à cette tontine.",
+    sw: "Ofa hii tayari imependekezwa kwa tontine hii.",
+    ln: "Ofre oyo elakisami deja na tontine oyo.",
+    en: "This offer has already been suggested to this tontine.",
+  ),
+  "Proposition introuvable.": (
+    fr: "Proposition introuvable.",
+    sw: "Pendekezo halipatikani.",
+    ln: "Likanisi emonani te.",
+    en: "Suggestion not found.",
+  ),
+  "L'autre tontine n'a pas de place libre en ce moment.": (
+    fr: "L'autre tontine n'a pas de place libre en ce moment.",
+    sw: "Tontine nyingine haina nafasi kwa sasa.",
+    ln: "Tontine mosusu ezali na esika te sikoyo.",
+    en: "The other tontine has no free place right now.",
+  ),
+  "Membre introuvable.": (
+    fr: "Membre introuvable.",
+    sw: "Mwanachama hapatikani.",
+    ln: "Moto amonani te.",
+    en: "Member not found.",
+  ),
+  "Ce membre ne peut pas être recommandé à cette tontine.": (
+    fr: "Ce membre ne peut pas être recommandé à cette tontine.",
+    sw: "Mwanachama huyu hawezi kupendekezwa kwa tontine hii.",
+    ln: "Moto oyo akoki te kopesama na tontine oyo.",
+    en: "This member cannot be recommended to this tontine.",
+  ),
+  "Recommandation introuvable.": (
+    fr: "Recommandation introuvable.",
+    sw: "Pendekezo halipatikani.",
+    ln: "Likanisi emonani te.",
+    en: "Recommendation not found.",
+  ),
+  "Cette recommandation a déjà reçu une réponse.": (
+    fr: "Cette recommandation a déjà reçu une réponse.",
+    sw: "Pendekezo hili tayari limejibiwa.",
+    ln: "Likanisi oyo ezwi deja eyano.",
+    en: "This recommendation has already been answered.",
+  ),
   'Ce tour est clos.': (
     fr: 'Ce tour est déjà fini.',
     sw: 'Zamu hii imeshaisha.',
@@ -195,6 +396,37 @@ const Map<String, _Says> _exact = {
     sw: 'Haikufanikiwa. Jaribu tena.',
     ln: 'Esalemi te. Meka lisusu.',
     en: 'That did not work. Try again.',
+  ),
+  // Relance, départ, compensation
+  "La tontine n'est pas terminée : elle ne peut pas encore être relancée.": (
+    fr: "La tontine n'est pas encore terminée.",
+    sw: 'Likelemba bado haijaisha.',
+    ln: 'Likelemba esili naino te.',
+    en: 'The group is not finished yet.',
+  ),
+  'Cette tontine a déjà été relancée.': (
+    fr: 'Cette tontine a déjà un nouveau cycle.',
+    sw: 'Likelemba hii tayari ina mzunguko mpya.',
+    ln: 'Likelemba oyo ezali na cycle ya sika.',
+    en: 'This group already has a new cycle.',
+  ),
+  'Il faut au moins 2 membres pour relancer.': (
+    fr: 'Il faut être au moins 2.',
+    sw: 'Mnahitaji kuwa angalau 2.',
+    ln: 'Esengeli bozala soki moke 2.',
+    en: 'You need at least 2 people.',
+  ),
+  'La tontine a démarré : on ne peut plus la quitter.': (
+    fr: 'La tontine a commencé : on ne peut plus la quitter.',
+    sw: 'Likelemba imeanza: huwezi kuondoka tena.',
+    ln: 'Likelemba ebandi: okoki kolongwa lisusu te.',
+    en: 'The group has started: you can no longer leave.',
+  ),
+  'Précisez la compensation convenue.': (
+    fr: 'Écrivez ce que vous donnez en échange.',
+    sw: 'Andika unachotoa kwa kubadilishana.',
+    ln: 'Koma eloko oyo opesi na esika na yango.',
+    en: 'Write what you give in exchange.',
   ),
 };
 

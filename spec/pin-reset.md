@@ -2,7 +2,7 @@
 
 Implémentation :
 - API : [`apps/api/src/auth/pin-reset.service.ts`](../apps/api/src/auth/pin-reset.service.ts) ;
-- app : `lib/ui/auth/pending_reset_screen.dart`, `lib/ui/groups/approvals_screen.dart`.
+- app : `lib/ui/auth/pending_reset_screen.dart`, `lib/ui/auth/approvals_screen.dart`.
 
 Tests : [`apps/api/test/pin-reset.e2e-spec.ts`](../apps/api/test/pin-reset.e2e-spec.ts), `apps/mobile/test/pin_reset_test.dart`.
 

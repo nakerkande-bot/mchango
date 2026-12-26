@@ -85,6 +85,14 @@ describe('Tours, cycles et cotisations (e2e)', () => {
   const decide = (contributionId: string, who: Member, decision: string, note?: string) =>
     http().post(`/contributions/${contributionId}/decisions`).set(auth(who.session)).send({ decision, note });
 
+  /** Tour 1 payé et confirmé : le tour 2 commence. */
+  async function finishTurn1(g: { groupId: string; members: Member[] }) {
+    for (const payer of g.members.slice(1)) {
+      const d = await declare(g.groupId, 1, payer, { method: 'mpesa', txReference: txRef() }).expect(201);
+      await decide(d.body.id, g.members[0], 'confirm').expect(200);
+    }
+  }
+
   let txCounter = 0;
   const txRef = () => `MP${Date.now()}${txCounter++}`;
 
@@ -181,8 +189,14 @@ describe('Tours, cycles et cotisations (e2e)', () => {
       expect((await terms(g, g.members[2])).signedBy).toHaveLength(2);
 
       await sign(g, g.members[2], t.hash).expect(200);
-      expect((await terms(g, g.president)).allSigned).toBe(true);
+      const signedTerms = await terms(g, g.president);
+      expect(signedTerms.allSigned).toBe(true);
       await http().post(`/groups/${g.groupId}/start`).set(auth(g.president.session)).expect(200);
+      // Les dates annoncées avant la signature sont celles des tours créés
+      const board = await http().get(`/groups/${g.groupId}/cycles`).set(auth(g.president.session)).expect(200);
+      expect((Object.values(signedTerms.dueDates) as string[]).sort((a, b) => a.localeCompare(b))).toEqual(
+        board.body.cycles.map((c: { dueDate: string }) => c.dueDate),
+      );
 
       const history = await http().get(`/groups/${g.groupId}/history`).set(auth(g.members[2].session)).expect(200);
       expect(history.body.events.filter((e: { action: string }) => e.action === 'group.terms_signed')).toHaveLength(3);
@@ -349,6 +363,168 @@ describe('Tours, cycles et cotisations (e2e)', () => {
       expect(rows.map((r) => r.status)).toEqual(['resolved_confirmed']);
     });
 
+    it("le président valide après le bénéficiaire, jamais à sa place ; sa rubrique dit qui l'on attend", async () => {
+      const g = await startedGroup(3);
+      const [president, jean, neema] = g.members;
+      const rubric = async () =>
+        (await http().get(`/groups/${g.groupId}/payments-to-confirm`).set(auth(president.session)).expect(200)).body;
+      await finishTurn1(g);
+      expect(await rubric()).toEqual([]);
+      const { id } = (await declare(g.groupId, 2, neema, { method: 'mpesa', txReference: txRef() }).expect(201)).body;
+
+      // Avant le bénéficiaire : refusé, et le président ne peut pas dire « J'ai reçu » pour lui
+      expect(await rubric()).toEqual([expect.objectContaining({ contributionId: id, cycleNumber: 2, myAction: null, waitingFor: ['Papa Jean'] })]);
+      await decide(id, president, 'validate').expect(409);
+      await decide(id, president, 'confirm').expect(403);
+
+      const received = await decide(id, jean, 'confirm').expect(200);
+      expect(received.body).toMatchObject({ status: 'declared', cycleStatus: null });
+      const row = async () =>
+        (await http().get(`/groups/${g.groupId}/cycles/2`).set(auth(jean.session)).expect(200)).body.payers.find((p: { membershipId: string }) => p.membershipId === neema.membershipId);
+      expect(await row()).toMatchObject({ status: 'declared', awaitingPresident: true });
+      expect(await rubric()).toEqual([expect.objectContaining({ myAction: 'validate', waitingFor: [] })]);
+      await http().get(`/contributions/${id}/receipt`).set(auth(neema.session)).expect(409);
+
+      // Ni le payeur ni le bénéficiaire ne valident ; le bénéficiaire ne se dédit pas
+      await decide(id, neema, 'validate').expect(403);
+      await decide(id, jean, 'validate').expect(403);
+      await decide(id, jean, 'dispute', 'Finalement non').expect(409);
+
+      const validated = await decide(id, president, 'validate').expect(200);
+      expect(validated.body.status).toBe('confirmed');
+      await decide(id, president, 'validate').expect(409);
+      expect(await row()).toMatchObject({ status: 'confirmed', awaitingPresident: false });
+      expect(await rubric()).toEqual([]);
+
+      await http().get(`/groups/${g.groupId}/payments-to-confirm`).set(auth(jean.session)).expect(403);
+      const outsider = (await api.signUp()).session;
+      await http().get(`/groups/${g.groupId}/payments-to-confirm`).set(auth(outsider)).expect(404);
+    });
+
+    it('menu « À vérifier » : chacun voit seulement ce qui attend sa réponse', async () => {
+      const g = await startedGroup(3);
+      const [president, jean, neema] = g.members;
+      const mine = async (session: Parameters<typeof auth>[0]) =>
+        (await http().get('/me/payments-to-verify').set(auth(session)).expect(200)).body;
+      await finishTurn1(g);
+      const { id } = (await declare(g.groupId, 2, neema, { method: 'mpesa', txReference: txRef() }).expect(201)).body;
+
+      // D'abord le bénéficiaire ; ni la payeuse ni le président n'ont quelque chose à vérifier
+      expect(await mine(jean.session)).toEqual([
+        expect.objectContaining({ kind: 'contribution', contributionId: id, groupId: g.groupId, cycleNumber: 2, myAction: 'confirm' }),
+      ]);
+      expect(await mine(neema.session)).toEqual([]);
+      expect(await mine(president.session)).toEqual([]);
+
+      // Puis le président ; le bénéficiaire a déjà répondu
+      await decide(id, jean, 'confirm').expect(200);
+      expect(await mine(jean.session)).toEqual([]);
+      expect(await mine(neema.session)).toEqual([]);
+      expect(await mine(president.session)).toEqual([expect.objectContaining({ contributionId: id, myAction: 'validate' })]);
+      await decide(id, president, 'validate').expect(200);
+      expect(await mine(president.session)).toEqual([]);
+
+      // Espèces : le témoin aussi. Hors de la tontine : rien, et rien sans connexion
+      const cash = (await declare(g.groupId, 2, president, { method: 'cash', witnessMembershipId: neema.membershipId }).expect(201)).body.id;
+      expect(await mine(neema.session)).toEqual([expect.objectContaining({ contributionId: cash, myAction: 'witness' })]);
+      expect(await mine((await api.signUp()).session)).toEqual([]);
+      await http().get('/me/payments-to-verify').expect(401);
+    });
+
+    it('espèces chez le président : le payeur ou le président marque, le bénéficiaire confirme', async () => {
+      const g = await startedGroup(4);
+      const [president, jean, neema, kabila] = g.members;
+      const mark = (by: typeof president, payer: typeof president, extra: object = {}) =>
+        declare(g.groupId, 2, by, { method: 'cash', payerMembershipId: payer.membershipId, ...extra });
+      // Tour 1, le président reçoit : il ne marque pas pour un autre
+      await declare(g.groupId, 1, president, { method: 'cash', payerMembershipId: jean.membershipId }).expect(403);
+      await finishTurn1(g);
+
+      // Le payeur marque : le témoin est le président, sans le choisir ; un autre témoin est refusé
+      await declare(g.groupId, 2, neema, { method: 'cash', witnessMembershipId: kabila.membershipId }).expect(400);
+      const byPayer = (await declare(g.groupId, 2, neema, { method: 'cash' }).expect(201)).body;
+      expect(byPayer.witnessMembershipId).toBe(president.membershipId);
+      await mark(president, neema).expect(409);
+
+      // Refus : un membre pour un autre, autre chose que des espèces, le bénéficiaire, un inconnu
+      await mark(neema, kabila).expect(403);
+      await mark(president, kabila, { method: 'mpesa', txReference: txRef() }).expect(400);
+      await mark(president, jean).expect(400);
+      await declare(g.groupId, 2, president, { method: 'cash', payerMembershipId: randomUUID() }).expect(400);
+
+      // Le président marque : il a vu l'argent, il ne reste que le bénéficiaire
+      const byPresident = (await mark(president, kabila).expect(201)).body;
+      expect(byPresident).toMatchObject({ payerMembershipId: kabila.membershipId, status: 'declared' });
+      await declare(g.groupId, 2, kabila, { method: 'cash' }).expect(409);
+      await decide(byPresident.id, president, 'confirm').expect(403);
+      await decide(byPresident.id, president, 'witness').expect(409);
+      expect((await decide(byPresident.id, jean, 'confirm').expect(200)).body.status).toBe('confirmed');
+    });
+
+    it('le président payeur, bénéficiaire ou témoin ne répond pas une deuxième fois', async () => {
+      const g = await startedGroup(3);
+      const [president, jean, neema] = g.members;
+      const rubric = async () =>
+        (await http().get(`/groups/${g.groupId}/payments-to-confirm`).set(auth(president.session)).expect(200)).body;
+      await finishTurn1(g);
+      const cash = (await declare(g.groupId, 2, neema, { method: 'cash', witnessMembershipId: president.membershipId }).expect(201)).body.id;
+      expect(await rubric()).toEqual([expect.objectContaining({ myAction: 'witness', waitingFor: ['Papa Jean'] })]);
+      await decide(cash, jean, 'confirm').expect(200);
+      await decide(cash, president, 'validate').expect(403);
+      expect((await decide(cash, president, 'witness').expect(200)).body.status).toBe('confirmed');
+
+      const mine = (await declare(g.groupId, 2, president, { method: 'mpesa', txReference: txRef() }).expect(201)).body.id;
+      expect((await decide(mine, jean, 'confirm').expect(200)).body.status).toBe('confirmed');
+    });
+
+    it("« J'ai reçu » attend que le tour ait commencé ; un seul tour en cours à la fois", async () => {
+      const g = await startedGroup(3);
+      const [president, jean, neema] = g.members;
+      const statuses = async () =>
+        (await http().get(`/groups/${g.groupId}/cycles`).set(auth(jean.session)).expect(200)).body.cycles.map((c: { status: string }) => c.status);
+      // Payer en avance et témoigner : permis ; confirmer : pas encore
+      const early = (await declare(g.groupId, 2, neema, { method: 'cash', witnessMembershipId: president.membershipId }).expect(201)).body.id;
+      await decide(early, president, 'witness').expect(200);
+      const refused = await decide(early, jean, 'confirm').expect(409);
+      expect(refused.body.message).toContain("n'a pas encore commencé");
+      expect(await statuses()).toEqual(['open', 'upcoming', 'upcoming']);
+
+      const first = (await declare(g.groupId, 1, jean, { method: 'mpesa', txReference: txRef() }).expect(201)).body.id;
+      const rubric = (await http().get(`/groups/${g.groupId}/payments-to-confirm`).set(auth(president.session)).expect(200)).body;
+      expect(rubric).toEqual([
+        expect.objectContaining({ cycleNumber: 1, started: true, myAction: 'confirm', waitingFor: [] }),
+        expect.objectContaining({ cycleNumber: 2, started: false, myAction: null, waitingFor: ['Papa Jean'] }),
+      ]);
+      await decide(first, president, 'confirm').expect(200);
+      const second = (await declare(g.groupId, 1, neema, { method: 'mpesa', txReference: txRef() }).expect(201)).body.id;
+      await decide(second, president, 'confirm').expect(200);
+      expect(await statuses()).toEqual(['completed', 'open', 'upcoming']);
+      expect((await decide(early, jean, 'confirm').expect(200)).body.status).toBe('confirmed');
+    });
+
+    it('tour terminé en avance (avant cette règle) : le suivant attend, puis la tontine reprend sans se bloquer', async () => {
+      const g = await startedGroup(3);
+      await api.db.transaction({ type: 'system' }, (q) =>
+        q.query(`UPDATE cycles SET status = 'completed' WHERE group_id = $1 AND cycle_number = 2`, [g.groupId]),
+      );
+      await finishTurn1(g);
+      const board = await http().get(`/groups/${g.groupId}/cycles`).set(auth(g.president.session)).expect(200);
+      expect(board.body.cycles.map((c: { status: string }) => c.status)).toEqual(['completed', 'completed', 'open']);
+    });
+
+    it("la base refuse elle-même un paiement confirmé sans le président", async () => {
+      const g = await startedGroup(3);
+      const [president, jean, neema] = g.members;
+      const { id } = (await declare(g.groupId, 2, neema, { method: 'mpesa', txReference: txRef() }).expect(201)).body;
+      const sql = (text: string, params: unknown[]) => api.db.transaction({ type: 'system' }, (q) => q.query(text, params));
+      await finishTurn1(g);
+      const validate = "INSERT INTO confirmations (contribution_id, confirmed_by, decision) VALUES ($1, $2, 'validate')";
+      await expect(sql(validate, [id, president.membershipId])).rejects.toThrow(/après la confirmation du receveur/);
+      await decide(id, jean, 'confirm').expect(200);
+      await expect(sql(validate, [id, neema.membershipId])).rejects.toThrow(/seul le président/);
+      await expect(sql("UPDATE contributions SET status = 'confirmed' WHERE id = $1", [id])).rejects.toThrow(/non validée par le président/);
+    });
+
     it('en retard : signalé avant déclaration, et marqué sur la déclaration', async () => {
       const g = await startedGroup(2);
       await api.db.transaction({ type: 'system' }, (q) =>
@@ -432,6 +608,9 @@ describe('Tours, cycles et cotisations (e2e)', () => {
         frequency: 'weekly',
         payoutMode: 'direct_to_beneficiary',
         startDate: inDays(1),
+        // Hebdomadaire, groupe complet à 30 : du premier au 30e tour
+        firstDueDate: inDays(1),
+        lastDueDate: inDays(1 + 29 * 7),
         payday: null,
         paydayShift: null,
         presidentFeeBps: 0,
@@ -452,6 +631,9 @@ describe('Tours, cycles et cotisations (e2e)', () => {
         for (const payer of payers) {
           const d = await declare(g.groupId, cycle, payer, { method: 'mpesa', txReference: txRef() }).expect(201);
           last = (await decide(d.body.id, beneficiary, 'confirm').expect(200)).body;
+          if (g.president !== payer && g.president !== beneficiary) {
+            last = (await decide(d.body.id, g.president, 'validate').expect(200)).body;
+          }
         }
         expect(last!.cycleStatus).toBe('completed');
       }
@@ -468,6 +650,80 @@ describe('Tours, cycles et cotisations (e2e)', () => {
       );
       expect(check.rows[0].broken).toBeNull();
       expect(check.rows[0].events).toBeGreaterThan(20);
+    });
+
+    it('relance : mêmes règles et même ordre, rien de payé, nouvelle signature de chacun', async () => {
+      const g = await startedGroup(3);
+      const [furaha, jean, neema] = g.members;
+      const relaunch = (who: Member, body: object) =>
+        http().post(`/groups/${g.groupId}/relaunch`).set(auth(who.session)).send(body);
+      // Pas avant la fin
+      await relaunch(furaha, { startDate: inDays(7) }).expect(409);
+      for (let cycle = 1; cycle <= 3; cycle++) {
+        for (const payer of g.members.filter((_, i) => i !== cycle - 1)) {
+          const d = await declare(g.groupId, cycle, payer, { method: 'mpesa', txReference: txRef() }).expect(201);
+          await decide(d.body.id, g.members[cycle - 1], 'confirm').expect(200);
+          if (cycle > 1 && payer !== furaha) await decide(d.body.id, furaha, 'validate').expect(200);
+        }
+      }
+      await relaunch(jean, { startDate: inDays(7) }).expect(403);
+      // Le président ne peut pas s'exclure
+      await relaunch(furaha, { startDate: inDays(7), membershipIds: [jean.membershipId, neema.membershipId] }).expect(400);
+      const next = (await relaunch(furaha, { startDate: inDays(7) }).expect(201)).body;
+      expect(next).toMatchObject({ status: 'draft', contributionAmountMinor: AMOUNT, startDate: inDays(7), memberCount: 3 });
+      await relaunch(furaha, { startDate: inDays(7) }).expect(409);
+
+      const old = await http().get(`/groups/${g.groupId}`).set(auth(jean.session)).expect(200);
+      expect(old.body).toMatchObject({ status: 'closed', relaunched: true, nextGroupId: next.id });
+
+      const draft = await http().get(`/groups/${next.id}`).set(auth(jean.session)).expect(200);
+      expect(draft.body.members.map((m: { fullName: string; turnOrder: number }) => [m.turnOrder, m.fullName])).toEqual([
+        [1, 'Mama Furaha'],
+        [2, 'Papa Jean'],
+        [3, 'Mama Neema'],
+      ]);
+      // Être repris ne vaut pas accord : personne n'a signé, la tontine ne démarre pas
+      expect(draft.body.terms).toMatchObject({ ready: true, signedBy: [], allSigned: false });
+      await http().post(`/groups/${next.id}/start`).set(auth(furaha.session)).expect(409);
+
+      // Papa Jean ne continue pas : il se retire, l'ordre est à refaire, les deux autres démarrent
+      await http().post(`/groups/${next.id}/leave`).set(auth(furaha.session)).expect(403);
+      await http().post(`/groups/${next.id}/leave`).set(auth(jean.session)).expect(200);
+      await http().get(`/groups/${next.id}`).set(auth(jean.session)).expect(404);
+      const left = await http().get(`/groups/${next.id}`).set(auth(furaha.session)).expect(200);
+      expect(left.body.memberCount).toBe(2);
+      expect(left.body.terms.ready).toBe(false);
+      await http()
+        .put(`/groups/${next.id}/turn-order`)
+        .set(auth(furaha.session))
+        .send({ membershipIds: left.body.members.map((m: { membershipId: string }) => m.membershipId) })
+        .expect(200);
+      await api.signTerms(next.id, [furaha.session, neema.session]);
+      await http().post(`/groups/${next.id}/start`).set(auth(furaha.session)).expect(200);
+      const board = await http().get(`/groups/${next.id}/cycles`).set(auth(neema.session)).expect(200);
+      expect(board.body.cycles.map((c: { confirmedCount: number }) => c.confirmedCount)).toEqual([0, 0]);
+      await http().post(`/groups/${next.id}/leave`).set(auth(neema.session)).expect(409);
+    });
+
+    it('relance avec une partie des membres : ordre resserré', async () => {
+      const g = await startedGroup(3);
+      const [furaha, jean, neema] = g.members;
+      await api.db.transaction({ type: 'system' }, (q) =>
+        q.query(`UPDATE groups SET status = 'closed' WHERE id = $1`, [g.groupId]),
+      );
+      const next = await http()
+        .post(`/groups/${g.groupId}/relaunch`)
+        .set(auth(furaha.session))
+        .send({ startDate: inDays(7), membershipIds: [neema.membershipId, furaha.membershipId] })
+        .expect(201);
+      const draft = await http().get(`/groups/${next.body.id}`).set(auth(neema.session)).expect(200);
+      expect(draft.body.members.map((m: { fullName: string; turnOrder: number }) => [m.turnOrder, m.fullName])).toEqual([
+        [1, 'Mama Furaha'],
+        [2, 'Mama Neema'],
+      ]);
+      // Celui qui ne continue pas sait que la tontine est relancée, sans voir le nouveau groupe
+      const old = await http().get(`/groups/${g.groupId}`).set(auth(jean.session)).expect(200);
+      expect(old.body).toMatchObject({ relaunched: true, nextGroupId: null });
     });
 
     it('carnet personnel : versé, reçu, prochains paiements et mon tour, toutes tontines confondues', async () => {

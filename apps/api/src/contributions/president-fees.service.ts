@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Db, isUniqueViolation, type Actor, type Queryable } from '../infra/database.js';
 import { activeMembership } from '../groups/membership.js';
-import type { PayMethod } from './contributions.service.js';
+import type { PayMethod } from './contribution.js';
 import { normalizeTxReference } from './tx-reference.js';
 
 type UserActor = Actor & { id: string };

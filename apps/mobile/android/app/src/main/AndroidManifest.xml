@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Appels à l'API Mchango (sans elle, la version publiée n'a pas de réseau) -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Remplir « J'ai payé » avec le SMS de l'opérateur, seulement si le membre accepte (SmsReader.kt).
+         Google Play demande une déclaration pour cette permission ; sans elle, « Coller le SMS » reste. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <application
         android:label="Mchango"
         android:name="${applicationName}"

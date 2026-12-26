@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
+import '../profile/person_card.dart';
 import '../../l10n/l10n.dart';
 
 /// Le président fixe l'ordre des tours : en glissant les membres, ou par tirage au sort vérifiable.
@@ -74,15 +76,27 @@ class _TurnOrderScreenState extends State<TurnOrderScreen> {
           ),
           Expanded(
             child: ReorderableListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              buildDefaultDragHandles: false,
               onReorderItem: (from, to) => setState(() => _members.insert(to, _members.removeAt(from))),
               children: [
                 for (final (i, m) in _members.indexed)
-                  ListTile(
+                  // Appui long n'importe où, ou poignée à droite
+                  ReorderableDelayedDragStartListener(
                     key: ValueKey(m.membershipId),
-                    leading: CircleAvatar(child: Text('${i + 1}')),
-                    title: Text(m.fullName),
-                    subtitle: Text(t('Reçoit au tour {n}', {'n': i + 1})),
-                    trailing: const Icon(Icons.drag_handle),
+                    index: i,
+                    child: PersonCard(
+                      name: m.fullName,
+                      photo: m.photo,
+                      badge: Text('${i + 1}'),
+                      details: [
+                        t('Reçoit au tour {n}', {'n': i + 1}),
+                      ],
+                      trailing: ReorderableDragStartListener(
+                        index: i,
+                        child: const Padding(padding: EdgeInsets.all(12), child: Icon(AppIcons.dotsSixVertical)),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -93,7 +107,7 @@ class _TurnOrderScreenState extends State<TurnOrderScreen> {
               children: [
                 BusyButton(label: t('Enregistrer cet ordre'), onPressed: _save),
                 const SizedBox(height: 12),
-                BusyButton(label: t('Tirer au sort'), icon: Icons.casino_outlined, outlined: true, onPressed: _draw),
+                BusyButton(label: t('Tirer au sort'), icon: AppIcons.diceFive, outlined: true, onPressed: _draw),
               ],
             ),
           ),

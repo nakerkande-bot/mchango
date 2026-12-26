@@ -8,10 +8,13 @@ import { APP_CONFIG, loadConfig } from './config.js';
 import { ContributionsModule } from './contributions/contributions.module.js';
 import { GoalsModule } from './goals/goals.module.js';
 import { GroupsModule } from './groups/groups.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 import { PurchasesModule } from './purchases/purchases.module.js';
 import { Db, DatabaseModule } from './infra/database.js';
+import { NetworkModule } from './network/network.module.js';
 import { RemindersModule } from './reminders/reminders.module.js';
 import { REDIS, RedisModule } from './infra/redis.js';
+import { ScoresModule } from './scores/scores.module.js';
 import { SmsModule } from './infra/sms.js';
 import { SwapsModule } from './swaps/swaps.module.js';
 
@@ -59,11 +62,14 @@ class ConfigModule {}
     SmsModule,
     AuthModule,
     GroupsModule,
+    ProfileModule,
     PurchasesModule,
     ContributionsModule,
     SwapsModule,
     GoalsModule,
     AttestationsModule,
+    ScoresModule,
+    NetworkModule,
     RemindersModule,
     AdminModule,
     AiModule,

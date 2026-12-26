@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Queryable } from '../infra/database.js';
+import { dueDateSql } from './due-date.js';
 
 export const TERMS_VERSION = 'mchango-terms-v1';
 
@@ -13,6 +14,8 @@ export interface TermsState {
   /** Adhésions actives qui doivent encore signer. */
   missing: { membershipId: string; fullName: string }[];
   allSigned: boolean;
+  /** Date à laquelle chaque adhésion recevra, une fois son tour fixé. */
+  dueDates: Record<string, string>;
 }
 
 /**
@@ -68,8 +71,10 @@ export async function termsState(q: Queryable, groupId: string): Promise<TermsSt
      FROM groups WHERE id = $1`,
     [groupId],
   );
-  const members = await q.query<{ id: string; full_name: string; turn_order: number | null }>(
-    `SELECT m.id, u.full_name, m.turn_order FROM memberships m JOIN users u ON u.id = m.user_id
+  const members = await q.query<{ id: string; full_name: string; turn_order: number | null; due_date: string | null }>(
+    `SELECT m.id, u.full_name, m.turn_order,
+            CASE WHEN m.turn_order IS NOT NULL THEN (${dueDateSql('m.turn_order - 1')})::text END AS due_date
+     FROM memberships m JOIN users u ON u.id = m.user_id JOIN groups g ON g.id = m.group_id
      WHERE m.group_id = $1 AND m.status = 'active' ORDER BY m.turn_order NULLS LAST, m.joined_at`,
     [groupId],
   );
@@ -95,5 +100,6 @@ export async function termsState(q: Queryable, groupId: string): Promise<TermsSt
   const missing = members.rows
     .filter((m) => !signedBy.includes(m.id))
     .map((m) => ({ membershipId: m.id, fullName: m.full_name }));
-  return { hash, ready, signedBy, missing, allSigned: ready && missing.length === 0 };
+  const dueDates = Object.fromEntries(members.rows.filter((m) => m.due_date).map((m) => [m.id, m.due_date!]));
+  return { hash, ready, signedBy, missing, allSigned: ready && missing.length === 0, dueDates };
 }

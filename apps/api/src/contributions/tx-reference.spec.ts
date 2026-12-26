@@ -1,4 +1,4 @@
-import { normalizeTxReference } from './contributions.service.js';
+import { normalizeTxReference } from './tx-reference.js';
 
 describe('normalizeTxReference', () => {
   it.each([

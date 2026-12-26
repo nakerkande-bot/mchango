@@ -403,8 +403,6 @@ const ln = <String, String>{
       'Likambo emonani',
   'Président(e)':
       'Prezida',
-  'Président(e) · {phone}':
-      'Prezida · {phone}',
   'QR code du reçu {n}':
       'Kode QR ya resi {n}',
   'Recevoir un code par SMS':
@@ -485,6 +483,160 @@ const ln = <String, String>{
       'Tango ekatami naino te',
   'Tour {n}':
       'Tango {n}',
+  "Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé ».":
+      "Bouton « Nazwi » ekobima awa ntango moto ya lisanga asakoli lifuti na ye na « Nafuti ».",
+  "Paiements à confirmer":
+      "Mafuti ya kondima",
+  "Rien à confirmer pour l'instant. Un paiement apparaît ici quand un membre touche « J'ai payé ».":
+      "Eloko ya kondima ezali te mpo na sikoyo. Lifuti ekobima awa ntango mosangani akofina « Nafuti ».",
+  "Je valide":
+      "Nandimi",
+  "Le bénéficiaire a confirmé avoir reçu. Le président doit encore valider.":
+      "Moto oyo azwi andimi ete azwi. Prezida asengeli naino kondima.",
+  "En attente de : {names}":
+      "Tozali kozela: {names}",
+  "Ouvrir le tour {n}":
+      "Fungola tango {n}",
+  "{actor} a validé le paiement":
+      "{actor} andimi lifuti",
+  "Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.":
+      "Tango oyo ebandi naino te. « Nazwi » ekobima ntango oyo ya liboso ekosila.",
+  "Scores":
+      "Bapwe",
+  "Toute la tontine":
+      "Tontine mobimba",
+  "Très régulier":
+      "Afutaka malamu mpenza na ntango",
+  "Régulier":
+      "Afutaka na ntango",
+  "Assez régulier":
+      "Afutaka na ntango mbala mingi",
+  "À améliorer":
+      "Esengeli kobonga",
+  "Nouveau":
+      "Ya sika",
+  "Seul le président voit le score des autres membres.":
+      "Kaka prezida nde amonaka bapwe ya bato mosusu.",
+  "Vos cotisations":
+      "Makabo na yo",
+  "Manquées":
+      "Efutamaki te",
+  "Rejetées":
+      "Eboyamaki",
+  "Comment le score est calculé":
+      "Ndenge bapwe etangamaka",
+  "Le score apparaît après 3 cotisations.":
+      "Bapwe emonanaka nsima ya makabo 3.",
+  "De 0 à 100 : 100 points pour une cotisation à temps, 50 en retard, 0 si elle est manquée ou rejetée. Moins de 3 cotisations : « Nouveau ».":
+      "Banda 0 kino 100: bapwe 100 mpo na likabo na ntango, 50 soki eza na retard, 0 soki efutamaki te to eboyamaki. Na nse ya makabo 3: « Ya sika ».",
+  "Ce score aide le groupe. Ce n'est ni un score de crédit ni une garantie de Mchango.":
+      "Bapwe oyo esalisaka lisanga. Ezali te bapwe ya nyongo to garantie ya Mchango.",
+  "Tontines connectées":
+      "Batontine oyo ekangami",
+  "Votre tontine se connecte à d'autres tontines crédibles : pour se parler, acheter ensemble et se recommander des membres. Aucun argent ne passe d'une tontine à l'autre.":
+      "Tontine na bino ekangami na batontine mosusu ya kondimama: mpo na kosolola, kosomba elongo mpe kopesa makanisi ya bato. Mbongo moko te elekaka na tontine moko kino mosusu.",
+  "Il faut un score de {min} ou plus. Payez à temps : le score monte à chaque cotisation confirmée.":
+      "Esengeli bapwe {min} to koleka. Bofuta na ntango: bapwe emataka na likabo nyonso oyo endimami.",
+  "Visible des autres présidents":
+      "Emonanaka na baprezida mosusu",
+  "Ils voient seulement son nom, son score et le nombre de membres.":
+      "Bamonaka kaka nkombo, bapwe mpe motango ya bato.",
+  "Demandes reçues":
+      "Bosenga oyo eyei",
+  "Si vous acceptez, l'autre président verra votre nom et votre numéro.":
+      "Soki ondimi, prezida mosusu akomona nkombo mpe nimero na yo.",
+  "S'il accepte, l'autre président verra votre nom et votre numéro.":
+      "Soki andimi, prezida mosusu akomona nkombo mpe nimero na yo.",
+  "Achats proposés par d'autres tontines":
+      "Bisombeli oyo batontine mosusu bapesi",
+  "Voir l'offre":
+      "Tala ofre",
+  "Proposer à mes membres":
+      "Kolakisa yango na bato na ngai",
+  "Non merci":
+      "Te, matondi",
+  "Membres recommandés":
+      "Bato oyo bapesi makanisi",
+  "Recommandé par « {name} »":
+      "« {name} » nde epesi ye",
+  "Connectées":
+      "Oyo ekangami",
+  "Aucune tontine connectée pour l'instant.":
+      "Naino tontine moko te ekangami.",
+  "Demandes envoyées":
+      "Bosenga oyo etindami",
+  "Trouver des tontines":
+      "Koluka batontine",
+  "Aucune autre tontine visible pour l'instant.":
+      "Naino tontine mosusu emonani te.",
+  "Se connecter":
+      "Kokangana",
+  "Mes recommandations":
+      "Makanisi na ngai",
+  "A rejoint la tontine":
+      "Akoti na tontine",
+  "N'a pas abouti":
+      "Elongi te",
+  "En attente":
+      "Ezali kozela",
+  "Le score n'est pas une garantie de Mchango : parlez-vous avant de vous engager.":
+      "Bapwe ezali te garantie ya Mchango: bosolola liboso ya koyokana.",
+  "Président(e) : {name}":
+      "Prezida: {name}",
+  "{n} membres":
+      "Bato {n}",
+  "Proposer un achat":
+      "Kopesa likanisi ya kosomba",
+  "Recommander un membre":
+      "Kopesa likanisi ya moto",
+  "Mettre fin à la connexion":
+      "Kosukisa bokangani",
+  "Mettre fin à la connexion avec « {name} » ?":
+      "Kosukisa bokangani na « {name} »?",
+  "Mettre fin":
+      "Kosukisa",
+  "Proposez d'abord une offre à votre tontine, puis choisissez-la ici.":
+      "Liboso lakisa ofre na tontine na yo, na nsima pona yango awa.",
+  "Proposé à {name}.":
+      "Elakisami na {name}.",
+  "Choisissez le membre. Il devra d'abord dire oui : son nom n'est pas montré avant.":
+      "Pona moto. Esengeli ye andima liboso: nkombo na ye emonanaka te liboso.",
+  "Offre":
+      "Ofre",
+  "Membre":
+      "Moto",
+  "{name} vous recommande à la tontine « {tontine} »":
+      "{name} apesi nkombo na yo na tontine « {tontine} »",
+  "Si vous dites oui, le président {name} verra votre nom et votre score.":
+      "Soki olobi iyo, prezida {name} akomona nkombo mpe bapwe na yo.",
+  "Votre nom est transmis. Le président {name} doit encore accepter.":
+      "Nkombo na yo etindami. Prezida {name} asengeli naino kondima.",
+  "Le président {name} vous accepte. En rejoignant, vous acceptez les règles ci-dessus.":
+      "Prezida {name} andimi yo. Soki okoti, ondimi mibeko oyo ezali likolo.",
+  "Oui, montrez mon nom":
+      "Iyo, bolakisa nkombo na ngai",
+  "Rejoindre la tontine":
+      "Kokota na tontine",
+  "Premier tour : {date}":
+      "Tango ya liboso: {date}",
+  "Part du président : {percent} % de la mise":
+      "Eteni ya prezida: {percent} % ya likabo",
+  "{actor} a rendu la tontine visible des autres présidents":
+      "{actor} alakisi tontine na baprezida mosusu",
+  "{actor} a caché la tontine aux autres présidents":
+      "{actor} abombi tontine na baprezida mosusu",
+  "{actor} a demandé la connexion entre cette tontine et « {name} »":
+      "{actor} asengi kokangisa tontine oyo na « {name} »",
+  "Tontine connectée à « {name} »":
+      "Tontine ekangami na « {name} »",
+  "Demande de connexion avec « {name} » sans suite":
+      "Bosenga ya kokangana na « {name} » esuki",
+  "Fin de la connexion avec « {name} »":
+      "Bokangani na « {name} » esili",
+  "{actor} a proposé un achat à une tontine connectée (« {name} »)":
+      "{actor} apesi likanisi ya kosomba na tontine oyo ekangami (« {name} »)",
+  'Prochain à recevoir':
+      'Oyo akolanda kozwa',
   'Tour {n} : vous recevez':
       'Tango {n}: yo nde ozwi',
   'Tour {n} : {name}':
@@ -575,8 +727,6 @@ const ln = <String, String>{
       'mokolo {date}',
   'montant non trouvé dans le SMS':
       'motango emonani te na SMS',
-  'par {brand}':
-      'epai ya {brand}',
   'tel que les membres vous connaissent':
       'ndenge basangani bayebi yo',
   'témoin : {name}':
@@ -1086,8 +1236,6 @@ const ln = <String, String>{
       "Tango {n} · {name}",
   "Membres : {n}":
       "Basangani: {n}",
-  "{date} · {status} · payé : {done} sur {total}":
-      "{date} · {status} · bafuti: {done} na {total}",
   "Tontines : {n} · en cours : {active}":
       "Ba likelemba: {n} · ezali kokende: {active}",
   "Versé · paiements : {n}":
@@ -1208,4 +1356,160 @@ const ln = <String, String>{
       "Zwa",
   "Choisir":
       "Pona",
+  'Vous recevrez ({n} membres)':
+      'Okozwa (bato {n})',
+  'Quand':
+      'Ntango nini',
+  'Entre le {first} et le {last}, selon votre tour':
+      'Kati ya {first} mpe {last}, na kotalela molongo na yo',
+  'Vous recevrez le':
+      'Okozwa na mokolo ya',
+  'Relancer la tontine':
+      'Bandela likelemba',
+  'Qui continue ?':
+      'Nani azali kokoba?',
+  "Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau.":
+      'Mibeko mpe molongo ya batour etikali. Okoki kobongola yango. Moto na moto akosigner lisusu.',
+  'Total confirmé : {amount}':
+      'Totale endimami: {amount}',
+  'Pour vous seulement':
+      'Mpo na yo moko',
+  'Pour le groupe':
+      'Mpo na lisanga',
+  "Aucun nom de membre en retard n'est partagé.":
+      'Kombo ya moto oyo aumeli ekokabolama te.',
+  'Rien':
+      'Eloko te',
+  'Argent':
+      'Mbongo',
+  'Cadeau':
+      'Likabo',
+  'Service':
+      'Mosala',
+  '{actor} a relancé la tontine pour un nouveau cycle':
+      '{actor} abandeli lisusu likelemba mpo na cycle ya sika',
+  'Un membre du cycle précédent est repris':
+      'Moto ya cycle eleki azwami lisusu',
+  '{actor} a quitté la tontine':
+      '{actor} alongwe na likelemba',
+  'Je ne participe pas':
+      'Nakosangana te',
+  'Faire le point':
+      'Tala ndenge ezali',
+  'Voir le nouveau cycle':
+      'Tala cycle ya sika',
+  'Tous les tours sont payés. Bravo !':
+      'Batour nyonso efutami. Bravo!',
+  'Quitter « {name} » ?':
+      'Kolongwa na « {name} »?',
+  'Vous ne pourrez pas revenir dans cette tontine.':
+      'Okokoka te kozonga na likelemba oyo.',
+  'Quitter':
+      'Longwa',
+  'Que donnez-vous en échange ?':
+      'Opesi nini na esika na yango?',
+  'Dites quoi exactement':
+      'Loba nini mpenza',
+  'Mchango le note seulement : vous vous arrangez entre vous.':
+      'Mchango ekomi yango kaka: boyokana bino moko.',
+  'Choisissez le membre':
+      'Pona moto',
+  'Écrivez ce que vous donnez.':
+      'Koma eloko oyo opesi.',
+  'En échange : {kind}, {note}':
+      'Na esika na yango: {kind}, {note}',
+  'Toutes':
+      'Nyonso',
+  "Ma photo":
+      "Foto na ngai",
+  "Ajoutez votre photo":
+      "Tya foto na yo",
+  "Montrez bien votre visage : les membres de vos tontines sauront à qui ils paient. Eux seuls verront la photo.":
+      "Lakisa elongi na yo malamu: bato ya balikelemba na yo bakoyeba nani bazali kofuta. Kaka bango nde bakomona foto.",
+  "Enregistrer ma photo":
+      "Bomba foto na ngai",
+  "Prendre une photo":
+      "Kanga foto",
+  "Choisir une photo":
+      "Pona foto",
+  "Sans photo, vous ne pouvez pas créer, rejoindre ou signer une tontine.":
+      "Soki foto ezali te, okoki te kosala, kokota to kosinye likelemba.",
+  "Plus tard":
+      "Na nsima",
+  "L'équipe Mchango a retiré votre photo : on ne voit pas bien votre visage.":
+      "Équipe ya Mchango elongoli foto na yo: elongi na yo ezali komonana malamu te.",
+  "L'équipe Mchango a retiré votre photo : elle montre une autre personne.":
+      "Équipe ya Mchango elongoli foto na yo: ezali kolakisa moto mosusu.",
+  "L'équipe Mchango a retiré votre photo : elle n'est pas convenable.":
+      "Équipe ya Mchango elongoli foto na yo: ebongi te.",
+  '{actor} a retiré un membre de la tontine':
+      "{actor} elongoli mosangani moko na likelemba",
+  'Retrait de {name}. Motif : « {reason} »':
+      "Kolongolama ya {name}. Ntina: « {reason} »",
+  "Ce tour est annulé : la personne n'est plus dans la tontine. Personne n'a à payer.":
+      "Tango oyo elongwe: moto yango azali lisusu te na likelemba. Moto moko te asengeli kofuta.",
+  "Changer la quantité":
+      "Bongola motango",
+  "Quantité":
+      "Motango",
+  "Entrez une quantité entre 1 et 1000.":
+      "Koma motango kati ya 1 na 1000.",
+  "Retirer l'offre":
+      "Longola offre",
+  "Retirer « {title} » et annuler ses réservations ?":
+      "Kolongola « {title} » mpe koboma babombi na yango?",
+  "La boutique vérifie, puis confirme. Mchango ne touche pas l'argent.":
+      "Boutique etalaka, na nsima endimaka. Mchango esimbaka mbongo te.",
+  "Paiement déclaré : la boutique doit le confirmer.":
+      "Lifuti esakolami: boutique esengeli kondima yango.",
+  "Aucun paiement n'attend votre réponse.":
+      "Lifuti moko te ezali kozela eyano na yo.",
+  "1 paiement attend votre réponse":
+      "Lifuti 1 ezali kozela eyano na yo",
+  "{n} paiements attendent votre réponse":
+      "Mafuti {n} ezali kozela eyano na yo",
+  "Voir les paiements qui attendent votre réponse":
+      "Tala mafuti oyo ezali kozela eyano na yo",
+  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
+      "Tala liboso compte na yo ya Mobile Money, to mbongo na maboko. Mchango emonaka mbongo na yo te.",
+  "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
+      "{receiver} andimi ete azwi mbongo. Ondimi lifuti oyo?",
+  "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
+      "Omonaki {payer} kopesa {receiver} {amount}?",
+  "Avez-vous bien reçu {amount} de {payer} ?":
+      "Ozwi {amount} epai ya {payer}?",
+  "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
+      "{amount} ya {payer}: ekómi na compte na yo ya Mobile Money?",
+  "Ouvrir et répondre":
+      "Fungola mpe yanola",
+  "Un paiement apparaît ici quand c'est à vous de répondre.":
+      "Lifuti emonanaka awa soki esengeli na yo koyanola.",
+  "Remplir tout seul avec le SMS du paiement ?": "Kotondisa yango moko na SMS ya lifuti?",
+  "Chercher tout seul le SMS de l'argent reçu ?": "Koluka yango moko SMS ya mbongo oyo ozwi?",
+  "Mchango lit seulement les SMS de paiement. Leur texte reste sur votre téléphone. Vous pouvez refuser.": "Mchango etangaka kaka ba SMS ya mafuti. Makomi na yango etikalaka na telefone na yo. Okoki koboya.",
+  "Dans les réglages, touchez « Autorisations », puis « SMS », puis « Autoriser ».": "Na ba réglages, fina « Autorisations », na nsima « SMS », na nsima « Autoriser ».",
+  "Ouvrir les réglages": "Fungola ba réglages",
+  "Oui, j'autorise": "Iyo, nandimi",
+  "Payez {amount} à {name}, puis revenez ici : le SMS sera trouvé tout seul.": "Futa {name} {amount}, na nsima zonga awa: SMS ekomonana yango moko.",
+  "Pas encore de SMS pour ce paiement": "SMS ya lifuti oyo ezali naino te",
+  "Chercher encore": "Luka lisusu",
+  "Paiement trouvé : {amount}": "Lifuti emonani: {amount}",
+  "Paiement trouvé : {amount}. Avez-vous payé {name} avec ce SMS ?": "Lifuti emonani: {amount}. SMS oyo ezali ya lifuti epai ya {name}?",
+  "Avez-vous payé {name} avec ce SMS ?": "SMS oyo ezali ya lifuti epai ya {name}?",
+  "Mobile money": "Mobile money",
+  "Oui, c'est ça": "Iyo, ezali yango",
+  "Pas de SMS d'argent reçu pour ce paiement": "SMS ya mbongo oyo ozwi mpo na lifuti oyo ezali te",
+  "Regardez votre compte Mobile Money avant de répondre.": "Tala compte na yo ya Mobile Money liboso ya koyanola.",
+  "SMS trouvé : {amount} reçus": "SMS emonani: ozwi {amount}",
+  "Même numéro et même montant. Si l'argent est bien dans votre compte, répondez « J'ai reçu ».": "Numéro mpe motango ezali ndenge moko. Soki mbongo ezali na compte na yo, yanola « Nazwi ».",
+  "SMS trouvé, mais le montant n'est pas le même": "SMS emonani, kasi motango ezali ndenge moko te",
+  "le président": "mokambi",
+  "Touchez la personne qui a vu :": "Fina moto oyo amonaki:",
+  "En espèces, payez chez le président. Vous ou lui marquez le paiement ; il suffit d'une fois.": "Na mbongo na loboko, futa epai ya mokambi. Yo to ye bokoma lifuti; mbala moko ekoki.",
+  "Président": "Président",
+  "A payé en espèces chez moi": "Afuti na loboko epai na ngai",
+  "{name} vous a-t-il remis {amount} en espèces ?": "{name} apesi yo {amount} na loboko?",
+  "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Na nsima {name} akoloba « Nazwi » ntango bakopesa ye mbongo.",
+  "Oui, j'ai l'argent": "Iyo, nazali na mbongo",
+  "Paiement marqué. {name} doit maintenant confirmer.": "Lifuti ekomami. Sikoyo {name} asengeli kondima.",
 };

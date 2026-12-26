@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
+import '../sms/received_sms.dart';
+import '../sms/sent_sms.dart';
 import '../theme.dart';
 
 /// Part du président pour ce tour : le bénéficiaire la paie (hors de Mchango) puis la déclare ;
@@ -34,7 +37,7 @@ class PresidentFeeCard extends StatelessWidget {
     final result = await showModalBottomSheet<(String, String?)>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _DeclareFeeSheet(amount: formatAmount(fee.amountMinor, currency)),
+      builder: (context) => _DeclareFeeSheet(fee: fee, currency: currency),
     );
     if (result == null || !context.mounted) return;
     try {
@@ -71,10 +74,10 @@ class PresidentFeeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = fee.payment;
     final (label, color, icon) = switch (p?.status) {
-      'confirmed' => (t('Payé'), Brand.success, Icons.check_circle),
-      'declared' => (t('À vérifier'), Brand.goldDark, Icons.pending_outlined),
-      'disputed' => (t('Problème signalé'), Brand.danger, Icons.report_gmailerrorred),
-      _ => (t('Pas encore payé'), Brand.muted, Icons.hourglass_empty),
+      'confirmed' => (t('Payé'), Brand.success, AppIcons.checkCircleFill),
+      'declared' => (t('À vérifier'), Brand.goldDark, AppIcons.dotsThreeCircle),
+      'disputed' => (t('Problème signalé'), Brand.danger, AppIcons.warningOctagon),
+      _ => (t('Pas encore payé'), Brand.muted, AppIcons.hourglass),
     };
     return Card(
       key: const Key('president_fee_card'),
@@ -85,7 +88,7 @@ class PresidentFeeCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.star_rounded, color: Brand.goldDark),
+                const Icon(AppIcons.starFill, color: Brand.goldDark),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -113,23 +116,25 @@ class PresidentFeeCard extends StatelessWidget {
               FilledButton.icon(
                 key: const Key('declare_president_fee'),
                 onPressed: () => _declare(context),
-                icon: const Icon(Icons.check),
+                icon: const Icon(AppIcons.check),
                 label: Text(t("J'ai payé le président")),
               ),
             ],
             if (_iAmPresident && p != null && (p.status == 'declared' || p.status == 'disputed')) ...[
+              if (p.txReference != null)
+                ReceivedSms(txReference: p.txReference!, amountMinor: fee.amountMinor, currency: currency),
               const SizedBox(height: 12),
               FilledButton.icon(
                 key: const Key('confirm_president_fee'),
                 onPressed: () => _decide(context, 'confirm'),
-                icon: const Icon(Icons.check),
+                icon: const Icon(AppIcons.check),
                 label: Text(t("J'ai reçu")),
               ),
               if (p.status == 'declared') ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => _decide(context, 'dispute'),
-                  icon: const Icon(Icons.error_outline),
+                  icon: const Icon(AppIcons.warningCircle),
                   label: Text(t('Il y a un problème')),
                 ),
               ],
@@ -143,9 +148,10 @@ class PresidentFeeCard extends StatelessWidget {
 
 /// Comment la part a été payée : mobile money (avec le numéro du SMS) ou en main.
 class _DeclareFeeSheet extends StatefulWidget {
-  const _DeclareFeeSheet({required this.amount});
+  const _DeclareFeeSheet({required this.fee, required this.currency});
 
-  final String amount;
+  final CycleFee fee;
+  final String currency;
 
   @override
   State<_DeclareFeeSheet> createState() => _DeclareFeeSheetState();
@@ -163,13 +169,19 @@ class _DeclareFeeSheetState extends State<_DeclareFeeSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t('Part du président : {amount}', {'amount': widget.amount}), style: Theme.of(context).textTheme.titleMedium),
+        Text(t('Part du président : {amount}', {'amount': formatAmount(widget.fee.amountMinor, widget.currency)}), style: Theme.of(context).textTheme.titleMedium),
+        SentSms(
+          amountMinor: widget.fee.amountMinor,
+          currency: widget.currency,
+          to: t('le président'),
+          onYes: (f) async => Navigator.pop(context, (f.method ?? 'other', f.sms.txId)),
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,

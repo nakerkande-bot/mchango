@@ -51,6 +51,7 @@ flowchart TB
 4. **Démarrer** : le président appuie sur « Démarrer ». Un tour est créé par membre ; le premier s'ouvre.
 5. **À chaque tour** : tous les membres, sauf le bénéficiaire, paient puis déclarent ; le bénéficiaire confirme ; un **reçu avec QR code** est émis.
 6. **Fin du tour** : quand tout le monde a payé et que tout est confirmé, le tour se clôt et le suivant s'ouvre. Après le dernier tour, la tontine est terminée.
+7. **Relancer** : le président relance la tontine terminée avec les mêmes règles et le même ordre ; chacun signe de nouveau (`spec/relance.md`).
 
 ## 4. La tontine en détail
 
@@ -96,7 +97,10 @@ Les raisons (numéro déjà rejeté, date incohérente, SMS non collé, plusieur
 
 - **Mon carnet** : ce que j'ai versé et reçu par devise, mes prochaines étapes (payer qui, recevoir quand), le détail par tontine. Ce sont des montants constatés, pas un solde.
 - **Objectif d'épargne** : à quoi servira ma mise (minerval, stock, toiture, moto…), avec montant et date facultatifs. Personnel par défaut ; je peux montrer l'objectif (sans le montant) au groupe. La progression est calculée à partir des paiements confirmés (`spec/goals.md`).
-- **Échange de tour** : en cas d'urgence (deuil, minerval, loyer), je propose à un autre membre d'échanger nos tours. Il doit accepter (72 h). Les dates ne changent pas : chacun reçoit à la date de l'autre. Impossible dès qu'un paiement est déclaré pour l'un des deux tours (`spec/swaps.md`).
+- **Échange de tour** : en cas d'urgence (deuil, minerval, loyer), je propose à un autre membre d'échanger nos tours. Il doit accepter (72 h). Les dates ne changent pas : chacun reçoit à la date de l'autre. Impossible dès qu'un paiement est déclaré pour l'un des deux tours. Je peux dire ce que je donne en échange (argent, cadeau, service) : Mchango le note, sans rien payer (`spec/swaps.md`).
+- **Faire le point** (président) : l'état de chaque cotisation du tour, pour lui seul, et un résumé à partager qui ne contient que les paiements confirmés et les totaux, jamais le nom d'un membre en retard.
+- **Scores** : une note de 0 à 100 pour la tontine et chaque participant, d'après les cotisations à temps, en retard ou manquées. Visible des membres de la tontine seulement ; elle ne bloque rien (`spec/scores.md`).
+- **Tontines connectées** : à partir d'un score de 75, une tontine peut se connecter à d'autres tontines crédibles. Les deux présidents acceptent, se parlent, proposent des achats groupés à l'autre tontine et recommandent des membres, qui décident pour eux-mêmes. Aucun argent ne passe d'une tontine à l'autre (`spec/reseau.md`).
 - **Attestation de régularité** : un relevé figé de mes cotisations (à temps, en retard, tours reçus, ancienneté, montants si je le choisis), avec un **code et un QR** qu'une IMF, une coopec ou un bailleur peut vérifier sans compte. Je peux la retirer. Ce n'est ni un score de crédit ni une garantie (`spec/attestations.md`).
 - **Historique vérifié** : tout ce qui s'est passé dans le groupe ; l'app recalcule elle-même la chaîne de hash sur le téléphone et alerte si le serveur présente un contenu différent de ce qu'elle a déjà vérifié.
 - **Écouter** : un bouton haut-parleur lit l'essentiel de l'écran à voix haute.
@@ -174,11 +178,11 @@ Back-office (Next.js) ─────────^        │               + jo
 |---|---|
 | **App mobile** | Flutter, Android 7.0 minimum. Aussi servie dans un navigateur pour les tests. Aucun mode hors-ligne complet : elle a besoin du réseau pour afficher et déclarer. |
 | **API** | NestJS (monolithe modulaire) : authentification, groupes, cotisations, échanges, objectifs, attestations, achats groupés, rappels, administration, IA. REST en JSON, montants en entiers. |
-| **Base** | PostgreSQL 16, 25 migrations (`db/`). Les règles importantes sont **portées par la base** : seul le receveur confirme, un numéro de transaction ne sert qu'une fois, un tour ne change de bénéficiaire que par un échange accepté, le prix final d'une offre est fixé par la base, le journal est en ajout seul. L'API se connecte avec un rôle sans droit de suppression. |
+| **Base** | PostgreSQL 16, 28 migrations (`db/`). Les règles importantes sont **portées par la base** : seul le receveur confirme, un numéro de transaction ne sert qu'une fois, un tour ne change de bénéficiaire que par un échange accepté, le prix final d'une offre est fixé par la base, le journal est en ajout seul. L'API se connecte avec un rôle sans droit de suppression. |
 | **Montants** | Entiers dans la plus petite unité : 20 000 FC se stocke `20000`, 20,50 $ se stocke `2050`. Jamais de nombre à virgule. |
 | **Redis** | Codes SMS hachés, compteurs de limitation. |
 | **Paquet d'audit** | `packages/mchango_audit` (Dart pur) : vérifie la chaîne du journal sur le téléphone. |
-| **Tests** | API : 95 tests unitaires et 126 de bout en bout (sur une base à part). Mobile : 83 tests. Base : 5 scripts SQL. Vecteurs communs Dart/Node pour le hash et la signature. |
+| **Tests** | API : 95 tests unitaires et 138 de bout en bout (sur une base à part). Mobile : 88 tests. Base : 5 scripts SQL. Vecteurs communs Dart/Node pour le hash et la signature. |
 | **Mise en ligne** | Un seul petit serveur (Docker, HTTPS automatique, sauvegardes nocturnes), décrit dans `docs/mise-en-ligne.md`. Pilote fermé : sans fournisseur SMS, les codes s'affichent dans les journaux du serveur. |
 | **Pilote prévu** | 10 à 20 groupes à Lubumbashi. |
 
@@ -203,7 +207,7 @@ Back-office (Next.js) ─────────^        │               + jo
 **Pas encore développé**
 - Mode hors-ligne complet (file d'attente locale).
 - Lien WhatsApp qui ouvre directement une offre (nécessite un nom de domaine et les liens d'app Android) ; page web de vérification des attestations.
-- USSD, bot WhatsApp, score de confiance, pénalités, rapports PDF, facturation, microcrédit et assurance via des partenaires agréés.
+- USSD, bot WhatsApp, pénalités, rapports PDF, facturation, microcrédit et assurance via des partenaires agréés.
 - Catégories Organisation et Religion : seul le socle est en place (rôles, vote du bureau, caisses et promesses à venir) ; dons, dîme et retenue sur salaire exigent un avis juridique avant toute conception.
 - Création des boutiques, employés et zones depuis le back-office (aujourd'hui en base).
 - Voix en lingala (la voix française est utilisée) et enregistrements par de vraies voix.

@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mchango/api/purchases_api.dart';
 import 'package:mchango/services.dart';
 import 'package:mchango/ui/purchases/create_offer_screen.dart';
+import 'package:mchango/ui/purchases/merchant_offers_tab.dart';
 import 'package:mchango/ui/purchases/merchant_screen.dart';
 import 'package:mchango/ui/purchases/my_orders_screen.dart';
 import 'package:mchango/ui/purchases/offer_screen.dart';
@@ -202,6 +203,104 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Annuler la réservation'));
     await tester.pumpAndSettle();
     expect(backend.requests.where((r) => r.url.path == '/orders/ord-1/cancel'), hasLength(1));
+  });
+
+  testWidgets('mes commandes : changer la quantité, refusée hors limites', (tester) async {
+    var quantity = 2;
+    Map<String, dynamic> order() => {...orderJson(status: 'reserved', code: null), 'quantity': quantity};
+    final backend = FakeBackend()
+      ..on('GET', '/me/orders', (_, _) => [order()])
+      ..on('PATCH', '/orders/ord-1', (_, body) {
+        quantity = body['quantity'] as int;
+        return order();
+      });
+    await tester.pumpWidget(_app(backend, const MyOrdersScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('paid_ord-1')), findsNothing, reason: 'rien à payer avant la clôture');
+    await tester.tap(find.byKey(const Key('quantity_ord-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('order_quantity')), '0');
+    await tester.tap(find.byKey(const Key('save_quantity')));
+    await tester.pumpAndSettle();
+    expect(backend.bodiesOf('PATCH', '/orders/ord-1'), isEmpty);
+    await tester.enterText(find.byKey(const Key('order_quantity')), '5');
+    await tester.tap(find.byKey(const Key('save_quantity')));
+    await tester.pumpAndSettle();
+    expect(backend.bodiesOf('PATCH', '/orders/ord-1').single, {'quantity': 5});
+    expect(find.text('Riz · 5 sac de 25 kg'), findsOneWidget);
+  });
+
+  testWidgets('mes commandes : « J\'ai payé » une seule fois, avec l\'ID en mobile money', (tester) async {
+    String? payment;
+    Map<String, dynamic> order() => {...orderJson(), 'paymentStatus': payment};
+    final backend = FakeBackend()
+      ..on('GET', '/me/orders', (_, _) => [order()])
+      ..on('POST', '/orders/ord-1/payments', (_, _) {
+        payment = 'declared';
+        return order();
+      });
+    await tester.pumpWidget(_app(backend, const MyOrdersScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quantity_ord-1')), findsNothing, reason: 'la quantité est figée après la clôture');
+    await tester.tap(find.byKey(const Key('paid_ord-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('order_method')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('M-Pesa').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('declare_payment')));
+    await tester.pumpAndSettle();
+    expect(backend.bodiesOf('POST', '/orders/ord-1/payments'), isEmpty);
+    await tester.enterText(find.byKey(const Key('order_txref')), 'TEST00001');
+    await tester.tap(find.byKey(const Key('declare_payment')));
+    await tester.pumpAndSettle();
+    expect(backend.bodiesOf('POST', '/orders/ord-1/payments').single, {'method': 'mpesa', 'txReference': 'TEST00001'});
+    expect(find.text('Paiement déclaré : la boutique doit le confirmer.'), findsOneWidget);
+    expect(find.byKey(const Key('paid_ord-1')), findsNothing);
+  });
+
+  testWidgets('boutique : voit ce que le client a déclaré, et le confirme sans le ressaisir', (tester) async {
+    final declared = {...orderJson(), 'paymentStatus': 'declared', 'paymentMethod': 'mpesa', 'paymentTxReference': 'TEST00001'};
+    final backend = FakeBackend()
+      ..on('GET', '/merchants/m-1/orders', (_, _) => [declared])
+      ..on('POST', '/merchants/m-1/orders/ord-1/confirm-payment', (_, _) => {...declared, 'status': 'paid', 'paymentStatus': 'confirmed'});
+    final merchant = Merchant(id: 'm-1', name: 'Boutique Nyota', address: 'Av. Kinzazi 12', status: 'active', commune: 'Matete');
+    await tester.pumpWidget(_app(backend, MerchantScreen(merchant: merchant)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('counter_ord-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('M-Pesa · TEST00001'), findsOneWidget);
+    expect(find.byKey(const Key('counter_method')), findsNothing);
+    await tester.tap(find.byKey(const Key('confirm_payment')));
+    await tester.pumpAndSettle();
+    expect(backend.bodiesOf('POST', '/merchants/m-1/orders/ord-1/confirm-payment').single, {'method': 'mpesa', 'txReference': 'TEST00001'});
+  });
+
+  testWidgets('boutique : retirer une offre, seulement après confirmation', (tester) async {
+    var status = 'open';
+    final backend = FakeBackend()
+      ..on('GET', '/merchants/m-1/offers', (_, _) => [{...offerJson(), 'status': status}])
+      ..on('POST', '/merchants/m-1/offers/o-1/cancel', (_, _) {
+        status = 'cancelled';
+        return {...offerJson(), 'status': status};
+      });
+    int sent() => backend.requests.where((r) => r.url.path == '/merchants/m-1/offers/o-1/cancel').length;
+    final merchant = Merchant(id: 'm-1', name: 'Boutique Nyota', address: 'Av. Kinzazi 12', status: 'active', commune: 'Matete');
+    await tester.pumpWidget(_app(backend, MerchantOffersTab(merchant: merchant)));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const Key('withdraw_o-1'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(sent(), 0);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('withdraw_confirm')));
+    await tester.pumpAndSettle();
+    expect(sent(), 1);
+    expect(button, findsNothing);
   });
 
   testWidgets('boutique : retrouver par le code, encaisser, puis remettre contre le code', (tester) async {

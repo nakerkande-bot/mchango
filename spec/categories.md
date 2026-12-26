@@ -71,7 +71,8 @@ Le commissaire aux comptes et le responsable religieux **lisent** et **signalent
 | **Dons et dîme** | — | — | — | 🔒 |
 | **Prélèvement sur salaire par l'employeur** | — | — | 🔒 | — |
 | Import de la liste des membres (fichier) | — | ✅ | — | ✅ |
-| Score de confiance, pénalités | ⏭ V2 | ⏭ V2 | ⏭ V2 | ⏭ V2 |
+| Score des participants et de la tontine (spec/scores.md) | ✅ | ✅ | ✅ président et soi-même | ✅ |
+| Pénalités | ⏭ V2 | ⏭ V2 | ⏭ V2 | ⏭ V2 |
 
 ### 3.4 Détail de la catégorie « Religion » (la plus évoluée)
 
@@ -143,7 +144,7 @@ La facturation est prévue en **V2** ; rien n'est branché ici. La grille de pri
 | « Religion » glisse vers la collecte de dons et change la nature juridique | Dons et dîme exclus de la première version ; avis juridique avant toute conception (3.4). |
 | Trop de fonctions pour une équipe réduite | Livrer par étapes (section 7) ; Communautaire reste le seul parcours obligatoire. |
 | Un responsable d'organisation utilise le journal pour surveiller des individus | Confidentialité par défaut pour Travailleurs et les caisses de don ; rapports agrégés. |
-| Confusion entre catégorie et niveau de confiance | La catégorie ne mesure aucune fiabilité ; le score de confiance est un autre chantier (V2). |
+| Confusion entre catégorie et niveau de confiance | La catégorie ne mesure aucune fiabilité ; le score vient des paiements seulement (spec/scores.md). |
 | Employeur qui impose la tontine à ses salariés | Adhésion volontaire, jamais décidée par l'employeur ; la vue employeur est anonymisée. |
 | Les catégories deviennent des cases où l'on enferme des groupes mixtes | Catégorie unique par groupe, mais une organisation parente peut regrouper des groupes de catégories différentes (à décider). |
 

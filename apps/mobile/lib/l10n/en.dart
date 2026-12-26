@@ -403,8 +403,6 @@ const en = <String, String>{
       'Problem detected',
   'Président(e)':
       'President',
-  'Président(e) · {phone}':
-      'President · {phone}',
   'QR code du reçu {n}':
       'QR code for receipt {n}',
   'Recevoir un code par SMS':
@@ -485,6 +483,160 @@ const en = <String, String>{
       'Turn not set yet',
   'Tour {n}':
       'Turn {n}',
+  "Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé ».":
+      "The “I received it” button appears here when a member declares their payment with “I have paid”.",
+  "Paiements à confirmer":
+      "Payments to confirm",
+  "Rien à confirmer pour l'instant. Un paiement apparaît ici quand un membre touche « J'ai payé ».":
+      "Nothing to confirm for now. A payment appears here when a member taps “I have paid”.",
+  "Je valide":
+      "I approve",
+  "Le bénéficiaire a confirmé avoir reçu. Le président doit encore valider.":
+      "The beneficiary has confirmed receipt. The president must still approve.",
+  "En attente de : {names}":
+      "Waiting for: {names}",
+  "Ouvrir le tour {n}":
+      "Open turn {n}",
+  "{actor} a validé le paiement":
+      "{actor} approved the payment",
+  "Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.":
+      "This turn has not started yet. “I received it” will appear when the previous turn is finished.",
+  "Scores":
+      "Scores",
+  "Toute la tontine":
+      "The whole tontine",
+  "Très régulier":
+      "Very regular",
+  "Régulier":
+      "Regular",
+  "Assez régulier":
+      "Fairly regular",
+  "À améliorer":
+      "Needs improvement",
+  "Nouveau":
+      "New",
+  "Seul le président voit le score des autres membres.":
+      "Only the president sees the other members' scores.",
+  "Vos cotisations":
+      "Your contributions",
+  "Manquées":
+      "Missed",
+  "Rejetées":
+      "Rejected",
+  "Comment le score est calculé":
+      "How the score is calculated",
+  "Le score apparaît après 3 cotisations.":
+      "The score appears after 3 contributions.",
+  "De 0 à 100 : 100 points pour une cotisation à temps, 50 en retard, 0 si elle est manquée ou rejetée. Moins de 3 cotisations : « Nouveau ».":
+      "From 0 to 100: 100 points for a contribution on time, 50 if late, 0 if missed or rejected. Fewer than 3 contributions: “New”.",
+  "Ce score aide le groupe. Ce n'est ni un score de crédit ni une garantie de Mchango.":
+      "This score helps the group. It is neither a credit score nor a guarantee from Mchango.",
+  "Tontines connectées":
+      "Connected tontines",
+  "Votre tontine se connecte à d'autres tontines crédibles : pour se parler, acheter ensemble et se recommander des membres. Aucun argent ne passe d'une tontine à l'autre.":
+      "Your tontine connects to other credible tontines: to talk, buy together and recommend members. No money moves from one tontine to another.",
+  "Il faut un score de {min} ou plus. Payez à temps : le score monte à chaque cotisation confirmée.":
+      "A score of {min} or more is needed. Pay on time: the score goes up with each confirmed contribution.",
+  "Visible des autres présidents":
+      "Visible to other presidents",
+  "Ils voient seulement son nom, son score et le nombre de membres.":
+      "They only see its name, its score and the number of members.",
+  "Demandes reçues":
+      "Requests received",
+  "Si vous acceptez, l'autre président verra votre nom et votre numéro.":
+      "If you accept, the other president will see your name and number.",
+  "S'il accepte, l'autre président verra votre nom et votre numéro.":
+      "If they accept, the other president will see your name and number.",
+  "Achats proposés par d'autres tontines":
+      "Purchases suggested by other tontines",
+  "Voir l'offre":
+      "See the offer",
+  "Proposer à mes membres":
+      "Suggest to my members",
+  "Non merci":
+      "No thanks",
+  "Membres recommandés":
+      "Recommended members",
+  "Recommandé par « {name} »":
+      "Recommended by “{name}”",
+  "Connectées":
+      "Connected",
+  "Aucune tontine connectée pour l'instant.":
+      "No connected tontine yet.",
+  "Demandes envoyées":
+      "Requests sent",
+  "Trouver des tontines":
+      "Find tontines",
+  "Aucune autre tontine visible pour l'instant.":
+      "No other visible tontine yet.",
+  "Se connecter":
+      "Connect",
+  "Mes recommandations":
+      "My recommendations",
+  "A rejoint la tontine":
+      "Joined the tontine",
+  "N'a pas abouti":
+      "Did not go through",
+  "En attente":
+      "Pending",
+  "Le score n'est pas une garantie de Mchango : parlez-vous avant de vous engager.":
+      "The score is not a guarantee from Mchango: talk to each other before committing.",
+  "Président(e) : {name}":
+      "President: {name}",
+  "{n} membres":
+      "{n} members",
+  "Proposer un achat":
+      "Suggest a purchase",
+  "Recommander un membre":
+      "Recommend a member",
+  "Mettre fin à la connexion":
+      "End the connection",
+  "Mettre fin à la connexion avec « {name} » ?":
+      "End the connection with “{name}”?",
+  "Mettre fin":
+      "End it",
+  "Proposez d'abord une offre à votre tontine, puis choisissez-la ici.":
+      "First suggest an offer to your own tontine, then choose it here.",
+  "Proposé à {name}.":
+      "Suggested to {name}.",
+  "Choisissez le membre. Il devra d'abord dire oui : son nom n'est pas montré avant.":
+      "Choose the member. They must say yes first: their name is not shown before.",
+  "Offre":
+      "Offer",
+  "Membre":
+      "Member",
+  "{name} vous recommande à la tontine « {tontine} »":
+      "{name} recommends you to the tontine “{tontine}”",
+  "Si vous dites oui, le président {name} verra votre nom et votre score.":
+      "If you say yes, president {name} will see your name and your score.",
+  "Votre nom est transmis. Le président {name} doit encore accepter.":
+      "Your name has been passed on. President {name} still has to accept.",
+  "Le président {name} vous accepte. En rejoignant, vous acceptez les règles ci-dessus.":
+      "President {name} accepts you. By joining, you accept the rules above.",
+  "Oui, montrez mon nom":
+      "Yes, show my name",
+  "Rejoindre la tontine":
+      "Join the tontine",
+  "Premier tour : {date}":
+      "First turn: {date}",
+  "Part du président : {percent} % de la mise":
+      "President's share: {percent}% of the contribution",
+  "{actor} a rendu la tontine visible des autres présidents":
+      "{actor} made the tontine visible to other presidents",
+  "{actor} a caché la tontine aux autres présidents":
+      "{actor} hid the tontine from other presidents",
+  "{actor} a demandé la connexion entre cette tontine et « {name} »":
+      "{actor} asked to connect this tontine and “{name}”",
+  "Tontine connectée à « {name} »":
+      "Tontine connected to “{name}”",
+  "Demande de connexion avec « {name} » sans suite":
+      "Connection request with “{name}” not pursued",
+  "Fin de la connexion avec « {name} »":
+      "Connection with “{name}” ended",
+  "{actor} a proposé un achat à une tontine connectée (« {name} »)":
+      "{actor} suggested a purchase to a connected tontine (“{name}”)",
+  'Prochain à recevoir':
+      'Next to receive',
   'Tour {n} : vous recevez':
       'Turn {n}: you receive',
   'Tour {n} : {name}':
@@ -575,8 +727,6 @@ const en = <String, String>{
       'on {date}',
   'montant non trouvé dans le SMS':
       'amount not found in the SMS',
-  'par {brand}':
-      'by {brand}',
   'tel que les membres vous connaissent':
       'as the members know you',
   'témoin : {name}':
@@ -1086,8 +1236,6 @@ const en = <String, String>{
       "Turn {n} · {name}",
   "Membres : {n}":
       "Members: {n}",
-  "{date} · {status} · payé : {done} sur {total}":
-      "{date} · {status} · paid: {done} of {total}",
   "Tontines : {n} · en cours : {active}":
       "Tontines: {n} · active: {active}",
   "Versé · paiements : {n}":
@@ -1208,4 +1356,160 @@ const en = <String, String>{
       "Take",
   "Choisir":
       "Choose",
+  'Vous recevrez ({n} membres)':
+      'You will receive ({n} members)',
+  'Quand':
+      'When',
+  'Entre le {first} et le {last}, selon votre tour':
+      'Between {first} and {last}, depending on your turn',
+  'Vous recevrez le':
+      'You will receive it on',
+  'Relancer la tontine':
+      'Restart the group',
+  'Qui continue ?':
+      'Who continues?',
+  "Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau.":
+      'The rules and the order of turns are kept. You can change them. Everyone must sign again.',
+  'Total confirmé : {amount}':
+      'Total confirmed: {amount}',
+  'Pour vous seulement':
+      'For you only',
+  'Pour le groupe':
+      'For the group',
+  "Aucun nom de membre en retard n'est partagé.":
+      "No late member's name is shared.",
+  'Rien':
+      'Nothing',
+  'Argent':
+      'Money',
+  'Cadeau':
+      'Gift',
+  'Service':
+      'Service',
+  '{actor} a relancé la tontine pour un nouveau cycle':
+      '{actor} restarted the group for a new cycle',
+  'Un membre du cycle précédent est repris':
+      'A member of the previous cycle is kept',
+  '{actor} a quitté la tontine':
+      '{actor} left the group',
+  'Je ne participe pas':
+      'I am not taking part',
+  'Faire le point':
+      'See the summary',
+  'Voir le nouveau cycle':
+      'See the new cycle',
+  'Tous les tours sont payés. Bravo !':
+      'All turns are paid. Well done!',
+  'Quitter « {name} » ?':
+      'Leave “{name}”?',
+  'Vous ne pourrez pas revenir dans cette tontine.':
+      'You will not be able to come back to this group.',
+  'Quitter':
+      'Leave',
+  'Que donnez-vous en échange ?':
+      'What do you give in exchange?',
+  'Dites quoi exactement':
+      'Say exactly what',
+  'Mchango le note seulement : vous vous arrangez entre vous.':
+      'Mchango only writes it down: you settle it between you.',
+  'Choisissez le membre':
+      'Choose the member',
+  'Écrivez ce que vous donnez.':
+      'Write what you give.',
+  'En échange : {kind}, {note}':
+      'In exchange: {kind}, {note}',
+  'Toutes':
+      'All',
+  "Ma photo":
+      "My photo",
+  "Ajoutez votre photo":
+      "Add your photo",
+  "Montrez bien votre visage : les membres de vos tontines sauront à qui ils paient. Eux seuls verront la photo.":
+      "Show your face clearly: the members of your tontines will know who they are paying. Only they will see the photo.",
+  "Enregistrer ma photo":
+      "Save my photo",
+  "Prendre une photo":
+      "Take a photo",
+  "Choisir une photo":
+      "Choose a photo",
+  "Sans photo, vous ne pouvez pas créer, rejoindre ou signer une tontine.":
+      "Without a photo, you cannot create, join or sign a tontine.",
+  "Plus tard":
+      "Later",
+  "L'équipe Mchango a retiré votre photo : on ne voit pas bien votre visage.":
+      "The Mchango team removed your photo: your face cannot be seen clearly.",
+  "L'équipe Mchango a retiré votre photo : elle montre une autre personne.":
+      "The Mchango team removed your photo: it shows someone else.",
+  "L'équipe Mchango a retiré votre photo : elle n'est pas convenable.":
+      "The Mchango team removed your photo: it is not appropriate.",
+  '{actor} a retiré un membre de la tontine':
+      "{actor} removed a member from the tontine",
+  'Retrait de {name}. Motif : « {reason} »':
+      "{name} was removed. Reason: “{reason}”",
+  "Ce tour est annulé : la personne n'est plus dans la tontine. Personne n'a à payer.":
+      "This turn is cancelled: the person is no longer in the tontine. Nobody has to pay.",
+  "Changer la quantité":
+      "Change the quantity",
+  "Quantité":
+      "Quantity",
+  "Entrez une quantité entre 1 et 1000.":
+      "Enter a quantity between 1 and 1000.",
+  "Retirer l'offre":
+      "Withdraw the offer",
+  "Retirer « {title} » et annuler ses réservations ?":
+      "Withdraw “{title}” and cancel its reservations?",
+  "La boutique vérifie, puis confirme. Mchango ne touche pas l'argent.":
+      "The shop checks, then confirms. Mchango never touches the money.",
+  "Paiement déclaré : la boutique doit le confirmer.":
+      "Payment declared: the shop must confirm it.",
+  "Aucun paiement n'attend votre réponse.":
+      "No payment is waiting for your answer.",
+  "1 paiement attend votre réponse":
+      "1 payment is waiting for your answer",
+  "{n} paiements attendent votre réponse":
+      "{n} payments are waiting for your answer",
+  "Voir les paiements qui attendent votre réponse":
+      "See the payments waiting for your answer",
+  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
+      "First check your Mobile Money account, or the cash in hand. Mchango cannot see your money.",
+  "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
+      "{receiver} confirmed receiving the money. Do you approve this payment?",
+  "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
+      "Did you see {payer} give {amount} to {receiver}?",
+  "Avez-vous bien reçu {amount} de {payer} ?":
+      "Did you receive {amount} from {payer}?",
+  "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
+      "{amount} from {payer}: has it arrived in your Mobile Money account?",
+  "Ouvrir et répondre":
+      "Open and answer",
+  "Un paiement apparaît ici quand c'est à vous de répondre.":
+      "A payment appears here when it is your turn to answer.",
+  "Remplir tout seul avec le SMS du paiement ?": "Fill it in automatically from the payment SMS?",
+  "Chercher tout seul le SMS de l'argent reçu ?": "Find the SMS for the money received automatically?",
+  "Mchango lit seulement les SMS de paiement. Leur texte reste sur votre téléphone. Vous pouvez refuser.": "Mchango reads only payment SMS. Their text stays on your phone. You can refuse.",
+  "Dans les réglages, touchez « Autorisations », puis « SMS », puis « Autoriser ».": "In settings, tap “Permissions”, then “SMS”, then “Allow”.",
+  "Ouvrir les réglages": "Open settings",
+  "Oui, j'autorise": "Yes, I allow it",
+  "Payez {amount} à {name}, puis revenez ici : le SMS sera trouvé tout seul.": "Pay {amount} to {name}, then come back here: the SMS will be found automatically.",
+  "Pas encore de SMS pour ce paiement": "No SMS for this payment yet",
+  "Chercher encore": "Search again",
+  "Paiement trouvé : {amount}": "Payment found: {amount}",
+  "Paiement trouvé : {amount}. Avez-vous payé {name} avec ce SMS ?": "Payment found: {amount}. Is this SMS your payment to {name}?",
+  "Avez-vous payé {name} avec ce SMS ?": "Is this SMS your payment to {name}?",
+  "Mobile money": "Mobile money",
+  "Oui, c'est ça": "Yes, that's it",
+  "Pas de SMS d'argent reçu pour ce paiement": "No SMS of money received for this payment",
+  "Regardez votre compte Mobile Money avant de répondre.": "Check your Mobile Money account before answering.",
+  "SMS trouvé : {amount} reçus": "SMS found: {amount} received",
+  "Même numéro et même montant. Si l'argent est bien dans votre compte, répondez « J'ai reçu ».": "Same number and same amount. If the money is in your account, answer “I received it”.",
+  "SMS trouvé, mais le montant n'est pas le même": "SMS found, but the amount is different",
+  "le président": "the president",
+  "Touchez la personne qui a vu :": "Tap the person who saw it:",
+  "En espèces, payez chez le président. Vous ou lui marquez le paiement ; il suffit d'une fois.": "For cash, pay at the president's. Either of you marks the payment; once is enough.",
+  "Président": "President",
+  "A payé en espèces chez moi": "Paid cash to me",
+  "{name} vous a-t-il remis {amount} en espèces ?": "Did {name} give you {amount} in cash?",
+  "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "{name} will then say “I received it” once handed the money.",
+  "Oui, j'ai l'argent": "Yes, I have the money",
+  "Paiement marqué. {name} doit maintenant confirmer.": "Payment marked. {name} must now confirm.",
 };

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mchango/auth/local_pin.dart';
 import 'package:mchango/services.dart';
 import 'package:mchango/storage/key_value_store.dart';
 import 'package:mchango/ui/groups/group_screen.dart';
+import 'package:mchango/util/format.dart';
 
 import 'fake_backend.dart';
 
@@ -37,6 +38,7 @@ Map<String, Object?> groupJson({required List<String> signedBy}) => {
         if (!signedBy.contains(id)) {'membershipId': id, 'fullName': name},
     ],
     'allSigned': signedBy.length == 3,
+    'dueDates': {'m-1': '2026-11-02', 'm-2': '2026-11-09', 'm-3': '2026-11-16'},
   },
 };
 
@@ -70,6 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Règlement de « Kwetu »'), findsOneWidget);
     expect(find.text('40 000 FC'), findsOneWidget, reason: 'ce que je recevrai à mon tour');
+    expect(find.text(formatDate('2026-11-09')), findsOneWidget, reason: 'quand je le recevrai');
 
     await tester.enterText(find.byKey(const Key('sign_pin')), '482915');
     await tester.runAsync(() async {

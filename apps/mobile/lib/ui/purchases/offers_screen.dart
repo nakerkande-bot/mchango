@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'my_orders_screen.dart';
 import 'offer_screen.dart';
+import 'offer_card.dart';
 import 'purchase_widgets.dart';
 
 /// Offres en cours près de chez moi : « Avec ton groupe, achète moins cher. »
@@ -55,35 +56,8 @@ class _OffersScreenState extends State<OffersScreen> {
     final api = Services.of(context).purchases;
     final zoneId = (_zoneId ?? '').isEmpty ? null : _zoneId;
     return Scaffold(
-      // Barre verte qui se prolonge dans l'en-tête en dégradé
       appBar: AppBar(
-        backgroundColor: Brand.green,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(
-          t('Achats groupés'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton.icon(
-              key: const Key('open_my_orders'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withValues(alpha: 0.16),
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: () => _open(const MyOrdersScreen()),
-              icon: const Icon(Icons.receipt_long_outlined, size: 20),
-              label: Text(t('Mes commandes')),
-            ),
-          ),
-        ],
+        title: Text(t('Achats groupés')),
       ),
       body: Loader<(List<PickupZone>, List<Offer>)>(
         key: ValueKey('$_version-$zoneId'),
@@ -93,11 +67,16 @@ class _OffersScreenState extends State<OffersScreen> {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              GradientHeader(
-                underAppBar: true,
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: HeroCard(
+                  action: FilledButton.icon(
+                    key: const Key('open_my_orders'),
+                    style: HeroCard.buttonStyle,
+                    onPressed: () => _open(const MyOrdersScreen()),
+                    icon: const Icon(AppIcons.receipt),
+                    label: Text(t('Mes commandes')),
+                  ),
                   children: [
                     Text(
                       t('Avec ton groupe, achète moins cher.'),
@@ -114,7 +93,7 @@ class _OffersScreenState extends State<OffersScreen> {
                         'Réservez votre quantité. À la date de fin, le prix dépend du nombre d\'unités réservées. Vous payez et retirez en boutique.',
                       ),
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Colors.white.withValues(alpha: 0.9),
                         height: 1.4,
                       ),
                     ),
@@ -150,7 +129,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   children: [
                     if (data.$2.isEmpty)
                       EmptyState(
-                        icon: Icons.shopping_basket_outlined,
+                        icon: DuoIcons.basket,
                         title: t('Aucune offre en cours ici pour le moment.'),
                       ),
                     for (final o in data.$2)
@@ -189,17 +168,15 @@ class _ZoneChip extends StatelessWidget {
     onSelected: (_) => onTap(),
     showCheckmark: false,
     avatar: selected
-        ? const Icon(Icons.place, size: 16, color: Colors.white)
+        ? const Icon(AppIcons.mapPin, size: 16, color: Colors.white)
         : null,
     labelStyle: TextStyle(
       fontWeight: FontWeight.w700,
       color: selected ? Colors.white : Brand.ink,
     ),
     selectedColor: Brand.green,
-    backgroundColor: Colors.white,
-    side: BorderSide(
-      color: selected ? Brand.green : Brand.ink.withValues(alpha: 0.12),
-    ),
+    backgroundColor: Brand.panel,
+    side: BorderSide.none,
     shape: const StadiumBorder(),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
   );

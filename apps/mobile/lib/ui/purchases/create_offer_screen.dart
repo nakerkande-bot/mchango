@@ -1,11 +1,11 @@
 import 'offer_discussion.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'purchase_widgets.dart';
@@ -81,14 +81,17 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
 
   /// Vérifie la saisie avant l'envoi ; renvoie un message d'erreur, ou null.
   String? _check(int? regular, List<OfferTier>? tiers) {
-    if (_title.text.trim().isEmpty || _unit.text.trim().isEmpty)
+    if (_title.text.trim().isEmpty || _unit.text.trim().isEmpty) {
       return t('Indiquez le produit et l\'unité.');
+    }
     if (regular == null || regular <= 0) return t('Prix habituel invalide.');
-    if (tiers == null || tiers.isEmpty)
+    if (tiers == null || tiers.isEmpty) {
       return t('Chaque palier demande une quantité et un prix.');
+    }
     for (var i = 0; i < tiers.length; i++) {
-      if (tiers[i].unitPriceMinor >= regular)
+      if (tiers[i].unitPriceMinor >= regular) {
         return t('Chaque palier doit être moins cher que le prix habituel.');
+      }
       if (i > 0 &&
           (tiers[i].minQuantity <= tiers[i - 1].minQuantity ||
               tiers[i].unitPriceMinor >= tiers[i - 1].unitPriceMinor)) {
@@ -97,8 +100,9 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
         );
       }
     }
-    if (!_endsAt.isAfter(DateTime.now()))
+    if (!_endsAt.isAfter(DateTime.now())) {
       return t('La date de fin doit être dans le futur.');
+    }
     return null;
   }
 
@@ -142,16 +146,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Brand.green,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(
-          t('Nouvelle offre'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(t('Nouvelle offre')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -214,7 +209,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
           ),
           SectionCard(
             title: t('Paliers de prix'),
-            icon: Icons.stairs_outlined,
+            icon: AppIcons.steps,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -275,7 +270,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                       key: const Key('add_tier'),
                       onPressed: () =>
                           setState(() => _tiers.add(_TierFields())),
-                      icon: const Icon(Icons.add_circle_outline),
+                      icon: const Icon(AppIcons.plusCircle),
                       label: Text(t('Ajouter un palier')),
                     ),
                   ),
@@ -287,17 +282,18 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event, color: Brand.green),
+                  leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
                   title: Text(t('Fin de l\'offre')),
                   subtitle: Text(
                     formatDateTime(_endsAt),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  trailing: const Icon(Icons.edit_calendar_outlined),
+                  trailing: const Icon(AppIcons.calendarPlus),
                   onTap: _pickEnd,
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
+                  icon: const Icon(AppIcons.caretDown, size: 20),
                   initialValue: _pickupHours,
                   decoration: InputDecoration(
                     labelText: t('Délai pour retirer après la clôture'),
@@ -329,7 +325,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
           BusyButton(
             key: const Key('save_offer'),
             label: t('Enregistrer l\'offre'),
-            icon: Icons.check_circle_outline,
+            icon: AppIcons.checkCircle,
             onPressed: _submit,
           ),
         ],

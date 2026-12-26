@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 
@@ -160,12 +161,12 @@ class _GoalFormState extends State<_GoalForm> {
         const SizedBox(height: 12),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.event, color: Brand.green),
+          leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
           title: Text(t('Pour quand (facultatif)')),
           subtitle: Text(_date == null ? t('Pas de date') : formatDate(_date!)),
           trailing: _date == null
-              ? const Icon(Icons.edit_calendar_outlined)
-              : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _date = null)),
+              ? const Icon(AppIcons.calendarPlus)
+              : IconButton(icon: const Icon(AppIcons.x), onPressed: () => setState(() => _date = null)),
           onTap: _pickDate,
         ),
         SwitchListTile(
@@ -177,10 +178,10 @@ class _GoalFormState extends State<_GoalForm> {
           subtitle: Text(t('Les membres le verront dans le tableau des tours. Le montant reste privé.')),
         ),
         const SizedBox(height: 16),
-        BusyButton(label: t('Enregistrer mon objectif'), icon: Icons.check, onPressed: _save),
+        BusyButton(label: t('Enregistrer mon objectif'), icon: AppIcons.check, onPressed: _save),
         if (widget.initial != null) ...[
           const SizedBox(height: 12),
-          BusyButton(label: t('Retirer mon objectif'), icon: Icons.delete_outline, outlined: true, onPressed: _remove),
+          BusyButton(label: t('Retirer mon objectif'), icon: AppIcons.trash, outlined: true, onPressed: _remove),
         ],
       ],
     );
@@ -202,12 +203,12 @@ class GoalProgressBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(goalKindIcons[g.kind] ?? Icons.flag_outlined, size: 18, color: Brand.green),
+            Icon(goalKindIcons[g.kind] ?? AppIcons.flag, size: 18, color: Brand.green),
             const SizedBox(width: 6),
             Expanded(
               child: Text(g.label, style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
-            if (g.reached) const Icon(Icons.emoji_events, size: 18, color: Brand.goldDark),
+            if (g.reached) const Icon(AppIcons.trophy, size: 18, color: Brand.goldDark),
           ],
         ),
         const SizedBox(height: 6),

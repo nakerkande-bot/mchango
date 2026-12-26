@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { PLATFORMS } from './platforms.js';
 import { z } from 'zod';
 import { parseBody } from '../common/parse-body.js';
 import { AccessGuard, CurrentAuth } from './access.guard.js';
@@ -9,6 +10,7 @@ const RequestReset = z.object({
   otpToken: z.string().max(2048),
   newPin: z.string().max(6),
   devicePublicKey: z.string().max(64),
+  platform: z.enum(PLATFORMS).default('android'),
 });
 
 @Controller()

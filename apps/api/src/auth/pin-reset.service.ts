@@ -12,6 +12,7 @@ import { SMS_SENDER, type SmsSender } from '../infra/sms.js';
 import { toGsm7 } from '../infra/sms-text.js';
 import { AuthService } from './auth.service.js';
 import { hashPin } from './pin.js';
+import { type Platform } from './platforms.js';
 
 /** Une demande sans réponse expire au bout de ce délai. */
 export const PIN_RESET_TTL_HOURS = 48;
@@ -46,13 +47,14 @@ type RequestRow = {
   user_id: string;
   new_pin_hash: string;
   device_public_key: string;
+  device_platform: Platform;
   status: 'pending' | 'completed' | 'rejected' | 'cancelled';
   expired: boolean;
   expires_at: Date;
   device_id: string | null;
 };
 
-const REQUEST_COLUMNS = `id, user_id, new_pin_hash, device_public_key, status, expires_at, device_id,
+const REQUEST_COLUMNS = `id, user_id, new_pin_hash, device_public_key, device_platform, status, expires_at, device_id,
   (status = 'pending' AND expires_at <= now()) AS expired`;
 
 /**
@@ -70,7 +72,7 @@ export class PinResetService {
   ) {}
 
   /** Demande : numéro vérifié par code SMS, nouveau PIN, clé du téléphone à lier. */
-  async request(input: { otpToken: string; newPin: string; devicePublicKey: string }) {
+  async request(input: { otpToken: string; newPin: string; devicePublicKey: string; platform: Platform }) {
     const claims = await this.auth.readOtpToken(input.otpToken);
     this.auth.assertPinAcceptable(input.newPin);
     this.auth.assertPublicKey(input.devicePublicKey);
@@ -92,9 +94,9 @@ export class PinResetService {
           u.id,
         ]);
         const created = await q.query<{ id: string; expires_at: Date }>(
-          `INSERT INTO pin_reset_requests (user_id, new_pin_hash, device_public_key, expires_at)
-           VALUES ($1, $2, $3, now() + make_interval(hours => $4)) RETURNING id, expires_at`,
-          [u.id, pinHash, input.devicePublicKey, PIN_RESET_TTL_HOURS],
+          `INSERT INTO pin_reset_requests (user_id, new_pin_hash, device_public_key, expires_at, device_platform)
+           VALUES ($1, $2, $3, now() + make_interval(hours => $4), $5) RETURNING id, expires_at`,
+          [u.id, pinHash, input.devicePublicKey, PIN_RESET_TTL_HOURS, input.platform],
         );
         const requestId = created.rows[0].id;
         await appendAudit(q, {
@@ -105,7 +107,7 @@ export class PinResetService {
         });
         // Aucune tontine en préparation ou en cours : rien à protéger, le code SMS suffit
         if (guarantors.length === 0) {
-          const deviceId = await this.complete(q, requestId, u.id, pinHash, input.devicePublicKey, null);
+          const deviceId = await this.complete(q, requestId, u.id, pinHash, input.devicePublicKey, input.platform, null);
           return { requestId, expiresAt: created.rows[0].expires_at, deviceId };
         }
         return { requestId, expiresAt: created.rows[0].expires_at, deviceId: null };
@@ -180,7 +182,7 @@ export class PinResetService {
     return this.db
       .transaction({ type: 'user', id: approverId }, async (q) => {
         const { r, guarantor } = await this.lockForGuarantor(q, approverId, requestId);
-        await this.complete(q, r.id, r.user_id, r.new_pin_hash, r.device_public_key, { type: 'user', id: approverId });
+        await this.complete(q, r.id, r.user_id, r.new_pin_hash, r.device_public_key, r.device_platform, { type: 'user', id: approverId });
         // Visible de tout le groupe du garant : personne ne change de PIN en cachette
         await appendAudit(q, {
           groupId: guarantor.groupId,
@@ -214,7 +216,7 @@ export class PinResetService {
           throw new ConflictException('Cette demande est déjà traitée ou a expiré.');
         }
         await q.query('UPDATE pin_reset_requests SET staff_note = $2 WHERE id = $1', [r.id, note.trim()]);
-        await this.complete(q, r.id, r.user_id, r.new_pin_hash, r.device_public_key, { type: 'staff', id: staffId });
+        await this.complete(q, r.id, r.user_id, r.new_pin_hash, r.device_public_key, r.device_platform, { type: 'staff', id: staffId });
         // Visible des tontines du demandeur : personne ne change de PIN en cachette, même par l'équipe
         const groups = await q.query<{ group_id: string }>(
           `SELECT DISTINCT m.group_id FROM memberships m JOIN groups g ON g.id = m.group_id
@@ -272,17 +274,19 @@ export class PinResetService {
     userId: string,
     pinHash: string,
     publicKey: string,
+    platform: Platform,
     approver: { type: 'user' | 'staff'; id: string } | null,
   ): Promise<string> {
     await q.query(
       'UPDATE users SET pin_hash = $2, pin_failed_attempts = 0, pin_locked_until = NULL WHERE id = $1',
       [userId, pinHash],
     );
+    // Un PIN perdu peut être un compte visé : ici, TOUS les appareils sont déconnectés
     const revoked = await q.query<{ id: string }>(
       'UPDATE devices SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL RETURNING id',
       [userId],
     );
-    const deviceId = await this.auth.insertDevice(q, userId, publicKey);
+    const deviceId = await this.auth.insertDevice(q, userId, publicKey, platform);
     await q.query(
       `UPDATE pin_reset_requests SET status = 'completed', device_id = $2, decided_by = $3, decided_by_staff = $4,
               decided_at = now()

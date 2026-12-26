@@ -148,6 +148,28 @@ describe('Authentification (e2e)', () => {
     expect((await openSession(linked.body.deviceId, newPhoneDevice)).status).toBe(200);
   });
 
+  it('téléphone et web restent connectés ensemble ; un autre navigateur ne remplace que le web', async () => {
+    const { phone, device: phoneDevice, session: phoneSession } = await signUp();
+    const link = async () => {
+      const { otpToken } = await verifiedOtpToken(phone);
+      const device = newDevice();
+      const res = await http()
+        .post('/auth/devices')
+        .send({ otpToken, pin: GOOD_PIN, devicePublicKey: device.publicKey, platform: 'web' })
+        .expect(201);
+      return { device, deviceId: res.body.deviceId as string };
+    };
+
+    const first = await link();
+    expect((await openSession(phoneSession.deviceId, phoneDevice)).status).toBe(200);
+    expect((await openSession(first.deviceId, first.device)).status).toBe(200);
+
+    const second = await link();
+    expect((await openSession(first.deviceId, first.device)).status).toBe(401);
+    expect((await openSession(second.deviceId, second.device)).status).toBe(200);
+    expect((await openSession(phoneSession.deviceId, phoneDevice)).status).toBe(200);
+  });
+
   it('PIN faux 5 fois : bloqué 30 minutes, même avec le bon PIN', async () => {
     const { phone } = await signUp();
     const { otpToken } = await verifiedOtpToken(phone);
@@ -177,7 +199,7 @@ describe('Authentification (e2e)', () => {
   });
 
   it('journalise inscription et changement de téléphone dans la chaîne du membre, intacte', async () => {
-    const { phone, session } = await signUp();
+    const { phone, session } = await api.signUp(undefined, undefined, undefined, false);
     const { otpToken } = await verifiedOtpToken(phone);
     await http()
       .post('/auth/devices')

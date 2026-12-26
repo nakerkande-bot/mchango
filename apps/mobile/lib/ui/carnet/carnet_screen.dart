@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
-import '../attestation/attestation_screen.dart';
+import '../attestations/attestation_screen.dart';
 import '../goals/goal_screen.dart';
 import '../groups/group_screen.dart';
 import '../theme.dart';
@@ -41,10 +42,10 @@ class CarnetScreen extends StatelessWidget {
                   color: Brand.mint,
                   child: ListTile(
                     key: const Key('open_attestation'),
-                    leading: const Icon(Icons.verified_outlined, color: Brand.green),
+                    leading: const Icon(AppIcons.sealCheck, color: Brand.green),
                     title: Text(t('Attestation de régularité'), style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(t('Montrez vos paiements à temps à une IMF ou une coopec.')),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const Icon(AppIcons.caretRight),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(builder: (_) => const AttestationScreen()),
@@ -91,7 +92,7 @@ class TotalsCard extends StatelessWidget {
         children: [
           Expanded(
             child: _Amount(
-              icon: Icons.north_east,
+              icon: AppIcons.arrowUpRight,
               label: t("J'ai versé"),
               value: formatAmount(total.paidMinor, total.currency),
               color: Brand.ink,
@@ -101,7 +102,7 @@ class TotalsCard extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: _Amount(
-              icon: Icons.south_west,
+              icon: AppIcons.arrowDownLeft,
               label: t("J'ai reçu"),
               value: formatAmount(total.receivedMinor, total.currency),
               color: Brand.green,
@@ -152,8 +153,8 @@ class StepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = step;
     final (icon, color, bg) = s.isPayment
-        ? (s.late ? Icons.warning_amber_rounded : Icons.payments_outlined, s.late ? Brand.warning : Brand.goldDark, Brand.goldLight)
-        : (Icons.savings_outlined, Brand.green, Brand.mint);
+        ? (s.late ? AppIcons.warningFill : AppIcons.money, s.late ? Brand.warning : Brand.goldDark, Brand.goldLight)
+        : (AppIcons.piggyBank, Brand.green, Brand.mint);
     final title = s.isPayment
         ? t('Payer {amount} à {name}', {'amount': formatAmount(s.amountMinor, s.currency), 'name': s.counterpart})
         : t('Mon tour : je reçois {amount}', {'amount': formatAmount(s.amountMinor, s.currency)});
@@ -166,7 +167,7 @@ class StepTile extends StatelessWidget {
         leading: CircleAvatar(backgroundColor: bg, foregroundColor: color, child: Icon(icon)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(t('{group} · tour {n} · {when}', {'group': s.groupName, 'n': s.cycleNumber, 'when': when})),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(AppIcons.caretRight),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: s.groupId)),
@@ -232,7 +233,7 @@ class _GroupLine extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     key: Key('set_goal_${g.groupId}'),
-                    icon: const Icon(Icons.flag_outlined),
+                    icon: const Icon(AppIcons.flag),
                     label: Text(t('Fixer mon objectif')),
                     onPressed: () => _editGoal(context, g),
                   ),

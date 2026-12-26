@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../config.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../../l10n/l10n.dart';
 
@@ -55,7 +56,7 @@ class _TestServerSettingState extends State<TestServerSetting> {
     return TextButton.icon(
       key: const Key('test_server'),
       onPressed: _edit,
-      icon: const Icon(Icons.dns_outlined, size: 18),
+      icon: const Icon(AppIcons.hardDrives, size: 18),
       label: Text(t('Serveur de test : {url}', {'url': Services.of(context).client.baseUrl})),
     );
   }

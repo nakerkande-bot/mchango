@@ -197,8 +197,11 @@ describe('Achats groupés (e2e)', () => {
 
     const proposals = await http().get(`/groups/${group}/proposals`).set(auth(aline)).expect(200);
     expect(proposals.body).toEqual([
-      expect.objectContaining({ offerId: riceOffer, confirmedMembers: 2, proposedByName: 'Grâce M.' }),
+      expect.objectContaining({ offerId: riceOffer, confirmedMembers: 2, proposedByName: 'Grâce M.', proposedByMe: false }),
     ]);
+    // Celle qui a proposé l'achat est la seule à voir « proposé par moi »
+    const own = await http().get(`/groups/${group}/proposals`).set(auth(grace)).expect(200);
+    expect(own.body).toEqual([expect.objectContaining({ offerId: riceOffer, proposedByMe: true })]);
     await http().get(`/groups/${group}/proposals`).set(auth(joel)).expect(403);
 
     const viaShare = await admin.query('SELECT via_share_id IS NOT NULL AS tracked FROM orders WHERE id = $1', [
@@ -257,7 +260,13 @@ describe('Achats groupés (e2e)', () => {
 
     // Grâce déclare avoir payé : la commande reste « prête »
     const declared = await http().post(`/orders/${graceOrder}/payments`).set(auth(grace)).send({ method: 'cash' }).expect(201);
-    expect(declared.body).toMatchObject({ status: 'ready', paymentStatus: 'declared' });
+    expect(declared.body).toMatchObject({ status: 'ready', paymentStatus: 'declared', paymentMethod: 'cash' });
+    // Une seule déclaration à la fois ; et jamais sur la commande d'une autre
+    await http().post(`/orders/${graceOrder}/payments`).set(auth(grace)).send({ method: 'cash' }).expect(409);
+    await http().post(`/orders/${graceOrder}/payments`).set(auth(aline)).send({ method: 'cash' }).expect(404);
+    // La boutique voit ce qu'elle doit vérifier
+    const toCheck = await http().get(`/merchants/${shop}/orders`).set(auth(owner)).expect(200);
+    expect(toCheck.body.find((o: { id: string }) => o.id === graceOrder)).toMatchObject({ paymentStatus: 'declared', paymentMethod: 'cash', paymentTxReference: null });
 
     // Ni l'acheteuse, ni une autre boutique ne peuvent confirmer
     await http().post(`/merchants/${shop}/orders/${graceOrder}/confirm-payment`).set(auth(grace)).expect(403);

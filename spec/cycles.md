@@ -92,7 +92,8 @@ Avec `contribution` (détail de la déclaration ou `null`) et `decisions` (qui a
 - Le payeur est l'utilisateur connecté ; le receveur est **le bénéficiaire du tour** (mode direct, imposé par la base).
 - `amountMinor` doit être **exactement** le montant du groupe : le paiement partiel arrive en V2.
 - `mpesa`, `airtel`, `orange`, `other` : `txReference` obligatoire, 5 à 30 lettres, chiffres, `.` ou `-`. Normalisé en majuscules sans espaces. Les formats réels des opérateurs restent à vérifier sur de vrais SMS.
-- `cash` : `witnessMembershipId` obligatoire, un autre membre actif, ni le payeur ni le bénéficiaire.
+- `cash` : **les espèces se paient chez le président**, qui est alors le témoin sans qu'on le choisisse (`400` si `witnessMembershipId` désigne quelqu'un d'autre). S'il est lui-même le payeur ou le bénéficiaire, `witnessMembershipId` est obligatoire : un autre membre actif.
+- `payerMembershipId` (espèces seulement) : le **président marque** ce qu'un membre a payé chez lui. Le payeur ou le président marque, une seule fois suffit (`409` ensuite). Marqué par le président, son « J'ai vu la remise » est enregistré en même temps ; il ne reste que le « J'ai reçu » du bénéficiaire, **que personne ne donne à sa place**. `403` pour un autre membre, ou si le président reçoit ce tour : il marquerait et confirmerait seul.
 - `offlineId` : renvoyer la même déclaration (réseau coupé, nouvel essai) rend la déclaration existante avec `replayed: true`, sans doublon.
 - `isLate` vaut `true` si la déclaration arrive après l'échéance.
 - `smsCheck` (facultatif, mobile money) : ce que l'app a constaté sur le SMS collé. Sert au score de risque (voir plus bas).
@@ -107,6 +108,7 @@ Erreurs :
 ```json
 { "decision": "confirm" }
 { "decision": "witness" }
+{ "decision": "validate" }
 { "decision": "dispute", "note": "Je n'ai rien reçu" }
 { "decision": "confirm", "riskAcknowledged": true }
 { "decision": "confirm", "riskAcknowledged": true, "receivedTxReference": "XX261023.2305.R45862" }
@@ -114,12 +116,42 @@ Erreurs :
 
 | Décision | Qui | Effet |
 |----------|-----|-------|
-| `confirm` | le bénéficiaire seulement | Mobile money : confirmée. Espèces : il faut aussi le témoin. |
-| `witness` | le témoin désigné, espèces seulement | Espèces : confirmée si le bénéficiaire a aussi confirmé. |
-| `dispute` | tout membre sauf le payeur, motif obligatoire | Statut `disputed`, litige ouvert. Une confirmation ultérieure du bénéficiaire le clôt (`resolved_confirmed`). |
+| `confirm` | le bénéficiaire seulement, quand son tour a commencé | « J'ai reçu ». `409` si le tour est `upcoming` : le précédent doit d'abord être terminé. On peut payer en avance, et le témoin peut répondre. Il faut ensuite le président (voir plus bas) et, en espèces, le témoin. |
+| `witness` | le témoin désigné, espèces seulement | « J'ai vu la remise ». |
+| `validate` | le président seulement, **après** le bénéficiaire | « Je valide ». `409` si le bénéficiaire n'a pas encore confirmé. |
+| `dispute` | tout membre sauf le payeur, motif obligatoire | Statut `disputed`, litige ouvert. Une confirmation ultérieure du bénéficiaire le clôt (`resolved_confirmed`). `409` pour le bénéficiaire qui a déjà dit « J'ai reçu ». |
+
+La cotisation passe `confirmed` quand toutes les réponses demandées sont là :
+
+- le bénéficiaire, toujours : **le président s'ajoute à lui, il ne le remplace jamais** ;
+- le témoin, en espèces ;
+- le président, **sauf s'il a déjà sa part dans ce paiement** (payeur, bénéficiaire ou témoin désigné) : une même personne ne répond pas deux fois.
+
+La base impose ces règles elle-même (`db/032_president_validation.sql`). Tant que le président n'a pas validé, le tour ne se termine pas : un président absent retarde le tour.
+
+### `GET /groups/:id/payments-to-confirm` (président)
+
+Rubrique « Paiements à confirmer » : les paiements déclarés et pas encore confirmés, tous tours confondus. `403` pour un autre membre, `404` pour un non-membre.
+
+- `myAction` : ce que le président peut faire maintenant, `confirm` (c'est son tour), `witness`, `validate`, ou `null` ;
+- `waitingFor` : les noms des autres dont on attend la réponse.
+
+`started` vaut `false` quand le tour n'a pas encore commencé. Un seul tour est `open` à la fois.
+
+### `GET /me/payments-to-verify` (tout membre)
+
+Menu « À vérifier », sur l'accueil : les paiements qui attendent **la réponse de la personne connectée**, toutes tontines confondues. Chacun ne voit que ce qui dépend de lui ; le payeur, qui attend, ne voit rien.
+
+- `kind` : `contribution`, ou `presidentFee` (la part du président, qu'il confirme avoir reçue) ;
+- `myAction` : `confirm` (bénéficiaire, tour commencé), `witness` (témoin désigné), `validate` (président, après le bénéficiaire) ; jamais `null` ;
+- `groupId`, `groupName`, `currency`, puis les mêmes champs que la rubrique du président, sans `waitingFor`.
+
+L'app dit quoi regarder avant de répondre : son compte Mobile Money ou l'argent en main. « J'ai reçu » se donne sur la page du tour, qui montre les vérifications ; le menu y conduit. Le menu reste visible quand il est vide.
+
+Dans le détail d'un tour, `awaitingPresident` vaut `true` quand il ne manque plus que lui (et, en espèces, le témoin).
 
 Réponse : la cotisation, plus `cycleStatus` (`open` ou `completed`) quand elle vient d'être confirmée.
-Quand tous les payeurs d'un tour sont confirmés, le tour passe `completed` et le suivant `open`. Après le dernier tour, le groupe passe `closed`.
+Quand tous les payeurs d'un tour sont confirmés, le tour passe `completed` et le suivant `open`. Après le dernier tour, le groupe passe `closed`. Tant qu'un payeur n'a rien déclaré, la page du bénéficiaire explique que « J'ai reçu » apparaît après « J'ai payé ». L'app montre alors, sur le tour terminé, « Prochain à recevoir » : photo, nom et numéro du tour qui vient de s'ouvrir (mobile et web) ; rien après le dernier tour.
 
 Erreurs : `403` mauvaise personne, `409` déjà répondu ou cotisation déjà confirmée, ou vérification de risque manquante (`code: "risk_check_required"`, `level`).
 
@@ -136,7 +168,7 @@ Aucune couche ne bloque tout ; ensemble, elles rendent la fraude coûteuse et vi
 | Montant | oui | Comparé à la cotisation ; écart signalé. |
 | Date de l'opération | oui | Lue dans l'ID Airtel (AAMMJJ) ou dans le texte (« le 02-08-2026 ») ; plus de 3 jours : « vieux SMS ». |
 | ID jamais vu (anti-rejeu) | oui, serveur | Un ID déjà utilisé est refusé ; un ID présenté puis rejeté compte dans le score. |
-| Expéditeur (identifiant officiel de l'opérateur) | **non** | Un texte collé ne dit pas qui l'a envoyé. Il faudrait lire la boîte SMS (permission `READ_SMS`, refusée par Google Play hors cas précis) ou la « SMS User Consent API » (un SMS à la fois, à tester). |
+| Expéditeur | en partie | Lu tout seul (Android) : les SMS venant d'un numéro de personne sont écartés, mais un nom d'expéditeur peut être imité. Collé : le texte ne dit pas qui l'a envoyé. |
 | Métadonnées Android (heure de réception, canal) | **non** | Même raison. |
 | Numéro de l'émetteur | **non** | Les formats d'SMS d'envoi ne sont pas encore confirmés ; à ajouter avec de vrais exemples. |
 
@@ -171,9 +203,22 @@ Calculé une fois à la déclaration (`apps/api/src/contributions/risk.ts`, tabl
 - **Écarté pour une tontine :** « montant inhabituellement élevé » (le montant est fixé par le groupe et vérifié à la déclaration).
 - Les points et seuils sont des premiers réglages : à ajuster avec les vrais usages du pilote.
 
-## SMS de confirmation (app mobile)
+## SMS lu tout seul (Android)
 
-Pour éviter les fautes de frappe sur l'ID de transaction, sans permission de lecture des SMS (refusée par Google Play hors cas précis) :
+Pour que chacun puisse déclarer, même sans savoir lire ni taper un numéro de transaction :
+
+- **Payeur** : après avoir payé, il revient dans Mchango. L'app trouve le SMS de l'opérateur (3 derniers jours, bon montant, jamais un envoi vers un autre numéro que celui du bénéficiaire) et montre « Paiement trouvé ». Un seul geste : « Oui, c'est ça ». Vaut aussi pour la part du président et le paiement à une boutique.
+- **Bénéficiaire** (et président pour sa part, et boutique) : l'app cherche dans les 31 derniers jours le SMS d'argent reçu qui porte le même numéro de transaction, et le dit. **Elle ne confirme jamais** : la personne appuie elle-même sur « J'ai reçu ».
+- **Accord** : la permission `READ_SMS` est demandée seulement sur ces écrans, après une explication qu'on peut écouter. Un refus laisse « Coller le SMS » et la saisie à la main.
+- **Vie privée** : `SmsReader.kt` écarte les SMS envoyés par des numéros de personnes et ceux sans montant. Le texte n'est ni envoyé ni gardé ; seuls l'ID, le moyen et la concordance du montant partent (`smsCheck`, comme un SMS collé).
+- **Web et iPhone** : la lecture y est impossible. Le web a un bouton « Coller le SMS », puis le même « Oui, c'est ça ».
+- **Espèces** : aucun SMS n'existe ; le président ou le payeur marque le paiement.
+
+**À vérifier avant la publication** : Google Play n'accorde `READ_SMS` qu'après une déclaration, et peut la refuser ; les noms d'expéditeurs et les textes réels de M-Pesa et d'Orange Money ; que l'envoi et la réception portent bien le même ID chez chaque opérateur.
+
+## SMS de confirmation collé
+
+Quand la lecture automatique est refusée ou impossible :
 
 - **Payeur, « Coller le SMS de confirmation »** : il copie le SMS de son opérateur et l'app en tire l'ID (champ rempli), propose le moyen de paiement et compare le montant à la cotisation. Un SMS de **retrait** chez un agent ou d'argent **reçu** est refusé.
 - **Bénéficiaire, « Vérifier avec mon SMS »** : il copie le SMS de l'argent reçu et l'app compare l'ID et le montant à la déclaration. C'est une aide avant de confirmer, pas une confirmation automatique.
@@ -181,7 +226,7 @@ Pour éviter les fautes de frappe sur l'ID de transaction, sans permission de le
 - **Vie privée :** le SMS est lu sur le téléphone, seuls l'ID et le montant servent, le texte n'est ni envoyé ni gardé.
 - **Limite :** un texte collé peut être inventé. La preuve reste la confirmation par le bénéficiaire.
 
-À venir : lecture du SMS avec l'accord du membre (« SMS User Consent » de Google, sans permission) et « Partager vers Mchango ». Les deux sont à tester sur un vrai téléphone. Les formats exacts de M-Pesa et d'Orange Money sont aussi à confirmer avec de vrais SMS d'envoi.
+Les formats exacts de M-Pesa et d'Orange Money sont aussi à confirmer avec de vrais SMS d'envoi.
 
 ## Mon carnet (`GET /me/carnet`)
 

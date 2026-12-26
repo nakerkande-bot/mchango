@@ -90,7 +90,7 @@ stateDiagram-v2
 3. Le receveur est notifié et confirme ou conteste.
 4. Le serveur refuse qu'un même couple (opérateur, ID de transaction) serve à deux cotisations.
 
-> **Lecture automatique de l'ID dans le SMS : V3** (document de cadrage). Attention : sur Android, la permission `READ_SMS` est très encadrée par Google Play (vérifiez la politique actuelle). Une étape intermédiaire sans permission est possible : l'utilisateur colle le SMS et l'app en extrait l'ID.
+> **Lecture automatique de l'ID dans le SMS : faite sur Android**, avec l'accord du membre (spec/cycles.md). Attention : sur Android, la permission `READ_SMS` est très encadrée par Google Play (vérifiez la politique actuelle). Une étape intermédiaire sans permission est possible : l'utilisateur colle le SMS et l'app en extrait l'ID.
 
 **Cash (remise en main propre)** — retenu pour le MVP :
 1. À la déclaration, le payeur désigne un **témoin** : un autre membre actif du groupe, ni lui-même ni le receveur.
@@ -308,7 +308,7 @@ Repris du document de cadrage :
 |-------|---------------------|--------|--------|
 | Back-office web à l'itération 1 | Aucun | **Cadrage** | Plus simple ; un outil de base de données en lecture suffit au pilote. |
 | Mode hors ligne complet | Laissé de côté | **Cadrage** | Le schéma garde `offline_id`, on pourra l'ajouter sans migration lourde. |
-| Lecture de l'ID dans le SMS | V3 | **Cadrage** | Saisie manuelle au MVP ; copier-coller du SMS possible ensuite. |
+| Lecture de l'ID dans le SMS | V3 | **Avancée** | Faite sur Android avec l'accord du membre ; copier-coller ailleurs. Google Play doit accepter la permission. |
 | Unicité de l'ID de transaction | Par groupe | **Ma version : toute la plateforme** | Sinon le même reçu M-Pesa sert dans deux groupes. |
 | Concurrence sur le journal | « Acceptable pour le MVP » | **Ma version : sérialisé** | Mesuré : 590 fourches sur 800 insertions avec 8 clients. Correction déjà faite et testée. |
 | Écriture du journal | Par le code de l'API | **Ma version : triggers en base** | Aucun oubli possible ; même transaction. |

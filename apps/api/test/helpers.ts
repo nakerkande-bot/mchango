@@ -12,6 +12,12 @@ import { ConsoleSmsSender, SMS_SENDER } from '../src/infra/sms.js';
 
 export const GOOD_PIN = '482915';
 
+/** Le plus petit PNG valable : un pixel. */
+export const TINY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 export interface Device {
   publicKey: string;
   privateKey: KeyObject;
@@ -80,13 +86,24 @@ export class TestApi {
     return res.body as { otpToken: string; accountExists: boolean };
   }
 
-  async signUp(phone = newPhone(), device = newDevice(), fullName = 'Mama Furaha') {
+  async signUp(phone = newPhone(), device = newDevice(), fullName = 'Mama Furaha', photo = true) {
     const { otpToken } = await this.verifiedOtpToken(phone);
     const res = await this.http()
       .post('/auth/register')
       .send({ otpToken, fullName, pin: GOOD_PIN, devicePublicKey: device.publicKey })
       .expect(201);
-    return { phone, device, session: res.body as TestSession };
+    const session = res.body as TestSession;
+    if (photo) await this.addPhoto(session);
+    return { phone, device, session };
+  }
+
+  /** Une photo de profil, exigée pour participer à une tontine. */
+  addPhoto(session: TestSession, bytes = TINY_PNG) {
+    return this.http()
+      .post('/me/photo')
+      .set({ Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'image/png' })
+      .send(bytes)
+      .expect(201);
   }
 
   async openSession(deviceId: string, device: Device) {

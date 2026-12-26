@@ -63,6 +63,7 @@ export const disputeStatus: Record<string, string> = {
 };
 
 export const smsTemplate: Record<string, string> = {
+  member_removed: "Retrait d'une tontine",
   contribution_reminder: "Rappel de cotisation",
 };
 

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Mchango · Back-office",
   description: "Administration de Mchango, réservée à l'équipe",
   applicationName: "Mchango",
-  authors: [{ name: "nuru-k" }],
+  authors: [{ name: "Mchango" }],
   robots: { index: false, follow: false },
 };
 

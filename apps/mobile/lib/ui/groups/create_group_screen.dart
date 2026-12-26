@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'frequency_picker.dart';
@@ -116,7 +117,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       decoration: BoxDecoration(color: Brand.mint, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
-          const Icon(Icons.savings_outlined, color: Brand.green, size: 32),
+          const Icon(AppIcons.piggyBank, color: Brand.green, size: 32),
           const SizedBox(width: 12),
           Expanded(
             child: Text.rich(
@@ -229,10 +230,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   side: BorderSide(color: Brand.ink.withValues(alpha: 0.15)),
                 ),
                 child: ListTile(
-                  leading: const Icon(Icons.event, color: Brand.green),
+                  leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
                   title: Text(t('Premier tour')),
                   subtitle: Text(formatDate(_startIso)),
-                  trailing: const Icon(Icons.edit_calendar_outlined),
+                  trailing: const Icon(AppIcons.calendarPlus),
                   onTap: _pickDate,
                 ),
               ),
@@ -261,6 +262,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               if (_paydayAllowed) ...[
                 const SizedBox(height: 16),
                 DropdownButtonFormField<int?>(
+                  icon: const Icon(AppIcons.caretDown, size: 20),
                   key: const Key('group_payday'),
                   initialValue: _payday,
                   decoration: InputDecoration(
@@ -277,6 +279,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 if (_payday != null) ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    icon: const Icon(AppIcons.caretDown, size: 20),
                     key: const Key('group_payday_shift'),
                     initialValue: _paydayShift,
                     decoration: InputDecoration(labelText: t('Si ce jour est un dimanche ou un jour férié')),
@@ -296,7 +299,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
-          BusyButton(label: t('Créer la tontine'), icon: Icons.check, onPressed: _create),
+          BusyButton(label: t('Créer la tontine'), icon: AppIcons.check, onPressed: _create),
         ],
       ),
     );
@@ -314,10 +317,10 @@ class _Category {
 }
 
 const _categories = [
-  _Category('community', Icons.groups_outlined, 'Communautaire', 'Voisins, amis, marchands, taxi-motos, associations de quartier.'),
-  _Category('organization', Icons.apartment_outlined, 'Organisation', 'Associations, coopératives, syndicats, ONG, mutuelles.'),
-  _Category('workers', Icons.work_outline, 'Travailleurs', "Collègues d'un même employeur ou d'un même métier, fonctionnaires."),
-  _Category('religion', Icons.volunteer_activism_outlined, 'Religion', 'Églises, paroisses, mosquées, communautés et leurs groupes.'),
+  _Category('community', AppIcons.usersThree, 'Communautaire', 'Voisins, amis, marchands, taxi-motos, associations de quartier.'),
+  _Category('organization', AppIcons.buildings, 'Organisation', 'Associations, coopératives, syndicats, ONG, mutuelles.'),
+  _Category('workers', AppIcons.briefcase, 'Travailleurs', "Collègues d'un même employeur ou d'un même métier, fonctionnaires."),
+  _Category('religion', AppIcons.handHeart, 'Religion', 'Églises, paroisses, mosquées, communautés et leurs groupes.'),
 ];
 
 class _CategoryTile extends StatelessWidget {
@@ -351,7 +354,7 @@ class _CategoryTile extends StatelessWidget {
       leading: Icon(icon, color: Brand.green),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(subtitle),
-      trailing: selected ? const Icon(Icons.check_circle, color: Brand.green) : null,
+      trailing: selected ? const Icon(AppIcons.checkCircleFill, color: Brand.green) : null,
       onTap: onTap,
     ),
   );

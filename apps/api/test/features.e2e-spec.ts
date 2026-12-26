@@ -135,7 +135,13 @@ describe('Échanges de tour, objectifs, attestations, calendrier de paie (e2e)',
         .send({ method: 'cash', offlineId: randomUUID() })
         .expect(409);
 
-      // Seul le président confirme
+      // Seul le président confirme ; sa part est dans son menu « À vérifier », et dans aucun autre
+      const toVerify = async (session: Parameters<typeof auth>[0]) =>
+        (await http().get('/me/payments-to-verify').set(auth(session)).expect(200)).body;
+      expect(await toVerify(president.session)).toEqual([
+        expect.objectContaining({ kind: 'presidentFee', contributionId: declared.body.id, amountMinor: 2000, myAction: 'confirm' }),
+      ]);
+      expect(await toVerify(jean.session)).toEqual([]);
       await http().post(`/president-fees/${declared.body.id}/decisions`).set(auth(jean.session)).send({ decision: 'confirm' }).expect(403);
       const confirmed = await http()
         .post(`/president-fees/${declared.body.id}/decisions`)
@@ -143,6 +149,7 @@ describe('Échanges de tour, objectifs, attestations, calendrier de paie (e2e)',
         .send({ decision: 'confirm' })
         .expect(200);
       expect(confirmed.body.status).toBe('confirmed');
+      expect(await toVerify(president.session)).toEqual([]);
 
       // Visible de tous, et inscrit dans le journal du groupe
       const after = await http().get(`/groups/${g.groupId}/cycles/2`).set(auth(neema.session)).expect(200);
@@ -270,6 +277,30 @@ describe('Échanges de tour, objectifs, attestations, calendrier de paie (e2e)',
         .send({ targetMembershipId: jean.membershipId })
         .expect(409);
       expect(res.body.message).toMatch(/paiements sont déjà déclarés/);
+    });
+
+    it('compensation : décrite dans la demande, visible, et figée', async () => {
+      const g = await startedGroup(3);
+      const [, jean, neema] = g.members;
+      const ask = (compensation: object) =>
+        http()
+          .post(`/groups/${g.groupId}/swaps`)
+          .set(auth(jean.session))
+          .send({ targetMembershipId: neema.membershipId, compensation });
+      await ask({ kind: 'gift' }).expect(400);
+      await ask({ kind: 'credit', note: 'x' }).expect(400);
+      const req = await ask({ kind: 'gift', note: 'Un pagne' }).expect(201);
+      const list = await http().get(`/groups/${g.groupId}/swaps`).set(auth(neema.session)).expect(200);
+      expect(list.body[0].compensation).toEqual({ kind: 'gift', note: 'Un pagne' });
+      await expect(
+        api.db.transaction({ type: 'system' }, (q) =>
+          q.query(`UPDATE turn_swaps SET compensation_note = 'Deux pagnes' WHERE id = $1`, [req.body.id]),
+        ),
+      ).rejects.toThrow(/seuls le statut/);
+      expect((await http().post(`/swaps/${req.body.id}/accept`).set(auth(neema.session)).expect(200)).body).toMatchObject({
+        status: 'accepted',
+        compensation: { kind: 'gift', note: 'Un pagne' },
+      });
     });
 
     it('refus et retrait ; la base refuse tout changement de bénéficiaire hors échange', async () => {

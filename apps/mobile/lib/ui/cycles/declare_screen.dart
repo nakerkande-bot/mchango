@@ -1,11 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
 import '../../util/format.dart';
 import '../../sms/operator_sms.dart';
+import '../../sms/sms_inbox.dart';
+import '../app_icons.dart';
 import '../common.dart';
+import '../profile/member_avatar.dart';
+import '../profile/person_card.dart';
+import '../profile/person_picker.dart';
+import '../sms/sent_sms.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
 
@@ -29,10 +35,10 @@ class _DeclareScreenState extends State<DeclareScreen> {
   String? _witnessId;
 
   static const _methods = [
-    ('mpesa', Icons.phone_android),
-    ('airtel', Icons.phone_android),
-    ('orange', Icons.phone_android),
-    ('cash', Icons.payments),
+    ('mpesa', AppIcons.deviceMobile),
+    ('airtel', AppIcons.deviceMobile),
+    ('orange', AppIcons.deviceMobile),
+    ('cash', AppIcons.money),
   ];
 
   @override
@@ -72,13 +78,34 @@ class _DeclareScreenState extends State<DeclareScreen> {
     });
   }
 
+  /// Chez qui payer en espèces : le président, sauf s'il paie ou reçoit lui-même (null : choisir un témoin).
+  Member? _president(BuildContext context) => widget.group.members
+      .where(
+        (m) =>
+            m.role == 'president' &&
+            m.userId != Services.of(context).auth.userId &&
+            m.membershipId != widget.beneficiary.membershipId,
+      )
+      .firstOrNull;
+
+  /// « Oui, c'est ça » : le SMS trouvé suffit, la déclaration part sans rien taper.
+  Future<void> _useSms(FoundSms found) async {
+    setState(() {
+      _sms = found.sms;
+      _txReference.text = found.sms.txId!;
+      _method = found.method ?? 'other';
+    });
+    await _submit();
+  }
+
   Future<void> _submit() async {
     final services = Services.of(context);
     final isCash = _method == 'cash';
+    final witness = _president(context)?.membershipId ?? _witnessId;
     if (!isCash && _txReference.text.trim().length < 5) {
       return showInfo(context, t("Entrez le numéro de la transaction reçu par SMS."));
     }
-    if (isCash && _witnessId == null) return showInfo(context, t('Choisissez un témoin.'));
+    if (isCash && witness == null) return showInfo(context, t('Choisissez un témoin.'));
     // Ce que le SMS collé a montré (couche 1) : sert au score de risque vu par le bénéficiaire.
     // L'ID retouché à la main après le collage compte comme tapé.
     final sms = _sms;
@@ -99,7 +126,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
       amountMinor: widget.group.contributionAmountMinor,
       offlineId: _offlineId,
       txReference: isCash ? null : _txReference.text.trim(),
-      witnessMembershipId: isCash ? _witnessId : null,
+      witnessMembershipId: isCash ? witness : null,
       smsCheck: smsCheck,
     );
     if (!mounted) return;
@@ -115,6 +142,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
         .where((m) => m.userId != myUserId && m.membershipId != widget.beneficiary.membershipId)
         .toList();
 
+    final president = _president(context);
     return Scaffold(
       appBar: AppBar(title: Text(t("J'ai payé"))),
       body: ListView(
@@ -123,18 +151,34 @@ class _DeclareScreenState extends State<DeclareScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    formatAmount(g.contributionAmountMinor, g.currency),
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  // On voit à qui l'on paie avant de déclarer
+                  MemberAvatar(name: widget.beneficiary.fullName, photo: widget.beneficiary.photo, radius: 40),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          formatAmount(g.contributionAmountMinor, g.currency),
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        Text(t('à {name} · {phone}', {'name': widget.beneficiary.fullName, 'phone': widget.beneficiary.phone})),
+                        Text(t('Tour {n}', {'n': widget.cycleNumber})),
+                      ],
+                    ),
                   ),
-                  Text(t('à {name} · {phone}', {'name': widget.beneficiary.fullName, 'phone': widget.beneficiary.phone})),
-                  Text(t('Tour {n}', {'n': widget.cycleNumber})),
                 ],
               ),
             ),
+          ),
+          SentSms(
+            amountMinor: g.contributionAmountMinor,
+            currency: g.currency,
+            to: widget.beneficiary.fullName,
+            toPhone: widget.beneficiary.phone,
+            onYes: _useSms,
           ),
           const SizedBox(height: 16),
           Text(t('Comment avez-vous payé ?'), style: Theme.of(context).textTheme.titleMedium),
@@ -162,7 +206,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
             OutlinedButton.icon(
               key: const Key('paste_sms'),
               onPressed: _pasteSms,
-              icon: const Icon(Icons.content_paste),
+              icon: const Icon(AppIcons.clipboard),
               label: Text(t('Coller le SMS de confirmation')),
             ),
             const SizedBox(height: 4),
@@ -183,15 +227,27 @@ class _DeclareScreenState extends State<DeclareScreen> {
             ),
           ],
           if (_method == 'cash') ...[
-            Text(t('Un autre membre doit avoir vu la remise. Il confirmera, en plus du bénéficiaire.')),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              key: const Key('witness'),
-              initialValue: _witnessId,
-              decoration: InputDecoration(labelText: t('Témoin')),
-              items: [for (final m in witnesses) DropdownMenuItem(value: m.membershipId, child: Text(m.fullName))],
-              onChanged: (v) => setState(() => _witnessId = v),
+            Text(
+              president == null
+                  ? t('Un autre membre doit avoir vu la remise. Il confirmera, en plus du bénéficiaire.')
+                  : t("En espèces, payez chez le président. Vous ou lui marquez le paiement ; il suffit d'une fois."),
             ),
+            const SizedBox(height: 8),
+            if (president != null)
+              PersonCard(
+                key: const Key('cash_president'),
+                name: president.fullName,
+                photo: president.photo,
+                ring: 100,
+                color: Brand.green,
+                track: Brand.mint,
+                highlighted: true,
+                details: [t('Président'), president.phone],
+              )
+            else ...[
+              Text(t('Touchez la personne qui a vu :'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              PersonPicker(people: witnesses, selected: _witnessId, onPick: (id) => setState(() => _witnessId = id)),
+            ],
             if (witnesses.isEmpty)
               Text(t("Aucun autre membre ne peut être témoin dans ce groupe : payez par mobile money.")),
           ],
@@ -226,7 +282,7 @@ class _SmsCheck extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         children: [
-          Icon(ok ? Icons.check_circle : Icons.warning_amber_rounded, size: 18, color: ok ? Brand.green : Brand.goldDark),
+          Icon(ok ? AppIcons.checkCircleFill : AppIcons.warningFill, size: 18, color: ok ? Brand.green : Brand.goldDark),
           const SizedBox(width: 6),
           Expanded(child: Text(text)),
         ],

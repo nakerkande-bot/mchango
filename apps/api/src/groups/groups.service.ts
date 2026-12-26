@@ -13,8 +13,12 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { appendAudit, Db, type Actor, type Queryable } from '../infra/database.js';
 import { REDIS } from '../infra/redis.js';
 import type { GroupCategory } from './categories.js';
+import { photoUrlSql } from '../common/photo-url.js';
+import { requirePhoto } from '../profile/photos.service.js';
 import { generateInviteCode, inviteCodeHash, normalizeInviteCode } from './invite-code.js';
+import { admitMember } from './admission.js';
 import { activeMembership } from './membership.js';
+import { dueDateSql } from './due-date.js';
 import { termsState } from './terms.js';
 
 /** Essais de code d'invitation par utilisateur et par heure (contre le devinage). */
@@ -99,6 +103,7 @@ export class GroupsService {
   /** Crée le groupe (brouillon) ; son créateur en devient le président. */
   async create(actor: Actor & { id: string }, input: CreateGroupInput) {
     return this.db.transaction(actor, async (q) => {
+      await requirePhoto(q, actor.id);
       const { rows } = await q.query<GroupRow>(
         `INSERT INTO groups AS g (name, type, category, currency, contribution_amount_minor, frequency,
                                   start_date, max_members, created_by, payday, payday_shift, president_fee_bps)
@@ -157,20 +162,30 @@ export class GroupsService {
       role: string;
       turn_order: number | null;
       joined_at: Date;
+      photo: string | null;
     }>(
       `SELECT m.id AS membership_id, u.id AS user_id, u.full_name, u.phone, m.role,
               -- Après le démarrage, le tour est celui du tableau des tours (un échange a pu le changer)
               coalesce((SELECT c.cycle_number FROM cycles c WHERE c.beneficiary_membership_id = m.id),
                        m.turn_order) AS turn_order,
-              m.joined_at
+              m.joined_at, ${photoUrlSql('u.id')} AS photo
        FROM memberships m JOIN users u ON u.id = m.user_id
        WHERE m.group_id = $1 AND m.status = 'active'
        ORDER BY 6 NULLS LAST, m.joined_at`,
       [groupId],
     );
     const g = toGroup(group.rows[0]);
+    // Cycle suivant, si la tontine a été relancée et que j'en fais partie
+    const next = await this.db.query<{ id: string }>(
+      `SELECT n.id FROM groups n JOIN memberships m ON m.group_id = n.id AND m.user_id = $2 AND m.status = 'active'
+       WHERE n.previous_group_id = $1`,
+      [groupId, userId],
+    );
+    const relaunched = await this.db.query('SELECT 1 FROM groups WHERE previous_group_id = $1', [groupId]);
     return {
       ...g,
+      relaunched: relaunched.rowCount === 1,
+      nextGroupId: next.rows[0]?.id ?? null,
       myRole: role,
       memberCount: members.rowCount,
       // Signatures du règlement (avant le démarrage seulement : ensuite il est figé)
@@ -184,6 +199,7 @@ export class GroupsService {
         role: m.role,
         turnOrder: m.turn_order,
         joinedAt: m.joined_at.toISOString(),
+        photo: m.photo,
       })),
     };
   }
@@ -260,9 +276,11 @@ export class GroupsService {
     await this.limitJoinAttempts(userId);
     const code = normalizeInviteCode(rawCode);
     const { rows } = await this.db.query<
-      GroupRow & { president_name: string; member_count: number }
+      GroupRow & { president_name: string; member_count: number; first_due: string; last_due: string }
     >(
       `SELECT ${GROUP_COLUMNS},
+              (${dueDateSql('0')})::text AS first_due,
+              (${dueDateSql('g.max_members - 1')})::text AS last_due,
               (SELECT u.full_name FROM memberships m JOIN users u ON u.id = m.user_id
                WHERE m.group_id = g.id AND m.role = 'president' AND m.status = 'active'
                LIMIT 1) AS president_name,
@@ -292,6 +310,9 @@ export class GroupsService {
       maxMembers: g.maxMembers,
       memberCount: r.member_count,
       presidentName: r.president_name,
+      // Si le groupe est complet : dates du premier et du dernier tour
+      firstDueDate: r.first_due,
+      lastDueDate: r.last_due,
     };
   }
 
@@ -317,39 +338,7 @@ export class GroupsService {
         throw new ConflictException("Ce code d'invitation a déjà été utilisé le nombre de fois prévu.");
       }
 
-      // Verrou sur le groupe : deux arrivées simultanées ne dépassent pas la taille maximale
-      const group = await q.query<{ status: string; max_members: number }>(
-        'SELECT status, max_members FROM groups WHERE id = $1 FOR UPDATE',
-        [invitation.group_id],
-      );
-      if (group.rows[0].status !== 'draft') {
-        throw new ConflictException('Le groupe a déjà démarré : on ne peut plus le rejoindre.');
-      }
-      const existing = await q.query<{ status: string }>(
-        'SELECT status FROM memberships WHERE group_id = $1 AND user_id = $2',
-        [invitation.group_id, actor.id],
-      );
-      if (existing.rows[0]?.status === 'active') {
-        throw new ConflictException('Vous êtes déjà membre de ce groupe.');
-      }
-      if (existing.rows[0]) {
-        throw new ForbiddenException(
-          'Vous avez quitté ou été retiré de ce groupe. Demandez au président de vous réintégrer.',
-        );
-      }
-      const count = await q.query<{ n: number }>(
-        `SELECT count(*)::int AS n FROM memberships WHERE group_id = $1 AND status = 'active'`,
-        [invitation.group_id],
-      );
-      if (count.rows[0].n >= group.rows[0].max_members) {
-        throw new ConflictException('Le groupe est complet.');
-      }
-
-      await q.query(
-        `INSERT INTO memberships (group_id, user_id, role, status, rules_accepted_at)
-         VALUES ($1, $2, 'member', 'active', now())`,
-        [invitation.group_id, actor.id],
-      );
+      await admitMember(q, invitation.group_id, actor.id);
       await q.query('UPDATE invitations SET uses = uses + 1 WHERE id = $1', [invitation.id]);
       return { groupId: invitation.group_id };
     });

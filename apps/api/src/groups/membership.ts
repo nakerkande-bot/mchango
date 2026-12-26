@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import type { Queryable } from '../infra/database.js';
 
 export interface ActiveMembership {
@@ -16,6 +17,13 @@ export async function activeMembership(
     [groupId, userId],
   );
   return rows[0] ?? null;
+}
+
+/** Comme activeMembership, mais 404 pour qui n'est pas membre : ne révèle pas l'existence du groupe. */
+export async function requireMember(q: Queryable, userId: string, groupId: string): Promise<ActiveMembership> {
+  const me = await activeMembership(q, userId, groupId);
+  if (!me) throw new NotFoundException('Groupe introuvable.');
+  return me;
 }
 
 /** Date du jour à Lubumbashi (UTC+2), calculée par PostgreSQL. */

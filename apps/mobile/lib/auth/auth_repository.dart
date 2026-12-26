@@ -66,11 +66,25 @@ class AuthRepository extends ChangeNotifier {
   static const maxPinFailures = 5;
   static const lockDuration = Duration(minutes: 5);
 
+  /// Appareil, clé et empreinte du PIN du compte ouvert ici. Dans un navigateur, deux pages partagent
+  /// le même stockage : sans cette copie, une page prendrait le PIN et la session du dernier inscrit.
+  Map<String, String?>? _mine;
+
   AuthStatus status = AuthStatus.loading;
   String? userId;
   String? fullName;
 
+  Future<void> _remember() async {
+    _mine = {for (final k in [_kDeviceId, _kSeed, _kPinHash]) k: await _store.read(k)};
+  }
+
+  /// Le stockage contient-il encore le compte ouvert ici ?
+  Future<bool> _storeIsMine() async => _mine == null || await _store.read(_kDeviceId) == _mine![_kDeviceId];
+
+  Future<String?> _own(String key) async => await _storeIsMine() ? await _store.read(key) : _mine![key];
+
   Future<void> load() async {
+    await _remember();
     final deviceId = await _store.read(_kDeviceId);
     userId = await _store.read(_kUserId);
     fullName = await _store.read(_kFullName);
@@ -115,6 +129,7 @@ class AuthRepository extends ChangeNotifier {
       await _store.write(_kDeviceId, res['deviceId'] as String);
       await _store.write(_kSeed, (await _store.read(_kResetSeed))!);
       await _store.write(_kPinHash, (await _store.read(_kResetPinHash))!);
+      await _remember();
       await _clearPinLock();
       await _clearReset();
       await _openSession();
@@ -196,7 +211,7 @@ class AuthRepository extends ChangeNotifier {
   /// Vérifie le PIN sur le téléphone puis ouvre une session. Renvoie false si le PIN est faux.
   Future<bool> unlock(String pin) async {
     if (await lockRemaining() != null) return false;
-    final stored = await _store.read(_kPinHash);
+    final stored = await _own(_kPinHash);
     if (stored == null || !await LocalPin.verify(stored, pin)) {
       final failures = int.parse(await _store.read(_kPinFailures) ?? '0') + 1;
       if (failures >= maxPinFailures) {
@@ -209,7 +224,7 @@ class AuthRepository extends ChangeNotifier {
     }
     await _store.write(_kPinFailures, '0');
     await _store.delete(_kLockedUntil);
-    await _openSession();
+    await _openSessionOrForget();
     status = AuthStatus.signedIn;
     notifyListeners();
     return true;
@@ -218,7 +233,7 @@ class AuthRepository extends ChangeNotifier {
   /// Empreinte possible sur ce téléphone (capteur présent, empreinte enregistrée).
   Future<bool> biometricAvailable() => _biometric.isAvailable();
 
-  Future<bool> biometricEnabled() async => await _store.read(_kBiometric) == '1';
+  Future<bool> biometricEnabled() async => await _storeIsMine() && await _store.read(_kBiometric) == '1';
 
   /// Active l'empreinte après une reconnaissance réussie (la personne prouve que c'est bien la sienne).
   /// Renvoie false si l'empreinte n'a pas été reconnue.
@@ -235,7 +250,7 @@ class AuthRepository extends ChangeNotifier {
     if (!await biometricEnabled() || await lockRemaining() != null) return false;
     if (!await _biometric.authenticate('Ouvrir Mchango')) return false;
     await _store.write(_kPinFailures, '0');
-    await _openSession();
+    await _openSessionOrForget();
     status = AuthStatus.signedIn;
     notifyListeners();
     return true;
@@ -245,7 +260,7 @@ class AuthRepository extends ChangeNotifier {
   /// même vérification et même pause après 5 PIN faux que pour ouvrir l'app.
   Future<bool> confirmWithPin(String pin) async {
     if (await lockRemaining() != null) return false;
-    final stored = await _store.read(_kPinHash);
+    final stored = await _own(_kPinHash);
     if (stored != null && await LocalPin.verify(stored, pin)) {
       await _store.write(_kPinFailures, '0');
       return true;
@@ -270,11 +285,14 @@ class AuthRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Oublie ce téléphone (il faudra le code SMS et le PIN pour revenir).
+  /// Oublie ce téléphone (il faudra le code SMS et le PIN pour revenir). Le compte d'une autre page reste.
   Future<void> forgetDevice() async {
-    for (final k in [_kDeviceId, _kSeed, _kPinHash, _kUserId, _kFullName, _kPinFailures, _kLockedUntil, _kBiometric]) {
-      await _store.delete(k);
+    if (await _storeIsMine()) {
+      for (final k in [_kDeviceId, _kSeed, _kPinHash, _kUserId, _kFullName, _kPinFailures, _kLockedUntil, _kBiometric]) {
+        await _store.delete(k);
+      }
     }
+    _mine = null;
     _api.accessToken = null;
     userId = null;
     fullName = null;
@@ -296,6 +314,7 @@ class AuthRepository extends ChangeNotifier {
     await _store.write(_kPinHash, await LocalPin.hash(pin));
     await _store.write(_kUserId, session['userId'] as String);
     await _store.write(_kFullName, name);
+    await _remember();
     userId = session['userId'] as String;
     fullName = name;
     _api.accessToken = session['accessToken'] as String;
@@ -304,8 +323,8 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> _openSession() async {
-    final deviceId = await _store.read(_kDeviceId);
-    final seed = await _store.read(_kSeed);
+    final deviceId = await _own(_kDeviceId);
+    final seed = await _own(_kSeed);
     if (deviceId == null || seed == null) throw ApiException(401, 'Appareil non enregistré.');
     final identity = await DeviceIdentity.fromSeed(base64.decode(seed));
     _api.accessToken = null;
@@ -319,14 +338,24 @@ class AuthRepository extends ChangeNotifier {
     _api.accessToken = session['accessToken'] as String;
   }
 
+  /// Appareil inconnu du serveur (compte supprimé, autre téléphone lié) : on efface ce qui reste ici,
+  /// nom compris, sinon l'app resterait bloquée sur l'ancien compte. Hors ligne, rien n'est effacé.
+  Future<void> _openSessionOrForget() async {
+    try {
+      await _openSession();
+    } on ApiException catch (e) {
+      if (e.status == 401) await forgetDevice();
+      rethrow;
+    }
+  }
+
   /// Jeton expiré : on re-signe un défi. Si l'appareil a été révoqué (connexion sur un autre
   /// téléphone), on l'oublie et l'utilisateur doit se reconnecter.
   Future<bool> _refreshSession() async {
     try {
-      await _openSession();
+      await _openSessionOrForget();
       return true;
-    } on ApiException catch (e) {
-      if (e.status == 401) await forgetDevice();
+    } on ApiException {
       return false;
     }
   }

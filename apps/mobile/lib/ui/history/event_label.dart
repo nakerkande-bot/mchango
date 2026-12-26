@@ -18,18 +18,40 @@ String describeEvent(String action, String payloadJson, String actor) {
         'closed' => t('La tontine est terminée : tous les tours sont payés'),
         _ => t('{actor} a modifié la tontine', a),
       };
+    case 'group.relaunched':
+      return t('{actor} a relancé la tontine pour un nouveau cycle', a);
     case 'memberships.insert':
+      // Repris du cycle précédent par le président : pas encore d'accord du membre
+      if (s('rules_accepted_at') == null) return t('Un membre du cycle précédent est repris');
       return s('role') == 'president' ? t('{actor} est président(e)', a) : t('{actor} a rejoint la tontine', a);
     case 'memberships.update':
+      if (s('status') == 'left') return t('{actor} a quitté la tontine', a);
+      if (s('status') == 'removed') return t('{actor} a retiré un membre de la tontine', a);
       return s('turn_order') == null
           ? t('Ordre des tours effacé')
           : t('Un membre reçoit au tour {n}', {'n': s('turn_order')});
     case 'group.invitation_created':
       return t("{actor} a créé un code d'invitation", a);
+    case 'network.visibility':
+      return p['visible'] == true
+          ? t('{actor} a rendu la tontine visible des autres présidents', a)
+          : t('{actor} a caché la tontine aux autres présidents', a);
+    case 'network.link_requested':
+      return t('{actor} a demandé la connexion entre cette tontine et « {name} »', {...a, 'name': s('tontine')});
+    case 'network.link_accepted':
+      return t('Tontine connectée à « {name} »', {'name': s('tontine')});
+    case 'network.link_declined' || 'network.link_cancelled':
+      return t('Demande de connexion avec « {name} » sans suite', {'name': s('tontine')});
+    case 'network.link_ended':
+      return t('Fin de la connexion avec « {name} »', {'name': s('tontine')});
+    case 'network.offer_proposed':
+      return t('{actor} a proposé un achat à une tontine connectée (« {name} »)', {...a, 'name': s('tontine')});
     case 'group.turn_order_set':
       return s('mode') == 'draw'
           ? t('{actor} a lancé le tirage au sort (graine {seed}…)', {...a, 'seed': s('seed')?.substring(0, 12)})
           : t("{actor} a fixé l'ordre des tours", a);
+    case 'staff.member_removed':
+      return t('Retrait de {name}. Motif : « {reason} »', {'name': s('member_name'), 'reason': s('reason')});
     case 'cycles.insert':
       return t('Tour {n} prévu le {date}', {'n': s('cycle_number'), 'date': formatDate(s('due_date') ?? '----')});
     case 'cycles.update':
@@ -57,6 +79,7 @@ String describeEvent(String action, String payloadJson, String actor) {
       return switch (s('decision')) {
         'confirm' => t('{actor} a confirmé avoir reçu le paiement', a),
         'witness' => t('{actor} a témoigné de la remise en espèces', a),
+        'validate' => t('{actor} a validé le paiement', a),
         'dispute' => t('{actor} a contesté : « {note} »', {...a, 'note': s('note')}),
         _ => t('{actor} a répondu à une déclaration', a),
       };

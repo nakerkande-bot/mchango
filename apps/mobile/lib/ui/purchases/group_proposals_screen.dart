@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'offer_screen.dart';
@@ -26,16 +26,7 @@ class GroupProposalsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Brand.green,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(
-          t('Achats proposés'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(t('Achats proposés')),
       ),
       body: Loader<List<GroupProposal>>(
         load: () => Services.of(context).purchases.groupProposals(groupId),
@@ -44,18 +35,16 @@ class GroupProposalsScreen extends StatelessWidget {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              GradientHeader(
-                underAppBar: true,
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Row(
                   children: [
-                    const Icon(Icons.groups_rounded, color: Colors.white),
+                    const RoundIcon(DuoIcons.usersThree),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         groupName,
                         style: const TextStyle(
-                          color: Colors.white,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -70,7 +59,7 @@ class GroupProposalsScreen extends StatelessWidget {
                   children: [
                     if (proposals.isEmpty)
                       EmptyState(
-                        icon: Icons.shopping_basket_outlined,
+                        icon: DuoIcons.basket,
                         title: t(
                           'Aucun achat proposé. Depuis une offre, touchez « Inviter » pour la proposer ici.',
                         ),
@@ -99,13 +88,7 @@ class _ProposalCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Brand.ink.withValues(alpha: 0.07),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: Brand.outline),
       ),
       child: Material(
         color: Colors.white,
@@ -146,7 +129,8 @@ class _ProposalCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right),
+                    const SizedBox(width: 8),
+                    const RoundChevron(),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -154,7 +138,7 @@ class _ProposalCard extends StatelessWidget {
                   t("Membres du groupe qui ont réservé : {n}", {
                     'n': p.confirmedMembers,
                   }),
-                  icon: Icons.group_outlined,
+                  icon: AppIcons.users,
                   color: Brand.green,
                   background: Brand.mint,
                 ),

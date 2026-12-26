@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 
@@ -53,6 +54,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           ),
           const SizedBox(height: 20),
           DropdownButtonFormField<String?>(
+            icon: const Icon(AppIcons.caretDown, size: 20),
             key: const Key('feedback_group'),
             initialValue: _groupId,
             decoration: InputDecoration(labelText: t('À propos de')),
@@ -72,7 +74,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   tooltip: '$i / 5',
                   onPressed: () => setState(() => _rating = _rating == i ? null : i),
                   icon: Icon(
-                    (_rating ?? 0) >= i ? Icons.star_rounded : Icons.star_outline_rounded,
+                    (_rating ?? 0) >= i ? AppIcons.starFill : AppIcons.star,
                     color: Brand.goldDark,
                     size: 34,
                   ),
@@ -98,7 +100,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 20),
-          BusyButton(key: const Key('feedback_send'), label: t('Envoyer'), icon: Icons.send, onPressed: _send),
+          BusyButton(key: const Key('feedback_send'), label: t('Envoyer'), icon: AppIcons.paperPlaneTilt, onPressed: _send),
         ],
       ),
     );

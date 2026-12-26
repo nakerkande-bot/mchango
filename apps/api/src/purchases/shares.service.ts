@@ -78,7 +78,7 @@ export class SharesService {
       await rows(
         this.db,
         `SELECT gp.offer_id, gp.proposed_at, gp.confirmed_members,
-                u.full_name AS proposed_by_name,
+                u.full_name AS proposed_by_name, gp.proposed_by_user_id = $2 AS proposed_by_me,
                 o.title, o.unit_label, o.currency, o.regular_price_minor, o.ends_at, o.status,
                 p.confirmed_units, p.threshold_units, p.missing_units, p.reached_unit_price_minor
          FROM group_offer_proposals gp
@@ -88,7 +88,7 @@ export class SharesService {
          WHERE gp.group_id = $1
          ORDER BY gp.proposed_at DESC
          LIMIT 100`,
-        [groupId],
+        [groupId, userId],
       ),
     );
   }

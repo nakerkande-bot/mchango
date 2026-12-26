@@ -1353,3 +1353,562 @@ label.check input {
   background: var(--green);
   border-radius: inherit;
 }
+
+/* ---------- Connexion : refonte (formulaire guidé, code en six cases) ---------- */
+
+.login {
+  gap: 18px;
+  grid-template-rows: 1fr auto;
+}
+
+.login-shell {
+  max-width: 1020px;
+  grid-template-columns: 1.05fr 1fr;
+  border-radius: 30px;
+  box-shadow:
+    0 50px 100px -35px rgba(3, 30, 20, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.login-hero {
+  position: relative;
+}
+.login-hero::after {
+  /* halo discret qui respire derrière l'illustration */
+  content: "";
+  position: absolute;
+  inset: auto -20% -30% -20%;
+  height: 60%;
+  background: radial-gradient(closest-side, rgba(242, 179, 61, 0.18), transparent);
+  pointer-events: none;
+  animation: login-breathe 7s ease-in-out infinite;
+}
+@keyframes login-breathe {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.06);
+  }
+}
+
+.login-panel {
+  padding: 48px 48px 34px;
+  background: var(--card);
+}
+.login-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 19px;
+  color: var(--green);
+  margin-bottom: 18px;
+}
+.login-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.secure-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2fbf71;
+  box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.2);
+}
+.login-panel h2 {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  margin: 14px 0 6px;
+}
+.login-lead {
+  margin: 0 0 22px;
+  line-height: 1.5;
+}
+.login-panel .notice {
+  margin: 0 0 16px;
+}
+
+.lf {
+  display: grid;
+  gap: 16px;
+}
+.lf-field {
+  display: grid;
+  gap: 7px;
+}
+.lf-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.lf-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 6px 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.lf-control:hover {
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+}
+.lf-control:focus-within {
+  border-color: var(--green);
+  background: var(--card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent);
+}
+.lf-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  padding-right: 6px;
+}
+.lf-control:focus-within .lf-icon {
+  color: var(--green);
+}
+.lf-control input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 6px 0 0;
+  font-size: 16px; /* 16 px : pas de zoom automatique sur téléphone */
+  color: var(--ink);
+}
+.lf-control input::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.lf-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lf-toggle:hover {
+  background: var(--mint);
+  color: var(--green);
+}
+.lf-toggle:focus-visible {
+  outline: 2px solid var(--green);
+}
+
+.lf-code {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+}
+.lf-code input {
+  width: 100%;
+  height: 58px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  outline: 0;
+  padding: 0;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.lf-code input.filled {
+  border-color: color-mix(in srgb, var(--green) 55%, var(--line));
+  background: var(--mint);
+}
+.lf-code input:focus {
+  border-color: var(--green);
+  background: var(--card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent);
+  transform: translateY(-1px);
+}
+.lf-code.invalid input {
+  border-color: var(--red);
+  animation: login-shake 0.35s;
+}
+@keyframes login-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.lf-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.lf-hint svg {
+  flex: none;
+  margin-top: 1px;
+}
+.lf-hint.warn {
+  color: var(--gold-dark);
+  font-weight: 700;
+}
+
+.lf-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 54px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--green) 80%, transparent);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    filter 0.15s;
+}
+.lf-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -10px color-mix(in srgb, var(--green) 85%, transparent);
+}
+.lf-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+.lf-submit:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gold) 80%, transparent);
+  outline-offset: 2px;
+}
+.lf-submit:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.4);
+  opacity: 0.6;
+  box-shadow: none;
+}
+.lf-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: login-spin 0.7s linear infinite;
+}
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lf-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 2px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--red-bg);
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lf-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.login-foot {
+  margin-top: 22px;
+}
+.login-legal {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 820px) {
+  .login {
+    gap: 14px;
+  }
+  .login-shell {
+    max-width: 460px;
+  }
+  .login-hero {
+    display: none; /* sur téléphone : le formulaire d'abord, sans défiler */
+  }
+  .login-mobile-brand {
+    display: flex;
+  }
+  .login-panel {
+    padding: 28px 22px 24px;
+  }
+  .login-panel h2 {
+    font-size: 27px;
+  }
+  .lf-code {
+    gap: 7px;
+  }
+  .lf-code input {
+    height: 54px;
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-hero::after,
+  .lf-code.invalid input,
+  .lf-spinner {
+    animation: none;
+  }
+  .lf-submit,
+  .lf-code input {
+    transition: none;
+  }
+}
+
+/* Connexion : la carte tient dans la fenêtre, centrée, sans défiler (ordinateurs peu hauts compris) */
+.login {
+  min-height: 100dvh;
+  padding: 24px 20px 16px;
+}
+.login-panel {
+  padding: 36px 44px 26px;
+}
+.login-lead {
+  margin-bottom: 16px;
+}
+.lf {
+  gap: 13px;
+}
+.login-foot {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+@media (min-width: 821px) and (max-height: 880px) {
+  .login {
+    padding-top: 16px;
+  }
+  .login-panel {
+    padding: 26px 40px 20px;
+  }
+  .login-panel h2 {
+    font-size: 27px;
+    margin-top: 10px;
+  }
+  .lf-control {
+    height: 48px;
+  }
+  .lf-code input {
+    height: 50px;
+    font-size: 23px;
+  }
+  .lf-submit {
+    height: 50px;
+  }
+  .lf-hint {
+    font-size: 12px;
+  }
+}
+
+/* La carte est centrée dans la fenêtre ; la mention légale se pose en bas sans la décaler */
+.login {
+  position: relative;
+  grid-template-rows: auto;
+  padding-bottom: 44px;
+}
+.login-legal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+}
+.login {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+@media (min-width: 821px) and (max-height: 880px) {
+  .login {
+    padding-top: 40px;
+  }
+}
+@media (min-width: 821px) and (max-height: 720px) {
+  .login {
+    padding-top: 14px;
+    padding-bottom: 36px;
+  }
+  .login-legal {
+    bottom: 10px;
+  }
+}
+
+/* Connexion : pas de barre de défilement visible (la page défile toujours si la fenêtre est très petite) */
+html:has(.login) {
+  scrollbar-width: none;
+}
+html:has(.login)::-webkit-scrollbar {
+  display: none;
+}
+body:has(.login) {
+  overflow-x: hidden;
+}
+
+/* Connexion : carte plus compacte */
+.login-shell {
+  max-width: 880px;
+  border-radius: 24px;
+}
+.login-hero {
+  padding: 22px 24px 20px;
+}
+.login-brand {
+  font-size: 18px;
+}
+.hero-art {
+  max-width: 320px;
+  max-height: calc(100dvh - 400px);
+  min-height: 120px;
+}
+.login-hero h1 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+.login-hero p {
+  font-size: 14px;
+}
+.hero-points {
+  margin-top: 12px;
+}
+.hero-points li {
+  font-size: 11.5px;
+  padding: 5px 10px 5px 25px;
+}
+.login-panel {
+  padding: 28px 36px 20px;
+}
+.login-panel h2 {
+  font-size: 25px;
+  margin: 8px 0 4px;
+}
+.login-lead {
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}
+.lf {
+  gap: 10px;
+}
+.lf-field {
+  gap: 5px;
+}
+.lf-label {
+  font-size: 12.5px;
+}
+.lf-control {
+  height: 44px;
+  border-radius: 12px;
+}
+.lf-control input {
+  font-size: 15px;
+}
+.lf-toggle {
+  width: 34px;
+  height: 34px;
+}
+.lf-code {
+  gap: 7px;
+}
+.lf-code input {
+  height: 46px;
+  font-size: 21px;
+  border-radius: 12px;
+}
+.lf-hint {
+  font-size: 11.5px;
+  margin-top: -2px;
+}
+.lf-submit {
+  height: 46px;
+  font-size: 15px;
+  border-radius: 12px;
+  margin-top: 2px;
+}
+.login-foot {
+  font-size: 11.5px;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.login-legal {
+  font-size: 11.5px;
+}
+.login,
+.login {
+  padding-top: 28px;
+  padding-bottom: 32px;
+}
+
+/* Fenêtres peu hautes : on retire le superflu plutôt que de faire défiler */
+@media (max-height: 700px) {
+  .hero-points,
+  .login-foot,
+  .lf-hint:not(.warn) {
+    display: none;
+  }
+  .login-lead {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .login-mobile-brand,
+  .login-tags {
+    display: none;
+  }
+  .login-panel {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 820px) {
+  .login-shell {
+    max-width: 420px;
+  }
+  .login-panel {
+    padding: 22px 20px 18px;
+  }
+  .login-mobile-brand {
+    margin-bottom: 10px;
+    font-size: 17px;
+  }
+}
+
+/* Photo de profil d'un membre (fiche) */
+.member-photo { display: block; width: 180px; height: 180px; margin: 0 0 14px; border-radius: 50%; object-fit: cover; }

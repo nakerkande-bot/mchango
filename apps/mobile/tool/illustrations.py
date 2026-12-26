@@ -15,7 +15,7 @@ MINT = "#E3F1EA"
 GOLD = "#F2B33D"
 GOLD_DARK = "#C98A1B"
 INK = "#1F2933"
-SKY = "#FFF8EC"
+SKY = "#FFFFFF"
 
 SKINS = ["#5C3A21", "#7A4A2A", "#8D5524", "#6B4226", "#A0662F"]
 CLOTHES = ["#E4572E", "#3B82C4", "#8E44AD", "#17A589", "#D35400"]
@@ -220,20 +220,12 @@ def scene_verified():
     return svg(W, H, "\n".join(body))
 
 
-# ---------- Logo : cinq membres autour d'une pièce ----------
+# ---------- Logo : cinq membres en cercle autour de la cotisation vérifiée ----------
 def logo():
-    import math
-    parts = [f'<circle cx="64" cy="64" r="64" fill="{GREEN}"/>']
-    for i in range(5):
-        a = -math.pi / 2 + i * 2 * math.pi / 5
-        x, y = 64 + 38 * math.cos(a), 64 + 38 * math.sin(a)
-        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="11" fill="#FFFFFF"/>')
-        # trait vers le centre : la contribution
-        x2, y2 = 64 + 22 * math.cos(a), 64 + 22 * math.sin(a)
-        parts.append(f'<path d="M {x:.1f} {y:.1f} L {x2:.1f} {y2:.1f}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.6"/>')
-    parts.append(f'<circle cx="64" cy="64" r="17" fill="{GOLD}" stroke="{GOLD_DARK}" stroke-width="3"/>')
-    parts.append(f'<circle cx="64" cy="64" r="8" fill="none" stroke="{GOLD_DARK}" stroke-width="2.5"/>')
-    return svg(128, 128, "\n".join(parts))
+    """Le logo est dessiné à la main dans marketing/logo/ : on reprend sa version ronde telle quelle."""
+    source = os.path.join(os.path.dirname(__file__), "..", "..", "..", "marketing", "logo", "mchango-logo-rond.svg")
+    with open(source, encoding="utf-8") as f:
+        return f.read()
 
 
 def main():

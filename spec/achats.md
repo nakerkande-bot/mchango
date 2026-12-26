@@ -44,12 +44,12 @@ Acheteur (`AccessGuard`) :
 | `POST /offers/:id/orders` | Réserver : `quantity`, `pickupName`, `offlineId`, `shareToken` facultatif. Rejouable (même `offlineId`, même commande) |
 | `PATCH /orders/:id` | Changer `quantity` ou `pickupName`, tant que l'offre est ouverte |
 | `POST /orders/:id/cancel` | Annuler, tant que l'offre est ouverte |
-| `POST /orders/:id/payments` | Déclarer un paiement : `method`, `txReference` hors espèces |
+| `POST /orders/:id/payments` | « J'ai payé », après la clôture : `method`, `txReference` hors espèces. `409` si une déclaration attend déjà la boutique |
 | `GET /me/orders` | Mes commandes : `amountDueMinor` après clôture, `indicativeTotalMinor` avant, `pickupCode` tant qu'il sert |
 | `POST /offers/:id/shares` | Partager : `{ channel: 'whatsapp' }` (renvoie `token`) ou `{ channel: 'group', groupId }` ; `parentToken` pour l'origine |
 | `GET /offers/:id/messages` | Discussion : 100 derniers messages, `authorName` (deux premiers mots du nom, ou nom de la boutique), `fromMerchant`, `mine` |
 | `POST /offers/:id/messages` | Écrire : `{ body }` (1 à 500 caractères) ; `429` au-delà de 10 messages en 10 minutes |
-| `GET /groups/:id/proposals` | Achats proposés à mon groupe : nombre de membres confirmés, jamais la liste des « sans réponse » |
+| `GET /groups/:id/proposals` | Achats proposés à mon groupe : nombre de membres confirmés, jamais la liste des « sans réponse ». `proposedByMe` : l'accueil n'invite pas l'auteur de la proposition |
 
 Boutique (`AccessGuard` + employé actif de la boutique) :
 
@@ -61,13 +61,15 @@ Boutique (`AccessGuard` + employé actif de la boutique) :
 | `POST /merchants/:id/offers/:offerId/photos` | Ajouter une photo (octets bruts, `Content-Type: image/jpeg`, `image/png` ou `image/webp`), brouillon seulement |
 | `POST /merchants/:id/offers/:offerId/publish` | Publier |
 | `POST /merchants/:id/offers/:offerId/cancel` | Retirer l'offre et annuler ses réservations |
-| `GET /merchants/:id/orders?status=` | Commandes à encaisser et à remettre (`ready`, `paid` par défaut) |
+| `GET /merchants/:id/orders?status=` | Commandes à encaisser et à remettre (`ready`, `paid` par défaut) ; `paymentStatus`, `paymentMethod`, `paymentTxReference` : ce que le client a déclaré, à vérifier |
 | `POST /merchants/:id/orders/:orderId/confirm-payment` | Encaisser (confirme la déclaration, ou saisit le paiement au comptoir) |
 | `POST /merchants/:id/orders/:orderId/confirm-pickup` | Remettre, sur présentation de `pickupCode` |
 
 Erreurs : `400` entrée invalide, `401` pas de session, `403` pas le droit, `404` introuvable, `409` refus d'une règle de la base (son message est repris), `422` code de retrait incorrect, `429` trop de messages.
 
-## App mobile
+## App mobile et web
+
+Mêmes fonctions des deux côtés. « Mes commandes » : changer la quantité ou annuler tant que l'offre est ouverte ; « J'ai payé » après la clôture. « Ma boutique » : publier ou retirer une offre, encaisser, remettre. Si le client a déclaré son paiement, la boutique voit le moyen et l'ID, vérifie, puis confirme. Côté web : `apps/web/src/features/purchases/`.
 
 Écrans dans `apps/mobile/lib/ui/purchases/`, client dans `apps/mobile/lib/api/purchases_api.dart`. Entrée « Achats groupés » en tête de l'accueil ; « Ma boutique » n'apparaît que pour les employés d'une boutique ; « Achats proposés » depuis l'écran d'un groupe. Sur la fiche d'une offre : les photos en haut (on les fait défiler du doigt), la discussion en bas. À la création d'une offre, la boutique prend ou choisit ses photos (réduites à 1280 px pour économiser la data) ; elles sont envoyées avant la publication.
 
@@ -75,6 +77,5 @@ Erreurs : `400` entrée invalide, `401` pas de session, `403` pas le droit, `404
 
 - Consulter les offres sans compte dans l'app (l'API le permet ; l'app demande d'abord la connexion).
 - Lien WhatsApp qui ouvre directement l'offre (domaine web + liens d'app Android). Le partage est déjà enregistré pour l'origine des invitations.
-- Création des boutiques, des employés et des zones depuis le back-office (aujourd'hui : en base).
 - Groupes d'achat sans tontine.
 - Rejet d'un paiement déclaré par la boutique ; lecture du journal d'une offre par ses participants ; limite de stock.

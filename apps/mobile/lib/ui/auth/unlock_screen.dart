@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
@@ -85,8 +86,6 @@ class _UnlockScreenState extends State<UnlockScreen> {
           children: [
             const SizedBox(height: 24),
             const Center(child: BrandMark(size: 40)),
-            const SizedBox(height: 4),
-            const PublisherSignature(),
             const SizedBox(height: 24),
             const Illustration('verifie', height: 150),
             const SizedBox(height: 16),
@@ -104,7 +103,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
               OutlinedButton.icon(
                 key: const Key('unlock_biometric'),
                 onPressed: _unlockWithBiometric,
-                icon: const Icon(Icons.fingerprint, size: 28),
+                icon: const Icon(AppIcons.fingerprint, size: 28),
                 label: Text(t('Utiliser mon empreinte')),
               ),
             ],

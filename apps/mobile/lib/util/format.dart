@@ -1,9 +1,11 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/l10n.dart';
+import '../ui/app_icons.dart';
+import '../ui/theme.dart';
 
 /// Montant en unités mineures → texte : 20000 CDF → « 20 000 FC », 2050 USD → « 20,50 $ ».
 String formatAmount(int minor, String currency) {
@@ -87,16 +89,27 @@ class StatusStyle {
   final String label;
   final Color color;
   final IconData icon;
+
+  /// Fond pâle de la même couleur, sous le texte.
+  Color get background => Color.alphaBlend(color.withValues(alpha: 0.12), Colors.white);
 }
 
 Map<String, StatusStyle> get contributionStatusStyles => {
-  'expected': StatusStyle(t("Pas encore payé"), Colors.blueGrey, Icons.hourglass_empty),
-  'late': StatusStyle(t('En retard'), Colors.deepOrange, Icons.warning_amber_rounded),
-  'declared': StatusStyle(t("À vérifier"), Colors.amber, Icons.pending_outlined),
-  'disputed': StatusStyle(t("Problème signalé"), Colors.red, Icons.report_gmailerrorred),
-  'confirmed': StatusStyle(t("Payé"), Colors.green, Icons.check_circle),
+  'expected': StatusStyle(t("Pas encore payé"), const Color(0xFF52606D), AppIcons.hourglass),
+  'late': StatusStyle(t('En retard'), Brand.warning, AppIcons.warningFill),
+  'declared': StatusStyle(t("À vérifier"), Brand.goldDark, AppIcons.dotsThreeCircle),
+  'disputed': StatusStyle(t("Problème signalé"), Brand.danger, AppIcons.warningOctagon),
+  'confirmed': StatusStyle(t("Payé"), Brand.success, AppIcons.checkCircleFill),
   // Travailleurs : l'état d'un collègue n'est pas montré
-  'private': StatusStyle(t('Confidentiel'), Colors.grey, Icons.lock_outline),
+  'private': StatusStyle(t('Confidentiel'), const Color(0xFF52606D), AppIcons.lock),
+};
+
+/// Ce qu'un membre offre en échange d'un tour (codes de l'API, spec/swaps.md).
+Map<String, String> get compensationLabels => {
+  'none': t('Rien'),
+  'money': t('Argent'),
+  'gift': t('Cadeau'),
+  'service': t('Service'),
 };
 
 /// Objectifs d'épargne : à quoi servira la mise reçue (codes de l'API, spec/goals.md).
@@ -111,13 +124,13 @@ Map<String, String> get goalKindLabels => {
 };
 
 const goalKindIcons = <String, IconData>{
-  'school': Icons.school_outlined,
-  'business': Icons.storefront_outlined,
-  'housing': Icons.home_outlined,
-  'health': Icons.health_and_safety_outlined,
-  'family': Icons.family_restroom,
-  'equipment': Icons.two_wheeler,
-  'other': Icons.flag_outlined,
+  'school': AppIcons.graduationCap,
+  'business': AppIcons.storefront,
+  'housing': AppIcons.house,
+  'health': AppIcons.firstAidKit,
+  'family': AppIcons.usersFour,
+  'equipment': AppIcons.motorcycle,
+  'other': AppIcons.flag,
 };
 
 /// Échéance d'une tontine calée sur la paie : « le 25 de chaque mois (avancé si dimanche ou férié) ».

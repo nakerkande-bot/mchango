@@ -40,6 +40,7 @@ class OperatorSms {
     this.currency,
     this.method,
     this.date,
+    this.phone,
   });
 
   final SmsKind kind;
@@ -55,6 +56,9 @@ class OperatorSms {
   final String? method;
 
   final SmsFormat format;
+
+  /// L'autre personne de l'opération, 9 chiffres sans indicatif, si le SMS donne son numéro.
+  final String? phone;
 
   /// Jour de l'opération : inscrit dans l'ID Airtel (AAMMJJ) ou écrit dans le SMS (« le 02-08-2026 »).
   final DateTime? date;
@@ -73,6 +77,15 @@ class OperatorSms {
 
 final _airtelDate = RegExp(r'^[A-Z]{2}(\d{2})(\d{2})(\d{2})\.');
 final _writtenDate = RegExp(r'\ble\s+(\d{2})[-/](\d{2})[-/](\d{4})\b', caseSensitive: false);
+
+// « a 990000001 », « de +243990000001 »
+final _otherPhone = RegExp(r'\b(?:a|vers|au|de)\s+(?:\+?243|0)?([89]\d{8})\b', caseSensitive: false);
+
+/// « +243990000001 », « 0990000001 » → « 990000001 ».
+String lastNineDigits(String phone) {
+  final d = phone.replaceAll(RegExp(r'\D'), '');
+  return d.length <= 9 ? d : d.substring(d.length - 9);
+}
 
 DateTime? _validDate(int y, int m, int d) {
   final date = DateTime(y, m, d);
@@ -131,6 +144,7 @@ OperatorSms? parseOperatorSms(String text) {
     amountMinor: amount?.$1,
     currency: amount?.$2,
     method: method,
+    phone: _otherPhone.firstMatch(t)?[1],
   );
 }
 

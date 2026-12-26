@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
@@ -40,6 +40,12 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
     await Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: groupId)));
   }
 
+  /// Ce que recevra un membre à son tour si le groupe est complet, part du président déduite.
+  int _myPot(GroupPreview p) {
+    final pot = p.contributionAmountMinor * (p.maxMembers - 1);
+    return pot - presidentFeeAmount(pot, p.presidentFeeBps);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _preview;
@@ -76,6 +82,16 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     InfoRow(t('Membres'), '${p.memberCount} / ${p.maxMembers}'),
                     if (p.presidentName != null) InfoRow(t('Président(e)'), p.presidentName!),
                     if (p.presidentFeeBps > 0) InfoRow(t('Part du président'), '${p.presidentFeeBps ~/ 100} %'),
+                    const Divider(),
+                    InfoRow(t('Vous recevrez ({n} membres)', {'n': p.maxMembers}), formatAmount(_myPot(p), p.currency)),
+                    if (p.firstDueDate != null && p.lastDueDate != null)
+                      InfoRow(
+                        t('Quand'),
+                        t('Entre le {first} et le {last}, selon votre tour', {
+                          'first': formatDate(p.firstDueDate!),
+                          'last': formatDate(p.lastDueDate!),
+                        }),
+                      ),
                     const SizedBox(height: 8),
                     Text(
                       t(

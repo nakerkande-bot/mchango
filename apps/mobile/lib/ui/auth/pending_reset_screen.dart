@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_repository.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
@@ -73,7 +74,7 @@ class _PendingResetScreenState extends State<PendingResetScreen> {
                         contentPadding: EdgeInsets.zero,
                         leading: const CircleAvatar(
                           backgroundColor: Brand.mint,
-                          child: Icon(Icons.person, color: Brand.green),
+                          child: Icon(AppIcons.user, color: Brand.green),
                         ),
                         title: Text(g.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text(t('Tontine {name}', {'name': g.groupName})),
@@ -88,7 +89,7 @@ class _PendingResetScreenState extends State<PendingResetScreen> {
           BusyButton(
             key: const Key('check_reset'),
             label: t("J'ai parlé à mon garant : vérifier"),
-            icon: Icons.refresh,
+            icon: AppIcons.arrowClockwise,
             onPressed: _check,
           ),
           const SizedBox(height: 12),

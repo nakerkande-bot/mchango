@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../api/models.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
@@ -71,7 +72,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               child: ReceiptCard(receipt: r),
             ),
             const SizedBox(height: 16),
-            BusyButton(label: t('Partager le reçu'), icon: Icons.share, onPressed: () => _share(r)),
+            BusyButton(label: t('Partager le reçu'), icon: AppIcons.shareNetwork, onPressed: () => _share(r)),
           ],
         ),
       ),
@@ -101,7 +102,7 @@ class ReceiptCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.verified, color: Brand.success, size: 32),
+                  const Icon(AppIcons.sealCheckFill, color: Brand.success, size: 32),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -125,7 +126,7 @@ class ReceiptCard extends StatelessWidget {
               InfoRow(t('Tontine'), r.groupName),
               InfoRow(t('Tour'), '${r.cycleNumber}'),
               InfoRow(t('Moyen'), methodLabels[r.method] ?? r.method),
-              if (r.txReference != null) InfoRow(t('Numéro de la transaction'), r.txReference!),
+              if (r.txReference != null) InfoRow(t('Numéro de la transaction'), r.txReference!, oneLine: true),
               if (r.witnessName != null) InfoRow(t('Témoin'), r.witnessName!),
               InfoRow(t('Déclaré le'), formatDateTime(r.declaredAt)),
               InfoRow(t('Confirmé le'), formatDateTime(r.confirmedAt)),

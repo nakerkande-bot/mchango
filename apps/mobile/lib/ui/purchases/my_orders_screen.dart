@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
+import 'order_sheets.dart';
 import 'purchase_widgets.dart';
 
 /// Mes commandes : statut, montant, et le code à montrer en boutique.
@@ -49,20 +50,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     }
   }
 
+  Future<void> _open(Widget sheet) async {
+    final changed = await showOrderSheet(context, sheet);
+    if (changed && mounted) setState(() => _version++);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Brand.green,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(
-          t('Mes commandes'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(t('Mes commandes')),
       ),
       body: Loader<List<PurchaseOrder>>(
         key: ValueKey(_version),
@@ -74,11 +71,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             children: [
               if (orders.isEmpty)
                 EmptyState(
-                  icon: Icons.receipt_long_outlined,
+                  icon: DuoIcons.receipt,
                   title: t('Aucune commande pour le moment.'),
                 ),
               for (final o in orders)
-                _OrderCard(order: o, onCancel: () => _cancel(o)),
+                _OrderCard(
+                  order: o,
+                  onCancel: () => _cancel(o),
+                  onQuantity: () => _open(QuantitySheet(order: o)),
+                  onPaid: () => _open(DeclarePaymentSheet(order: o)),
+                ),
             ],
           ),
         ),
@@ -88,10 +90,12 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.onCancel});
+  const _OrderCard({required this.order, required this.onCancel, required this.onQuantity, required this.onPaid});
 
   final PurchaseOrder order;
   final VoidCallback onCancel;
+  final VoidCallback onQuantity;
+  final VoidCallback onPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -113,13 +117,7 @@ class _OrderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Brand.ink.withValues(alpha: 0.07),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: Brand.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +177,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.timer_outlined, size: 16, color: Brand.muted),
+                  Icon(AppIcons.timer, size: 16, color: Brand.muted),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -204,7 +202,31 @@ class _OrderCard extends StatelessWidget {
                 style: TextStyle(color: Brand.muted, fontSize: 14),
               ),
             ),
-          if (o.canChange)
+          if (o.canDeclarePayment) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              key: Key('paid_${o.id}'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: onPaid,
+              icon: const Icon(AppIcons.check),
+              label: Text(t('J\'ai payé')),
+            ),
+          ] else if (o.status == 'ready' && o.paymentStatus == 'declared') ...[
+            const SizedBox(height: 10),
+            Text(
+              t('Paiement déclaré : la boutique doit le confirmer.'),
+              style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w700),
+            ),
+          ],
+          if (o.canChange) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: Key('quantity_${o.id}'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: onQuantity,
+              icon: const Icon(AppIcons.pencilSimple),
+              label: Text(t('Changer la quantité')),
+            ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
@@ -214,6 +236,7 @@ class _OrderCard extends StatelessWidget {
                 child: Text(t('Annuler la réservation')),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -234,7 +257,7 @@ class _PickupTicket extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Brand.mint, Color(0xFFCFE8DB)],
+        colors: [Brand.mint, Color(0xFFA9EBCB)],
       ),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: Brand.green.withValues(alpha: 0.2)),
@@ -244,7 +267,7 @@ class _PickupTicket extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.qr_code_2_rounded, size: 18, color: Brand.green),
+            const Icon(AppIcons.qrCode, size: 18, color: Brand.green),
             const SizedBox(width: 6),
             Text(
               t('Code de retrait'),
@@ -258,7 +281,7 @@ class _PickupTicket extends StatelessWidget {
           key: const Key('pickup_code'),
           style: const TextStyle(
             fontSize: 34,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             letterSpacing: 4,
             color: Brand.green,
           ),

@@ -20,12 +20,16 @@ export const Roles = (...roles: StaffRole[]) => SetMetadata(ROLES_KEY, roles);
 export const CAN = {
   blockUsers: ['super_admin', 'support', 'compliance'] as StaffRole[],
   suspendGroups: ['super_admin', 'compliance'] as StaffRole[],
+  /** Retirer un participant d'une tontine, avant tout paiement. */
+  removeMembers: ['super_admin'] as StaffRole[],
   decideDisputes: ['super_admin', 'compliance'] as StaffRole[],
   manageStaff: ['super_admin'] as StaffRole[],
   /** Débloquer un PIN bloqué après trop d'essais (après avoir parlé à la personne). */
   unlockPins: ['super_admin', 'support', 'compliance'] as StaffRole[],
   /** Valider un « PIN oublié » sans garant, après vérification d'identité : risque de prise de compte. */
   verifyIdentity: ['super_admin', 'compliance'] as StaffRole[],
+  /** Voir la photo de profil d'un membre et retirer une photo fausse ou déplacée. */
+  moderatePhotos: ['super_admin', 'support', 'compliance'] as StaffRole[],
   /** Notes de suivi et renvoi d'un rappel SMS en échec (coûte un SMS). */
   supportMembers: ['super_admin', 'support', 'compliance'] as StaffRole[],
   /** Exports CSV : données personnelles hors de l'outil, chaque export est journalisé. */

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'auth/auth_repository.dart';
 import 'l10n/l10n.dart';
@@ -8,9 +8,11 @@ import 'services.dart';
 import 'ui/auth/sign_in_flow.dart';
 import 'ui/auth/pending_reset_screen.dart';
 import 'ui/auth/unlock_screen.dart';
-import 'ui/groups/home_screen.dart';
+import 'ui/home/home_screen.dart';
 import 'ui/onboarding/onboarding_screen.dart';
+import 'ui/profile/photo_screen.dart';
 import 'ui/theme.dart';
+import 'ui/wide_frame.dart';
 
 class MchangoApp extends StatefulWidget {
   const MchangoApp({super.key, required this.services});
@@ -102,7 +104,7 @@ class _MchangoAppState extends State<MchangoApp> with WidgetsBindingObserver {
       AuthStatus.signedOut => const SignInFlow(),
       AuthStatus.locked => const UnlockScreen(),
       AuthStatus.recoveryPending => const PendingResetScreen(),
-      _ => const HomeScreen(),
+      _ => const PhotoGate(child: HomeScreen()),
     };
   }
 
@@ -115,6 +117,7 @@ class _MchangoAppState extends State<MchangoApp> with WidgetsBindingObserver {
         title: 'Mchango',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (context, child) => WideFrame(child: child!),
         // Changer de langue reconstruit tout l'écran (la clé contient la langue)
         home: ListenableBuilder(
           listenable: Listenable.merge([_auth, Lang.instance]),

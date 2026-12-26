@@ -1,0 +1,59 @@
+# À chaque envoi : structure, serveur, web et back-office. L'app mobile a son propre fichier (android-apk.yml).
+name: Vérifications
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/structure.mjs
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run: { working-directory: apps/api }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/api/package-lock.json }
+      # npm 10 échoue sur ce projet (README) : on prend npm 11
+      - run: npx --yes npm@11 ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: docker compose up -d --wait
+        working-directory: .
+      - run: npm run test:e2e
+
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web, backoffice]
+    defaults:
+      run: { working-directory: 'apps/${{ matrix.app }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: 'apps/${{ matrix.app }}/package-lock.json' }
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npm run lint --if-present
+      - run: npm run build

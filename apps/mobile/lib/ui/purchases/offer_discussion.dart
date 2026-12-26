@@ -1,12 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 
@@ -46,7 +47,7 @@ class _OfferPhotosState extends State<OfferPhotos> {
                   errorBuilder: (_, _, _) => Container(
                     color: Brand.neutral,
                     alignment: Alignment.center,
-                    child: const Icon(Icons.image_not_supported_outlined, size: 48, color: Colors.grey),
+                    child: const Icon(AppIcons.imageBroken, size: 48, color: Colors.grey),
                   ),
                 ),
               ),
@@ -114,7 +115,7 @@ class _OfferDiscussionState extends State<OfferDiscussion> {
       children: [
         Row(
           children: [
-            const Icon(Icons.forum_outlined, color: Brand.green),
+            const Icon(AppIcons.chatsCircle, color: Brand.green),
             const SizedBox(width: 8),
             Text(t('Questions et discussion'), style: Theme.of(context).textTheme.titleMedium),
           ],
@@ -151,7 +152,7 @@ class _OfferDiscussionState extends State<OfferDiscussion> {
           decoration: InputDecoration(hintText: t('Votre question…'), counterText: ''),
         ),
         const SizedBox(height: 8),
-        BusyButton(key: const Key('send_offer_message'), label: t('Envoyer'), icon: Icons.send, onPressed: _send),
+        BusyButton(key: const Key('send_offer_message'), label: t('Envoyer'), icon: AppIcons.paperPlaneTilt, onPressed: _send),
       ],
     ),
   );
@@ -188,7 +189,7 @@ class _Bubble extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (m.fromMerchant) ...[const Icon(Icons.storefront, size: 16, color: Brand.goldDark), const SizedBox(width: 4)],
+                  if (m.fromMerchant) ...[const Icon(AppIcons.storefront, size: 16, color: Brand.goldDark), const SizedBox(width: 4)],
                   Flexible(
                     child: Text(
                       m.mine ? t('Vous') : m.authorName,
@@ -262,7 +263,7 @@ class OfferPhotoPicker extends StatelessWidget {
                   child: IconButton.filledTonal(
                     tooltip: t('Retirer'),
                     iconSize: 18,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(AppIcons.x),
                     onPressed: () => onChanged([...photos]..removeAt(i)),
                   ),
                 ),
@@ -278,7 +279,7 @@ class OfferPhotoPicker extends StatelessWidget {
               child: OutlinedButton.icon(
                 key: const Key('photo_camera'),
                 onPressed: () => _add(context, ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(AppIcons.camera),
                 label: Text(t('Prendre')),
               ),
             ),
@@ -287,7 +288,7 @@ class OfferPhotoPicker extends StatelessWidget {
               child: OutlinedButton.icon(
                 key: const Key('photo_gallery'),
                 onPressed: () => _add(context, ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined),
+                icon: const Icon(AppIcons.images),
                 label: Text(t('Choisir')),
               ),
             ),

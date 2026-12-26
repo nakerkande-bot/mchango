@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mchango/api/models.dart';
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     // Tout premier écran : la langue, en gros boutons
     expect(find.text('Choisissez votre langue'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('English'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.byKey(const Key('first_lang_en')), 100, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('first_lang_fr')));
     await tester.pumpAndSettle();
     expect(find.text("Seul, c'est long"), findsOneWidget);
@@ -190,6 +190,17 @@ void main() {
 
     expect(backend.bodiesOf('POST', '/contributions/c-1/decisions').single, {'decision': 'confirm'});
     expect(find.text('Cotisation confirmée.'), findsOneWidget);
+  });
+
+  testWidgets("tour annulé (participant retiré par l'équipe) : personne n'est invité à payer", (tester) async {
+    final backend = FakeBackend()
+      ..on('GET', '/groups/$groupId/cycles/1', (_, _) => {...cycleJson(me: neema), 'status': 'cancelled', 'payers': []});
+    await tester.pumpWidget(host(backend.services(), CycleScreen(group: Group.fromJson(groupJson), cycleNumber: 1)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cycle_cancelled')), findsOneWidget);
+    expect(find.textContaining('Payez'), findsNothing);
+    expect(find.text('Paiements'), findsNothing);
   });
 
   testWidgets("un payeur voit à qui payer, et ne voit pas le bouton de confirmation", (tester) async {
@@ -306,6 +317,10 @@ void main() {
     expect(
       describeEvent('groups.insert', '{"name":"Likelemba"}', 'Mama Furaha'),
       'Mama Furaha a créé la tontine « Likelemba »',
+    );
+    expect(
+      describeEvent('staff.member_removed', '{"member_name":"Papa Paul","reason":"Faux compte"}', 'Équipe Mchango'),
+      'Retrait de Papa Paul. Motif : « Faux compte »',
     );
     expect(
       describeEvent('confirmations.insert', '{"decision":"witness"}', 'Papa Jean'),

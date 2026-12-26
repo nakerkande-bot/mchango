@@ -2,10 +2,12 @@ import { Body, Controller, Get, HttpCode, Ip, Post, Put, UseGuards } from '@nest
 import { z } from 'zod';
 import { parseBody } from '../common/parse-body.js';
 import { Db } from '../infra/database.js';
+import { photoUrlSql } from '../common/photo-url.js';
 import { LANGUAGES } from '../infra/languages.js';
 import { AccessGuard, CurrentAuth } from './access.guard.js';
 import { AuthService, type AccessTokenClaims } from './auth.service.js';
 import { normalizeDrcPhone } from './phone.js';
+import { PLATFORMS } from './platforms.js';
 
 const phone = z
   .string()
@@ -19,6 +21,8 @@ const phone = z
   });
 const publicKey = z.string().max(64);
 const uuid = z.uuid();
+// L'app Android n'envoie rien : « android » par défaut
+const platform = z.enum(PLATFORMS).default('android');
 
 const RequestOtp = z.object({ phone });
 const VerifyOtp = z.object({ phone, code: z.string().max(6) });
@@ -28,12 +32,14 @@ const Register = z.object({
   pin: z.string().max(6),
   devicePublicKey: publicKey,
   language: z.enum(LANGUAGES).default('fr'),
+  platform,
 });
 const SetLanguage = z.object({ language: z.enum(LANGUAGES) });
 const LinkDevice = z.object({
   otpToken: z.string().max(2048),
   pin: z.string().max(6),
   devicePublicKey: publicKey,
+  platform,
 });
 const Challenge = z.object({ deviceId: uuid });
 const OpenSession = z.object({
@@ -95,8 +101,17 @@ export class AuthController {
       phone: string;
       full_name: string;
       language: string;
-    }>('SELECT id, phone, full_name, language FROM users WHERE id = $1', [auth.sub]);
-    return { ...rows[0], deviceId: auth.did };
+      photo: string | null;
+      photo_removed: string | null;
+    }>(
+      `SELECT id, phone, full_name, language, ${photoUrlSql('users.id')} AS photo,
+              (SELECT removed_reason FROM user_photos WHERE user_id = users.id) AS photo_removed
+       FROM users WHERE id = $1`,
+      [auth.sub],
+    );
+    const { photo_removed: photoRemoved, ...me } = rows[0];
+    // photoRemoved : motif, si l'équipe a retiré ma photo (spec/photos.md)
+    return { ...me, photoRemoved, deviceId: auth.did };
   }
 
   /** Langue de l'app, reprise pour les SMS (code de connexion, rappels). */

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { z } from 'zod';
 import { Db, type Actor } from '../infra/database.js';
 import { rows, toApi } from './sql.js';
@@ -62,15 +62,16 @@ const ORDER_SELECT = `
          ord.quantity * p.reached_unit_price_minor AS indicative_total_minor,
          o.closed_at + make_interval(hours => o.pickup_window_hours) AS pickup_deadline,
          m.id AS merchant_id, m.name AS merchant_name, m.address AS merchant_address,
-         (SELECT pay.status FROM order_payments pay
-          WHERE pay.order_id = ord.id AND pay.status <> 'rejected'
-          ORDER BY pay.created_at DESC LIMIT 1) AS payment_status`;
+         pay.status AS payment_status, pay.method AS payment_method, pay.tx_reference AS payment_tx_reference`;
 
 const ORDER_FROM = `
   FROM orders ord
   JOIN offers o ON o.id = ord.offer_id
   JOIN merchants m ON m.id = ord.merchant_id
-  JOIN offer_progress p ON p.offer_id = o.id`;
+  JOIN offer_progress p ON p.offer_id = o.id
+  LEFT JOIN LATERAL (SELECT x.status, x.method, x.tx_reference FROM order_payments x
+                     WHERE x.order_id = ord.id AND x.status <> 'rejected'
+                     ORDER BY x.created_at DESC LIMIT 1) pay ON true`;
 
 // L'acheteur ne voit son code que tant qu'il sert à retirer.
 const BUYER_CODE = `,
@@ -143,6 +144,13 @@ export class OrdersService {
   /** L'acheteur déclare avoir payé. Ne rend pas la commande « payée » : la boutique confirme. */
   async declarePayment(actor: Actor, userId: string, orderId: string, input: PaymentInput) {
     await this.db.transaction(actor, async (q) => {
+      // Verrou sur la commande : deux envois en même temps ne font pas deux déclarations
+      const mine = await rows(q, 'SELECT 1 FROM orders WHERE id = $1 AND buyer_user_id = $2 FOR UPDATE', [orderId, userId]);
+      if (mine.length === 0) throw new NotFoundException('Commande introuvable.');
+      const already = await rows(q, `SELECT 1 FROM order_payments WHERE order_id = $1 AND status = 'declared'`, [orderId]);
+      if (already.length > 0) {
+        throw new ConflictException('Vous avez déjà déclaré ce paiement : la boutique doit le confirmer.');
+      }
       const inserted = await rows(
         q,
         `INSERT INTO order_payments (order_id, merchant_id, amount_minor, method, tx_reference,

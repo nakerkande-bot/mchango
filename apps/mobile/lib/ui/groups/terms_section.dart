@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 
@@ -34,7 +35,7 @@ class TermsSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.draw_outlined, color: Brand.green),
+                const Icon(AppIcons.signature, color: Brand.green),
                 const SizedBox(width: 8),
                 Expanded(child: Text(t('Règlement à signer'), style: text.titleMedium)),
                 if (terms.ready)
@@ -61,7 +62,7 @@ class TermsSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        terms.signedBy.contains(m.membershipId) ? Icons.check_circle : Icons.hourglass_empty,
+                        terms.signedBy.contains(m.membershipId) ? AppIcons.checkCircleFill : AppIcons.hourglass,
                         size: 20,
                         color: terms.signedBy.contains(m.membershipId) ? Brand.success : Brand.muted,
                       ),
@@ -80,7 +81,7 @@ class TermsSection extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const Key('sign_terms'),
-                    icon: const Icon(Icons.draw),
+                    icon: const Icon(AppIcons.signature),
                     label: Text(t('Lire et signer le règlement')),
                     onPressed: () async {
                       if (await showSignDialog(context, g, me) == true) await onSigned();
@@ -90,7 +91,7 @@ class TermsSection extends StatelessWidget {
               else if (iSigned)
                 Row(
                   children: [
-                    const Icon(Icons.verified, color: Brand.green, size: 20),
+                    const Icon(AppIcons.sealCheckFill, color: Brand.green, size: 20),
                     const SizedBox(width: 6),
                     Expanded(child: Text(t('Vous avez signé ce règlement.'))),
                   ],
@@ -176,48 +177,60 @@ class _SignDialogState extends State<_SignDialog> {
     final g = widget.group;
     final beneficiaryCount = g.members.length - 1;
     return AlertDialog(
-      icon: const Icon(Icons.draw, size: 36),
+      // Boîte large, sans grande icône : le règlement entier doit se lire avant de signer
+      insetPadding: const EdgeInsets.all(12),
       title: Text(t('Règlement de « {name} »', {'name': g.name})),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InfoRow(t('Cotisation par tour'), formatAmount(g.contributionAmountMinor, g.currency)),
-            InfoRow(t('Fréquence'), frequencyLabels[g.frequency] ?? g.frequency),
-            InfoRow(t('Premier tour'), formatDate(g.startDate)),
-            InfoRow(t('Votre tour'), '${widget.me.turnOrder}'),
-            if (g.presidentFeeBps > 0)
-              InfoRow(
-                t('Part du président'),
-                '${g.presidentFeeBps ~/ 100} % · ${formatAmount(presidentFeeAmount(g.contributionAmountMinor * beneficiaryCount, g.presidentFeeBps), g.currency)}',
-              ),
-            InfoRow(
-              t('Vous recevrez'),
-              formatAmount(
-                g.contributionAmountMinor * beneficiaryCount -
-                    // Le président ne se paie pas sa propre part
-                    (widget.me.role == 'president'
-                        ? 0
-                        : presidentFeeAmount(g.contributionAmountMinor * beneficiaryCount, g.presidentFeeBps)),
-                g.currency,
+      // Le PIN reste hors de la partie qui défile : on le voit toujours au-dessus de « Je signe »
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InfoRow(t('Cotisation par tour'), formatAmount(g.contributionAmountMinor, g.currency)),
+                  InfoRow(t('Fréquence'), frequencyLabels[g.frequency] ?? g.frequency),
+                  InfoRow(t('Premier tour'), formatDate(g.startDate)),
+                  InfoRow(t('Votre tour'), '${widget.me.turnOrder}'),
+                  if (g.presidentFeeBps > 0)
+                    InfoRow(
+                      t('Part du président'),
+                      '${g.presidentFeeBps ~/ 100} % · ${formatAmount(presidentFeeAmount(g.contributionAmountMinor * beneficiaryCount, g.presidentFeeBps), g.currency)}',
+                    ),
+                  InfoRow(
+                    t('Vous recevrez'),
+                    formatAmount(
+                      g.contributionAmountMinor * beneficiaryCount -
+                          // Le président ne se paie pas sa propre part
+                          (widget.me.role == 'president'
+                              ? 0
+                              : presidentFeeAmount(g.contributionAmountMinor * beneficiaryCount, g.presidentFeeBps)),
+                      g.currency,
+                    ),
+                  ),
+                  if (g.terms?.dueDates[widget.me.membershipId] case final date?)
+                    InfoRow(t('Vous recevrez le'), formatDate(date)),
+                  const SizedBox(height: 10),
+                  Text(
+                    t(
+                      "Je m'engage à payer ma cotisation à chaque tour, directement au bénéficiaire, et à la déclarer dans Mchango. {notice}",
+                      {'notice': noCustodyNotice},
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              t(
-                "Je m'engage à payer ma cotisation à chaque tour, directement au bénéficiaire, et à la déclarer dans Mchango. {notice}",
-                {'notice': noCustodyNotice},
-              ),
-            ),
-            const SizedBox(height: 12),
-            PinField(key: const Key('sign_pin'), controller: _pin, label: t('Votre PIN pour signer')),
-            if (_error != null) ...[
-              const SizedBox(height: 6),
-              Text(_error!, style: const TextStyle(color: Brand.danger)),
-            ],
+          ),
+          const SizedBox(height: 12),
+          PinField(key: const Key('sign_pin'), controller: _pin, label: t('Votre PIN pour signer')),
+          if (_error != null) ...[
+            const SizedBox(height: 6),
+            Text(_error!, style: const TextStyle(color: Brand.danger)),
           ],
-        ),
+        ],
       ),
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(t('Annuler'))),
@@ -225,7 +238,7 @@ class _SignDialogState extends State<_SignDialog> {
           IconButton(
             tooltip: t('Utiliser mon empreinte'),
             onPressed: _busy ? null : () => _sign(withBiometric: true),
-            icon: const Icon(Icons.fingerprint),
+            icon: const Icon(AppIcons.fingerprint),
           ),
         FilledButton(
           key: const Key('confirm_sign'),

@@ -7,7 +7,7 @@ Beaucoup de membres (marchandes, taxi-motards, artisans) n'ont aucun historique 
 ## Ce que c'est, et ce que ce n'est pas
 
 - Un **relevé de faits** figé à l'émission : paiements confirmés, à temps ou en retard, rejetés, tours reçus, tontines suivies et terminées, ancienneté, et, si le membre le choisit, les montants versés par devise.
-- **Pas un score de crédit** ni une note : aucun calcul de « fiabilité » (le score de confiance reste un chantier V2, spec/categories.md).
+- **Pas un score de crédit** ni une note : aucun calcul de « fiabilité » (le score interne à la tontine, spec/scores.md, n'y figure pas).
 - **Pas une garantie** : le texte le dit. Mchango ne prête, ne détient ni ne garantit rien.
 
 ## Émission et vérification

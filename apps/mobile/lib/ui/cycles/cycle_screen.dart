@@ -1,15 +1,21 @@
 import 'president_fee_card.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
-import '../../sms/operator_sms.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
+import '../profile/member_avatar.dart';
+import '../profile/person_card.dart';
 import '../theme.dart';
 import '../receipts/receipt_screen.dart';
+import '../sms/received_sms.dart';
 import 'declare_screen.dart';
+import 'mark_cash.dart';
+import 'next_turn_card.dart';
+import 'payment_checks.dart';
 import '../../l10n/l10n.dart';
 
 /// Un tour : qui reçoit, qui a payé, et ce que j'ai à faire (payer, confirmer, témoigner).
@@ -47,13 +53,13 @@ class _CycleScreenState extends State<CycleScreen> {
     bool? riskAcknowledged;
     String? receivedTxReference;
     if (decision == 'dispute') {
-      note = await _askReason();
-      if (note == null) return;
+      note = await askReason(context);
+      if (note == null || !mounted) return;
     }
     // Score orange ou rouge : vérification avant « J'ai reçu » (le serveur l'exige aussi)
     final level = c.risk?.level;
     if (decision == 'confirm' && (level == 'orange' || level == 'red')) {
-      final check = await _riskCheck(c);
+      final check = await riskCheck(context, c);
       if (check == null) return;
       riskAcknowledged = true;
       receivedTxReference = check.receivedTxReference;
@@ -78,115 +84,6 @@ class _CycleScreenState extends State<CycleScreen> {
     _reload();
   }
 
-  /// Orange : case « j'ai vérifié mon solde ». Rouge (mobile money) : en plus, coller le SMS de
-  /// l'argent reçu, dont l'ID doit être celui déclaré. Renvoie null si la personne abandonne.
-  Future<({String? receivedTxReference})?> _riskCheck(Contribution c) async {
-    final red = c.risk!.level == 'red';
-    final needsSms = red && c.method != 'cash';
-    var checked = false;
-    String? smsId;
-    String? smsError;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialog) => AlertDialog(
-          key: const Key('risk_dialog'),
-          icon: Icon(Icons.shield_outlined, color: red ? Brand.danger : Brand.warning, size: 40),
-          title: Text(red ? t('Vérification obligatoire') : t('Vérifiez avant de confirmer')),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t('Ce paiement présente des signes inhabituels :')),
-                for (final r in c.risk!.reasons) Text('• ${riskReasonLabels[r] ?? r}'),
-                const SizedBox(height: 12),
-                Text(
-                  c.method == 'cash'
-                      ? t("Comptez l'argent reçu avant de confirmer.")
-                      : t('Ouvrez votre compte mobile money et vérifiez que le montant est bien arrivé.'),
-                ),
-                Text(t('Ne confirmez jamais sous la pression, même si on vous presse.'),
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                if (needsSms) ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    key: const Key('risk_paste_sms'),
-                    icon: const Icon(Icons.content_paste_search),
-                    label: Text(t("Coller le SMS de l'argent reçu")),
-                    onPressed: () async {
-                      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-                      final sms = parseOperatorSms(text);
-                      setDialog(() {
-                        if (sms?.txId == null) {
-                          smsId = null;
-                          smsError = t("Aucun ID trouvé. Copiez d'abord le SMS de l'argent reçu, puis touchez à nouveau ce bouton.");
-                        } else if (sms!.txId != c.txReference?.toUpperCase()) {
-                          smsId = null;
-                          smsError = t("L'ID du SMS ({sms}) ne correspond pas à celui déclaré ({declared}). Ne confirmez pas sans vérifier.", {
-                            'sms': sms.txId,
-                            'declared': c.txReference,
-                          });
-                        } else {
-                          smsId = sms.txId;
-                          smsError = null;
-                        }
-                      });
-                    },
-                  ),
-                  if (smsId != null)
-                    Text(t("L'ID du SMS correspond."), style: const TextStyle(color: Brand.success, fontWeight: FontWeight.w700)),
-                  if (smsError != null) Text(smsError!, style: const TextStyle(color: Brand.danger)),
-                ],
-                CheckboxListTile(
-                  key: const Key('risk_checked'),
-                  contentPadding: EdgeInsets.zero,
-                  value: checked,
-                  onChanged: (v) => setDialog(() => checked = v ?? false),
-                  title: Text(t("J'ai vérifié : l'argent est bien arrivé.")),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t('Annuler'))),
-            FilledButton(
-              key: const Key('risk_confirm'),
-              onPressed: checked && (!needsSms || smsId != null) ? () => Navigator.pop(context, true) : null,
-              child: Text(t("J'ai reçu")),
-            ),
-          ],
-        ),
-      ),
-    );
-    return ok == true ? (receivedTxReference: smsId) : null;
-  }
-
-  Future<String?> _askReason() {
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t('Il y a un problème')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 500,
-          decoration: InputDecoration(hintText: t("Ex. : je n'ai rien reçu, montant différent…")),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(t('Annuler'))),
-          FilledButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) Navigator.pop(context, controller.text.trim());
-            },
-            child: Text(t('Il y a un problème')),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Dernier tour chargé : ce que le bouton « Écouter » lit.
   CycleDetail? _cycle;
 
@@ -198,12 +95,15 @@ class _CycleScreenState extends State<CycleScreen> {
     final paid = c.payers.where((p) => p.status == 'confirmed').length;
     return spoken([
       t('Tour {n}', {'n': c.cycleNumber}),
-      c.iAmBeneficiary
-          ? t('Vous recevez ce tour')
-          : t('Qui reçoit : {name}', {'name': _member(c.beneficiaryMembershipId)?.fullName}),
+      if (c.status == 'cancelled')
+        t("Ce tour est annulé : la personne n'est plus dans la tontine. Personne n'a à payer.")
+      else
+        c.iAmBeneficiary
+            ? t('Vous recevez ce tour')
+            : t('Qui reçoit : {name}', {'name': _member(c.beneficiaryMembershipId)?.fullName}),
       '${t('Date du tour')} : ${formatDate(c.dueDate)}',
       if (mine != null) '${t('Vous')} : ${contributionStatusStyles[mine.status]?.label ?? ''}',
-      t('Payé : {done} sur {total}', {'done': paid, 'total': c.payers.length}),
+      if (c.status != 'cancelled') t('Payé : {done} sur {total}', {'done': paid, 'total': c.payers.length}),
     ]);
   }
 
@@ -220,29 +120,63 @@ class _CycleScreenState extends State<CycleScreen> {
         builder: (context, cycle, reload) {
           final beneficiary = _member(cycle.beneficiaryMembershipId);
           final myRow = cycle.myRow;
+          final cancelled = cycle.status == 'cancelled';
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                if (cycle.status == 'completed')
+                  NextTurnCard(
+                    group: g,
+                    onOpen: (n) => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => CycleScreen(group: g, cycleNumber: n),
+                      ),
+                    ),
+                  ),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          cycle.iAmBeneficiary ? t('Vous recevez ce tour') : t('Qui reçoit : {name}', {'name': beneficiary?.fullName}),
-                          style: Theme.of(context).textTheme.titleLarge,
+                        Row(
+                          children: [
+                            if (beneficiary != null) ...[
+                              MemberAvatar(name: beneficiary.fullName, photo: beneficiary.photo, radius: 44),
+                              const SizedBox(width: 12),
+                            ],
+                            Expanded(
+                              child: Text(
+                                cancelled
+                                    ? t('Annulé')
+                                    : cycle.iAmBeneficiary
+                                    ? t('Vous recevez ce tour')
+                                    : t('Qui reçoit : {name}', {'name': beneficiary?.fullName}),
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
-                        InfoRow(t("Date du tour"), formatDate(cycle.dueDate), icon: Icons.event),
-                        InfoRow(t('Statut'), cycleStatusLabels[cycle.status] ?? cycle.status, icon: Icons.flag_outlined),
-                        InfoRow(
-                          t('Chaque membre verse'),
-                          formatAmount(g.contributionAmountMinor, g.currency),
-                          icon: Icons.payments_outlined,
-                        ),
+                        InfoRow(t("Date du tour"), formatDate(cycle.dueDate), icon: AppIcons.calendarBlank),
+                        InfoRow(t('Statut'), cycleStatusLabels[cycle.status] ?? cycle.status, icon: AppIcons.flag),
+                        if (cancelled)
+                          Padding(
+                            key: const Key('cycle_cancelled'),
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              t("Ce tour est annulé : la personne n'est plus dans la tontine. Personne n'a à payer."),
+                            ),
+                          )
+                        else
+                          InfoRow(
+                            t('Chaque membre verse'),
+                            formatAmount(g.contributionAmountMinor, g.currency),
+                            icon: AppIcons.money,
+                          ),
                       ],
                     ),
                   ),
@@ -257,15 +191,40 @@ class _CycleScreenState extends State<CycleScreen> {
                     currency: g.currency,
                     onChanged: reload,
                   ),
-                const SizedBox(height: 16),
-                Text(t('Paiements'), style: Theme.of(context).textTheme.titleMedium),
+                if (!cancelled) const SizedBox(height: 16),
+                if (!cancelled) Text(t('Paiements'), style: Theme.of(context).textTheme.titleMedium),
                 if (cycle.privateStatuses)
                   Padding(
                     key: const Key('private_statuses_note'),
                     padding: const EdgeInsets.only(top: 4, bottom: 4),
                     child: Text(
-                      t('Tontine de travailleurs : seuls le payeur, le bénéficiaire et le président voient où en est chaque paiement.'),
+                      t(
+                        'Tontine de travailleurs : seuls le payeur, le bénéficiaire et le président voient où en est chaque paiement.',
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                // Sans déclaration, rien à confirmer : on le dit, au lieu de laisser chercher le bouton
+                if (cycle.iAmBeneficiary &&
+                    cycle.status == 'open' &&
+                    cycle.payers.any((p) => p.status == 'expected' || p.status == 'late'))
+                  Padding(
+                    key: const Key('confirm_hint'),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      t(
+                        "Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé ».",
+                      ),
+                    ),
+                  ),
+                if (cycle.iAmBeneficiary && cycle.status == 'upcoming')
+                  Padding(
+                    key: const Key('not_started'),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      t(
+                        "Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.",
+                      ),
                     ),
                   ),
                 for (final p in cycle.payers) _payerTile(context, cycle, p),
@@ -288,7 +247,10 @@ class _CycleScreenState extends State<CycleScreen> {
           children: switch (me.status) {
             'expected' || 'late' when !closed => [
               Text(
-                t('Payez {amount} à {name}', {'amount': formatAmount(g.contributionAmountMinor, g.currency), 'name': beneficiary.fullName}),
+                t('Payez {amount} à {name}', {
+                  'amount': formatAmount(g.contributionAmountMinor, g.currency),
+                  'name': beneficiary.fullName,
+                }),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(t('Numéro : {phone}', {'phone': beneficiary.phone})),
@@ -296,7 +258,7 @@ class _CycleScreenState extends State<CycleScreen> {
               const SizedBox(height: 12),
               BusyButton(
                 label: t("J'ai payé"),
-                icon: Icons.check,
+                icon: AppIcons.check,
                 onPressed: () =>
                     _push(DeclareScreen(group: g, cycleNumber: cycle.cycleNumber, beneficiary: beneficiary)),
               ),
@@ -308,7 +270,7 @@ class _CycleScreenState extends State<CycleScreen> {
               const SizedBox(height: 8),
               BusyButton(
                 label: t('Voir mon reçu'),
-                icon: Icons.receipt_long,
+                icon: AppIcons.receipt,
                 outlined: true,
                 onPressed: () => _push(ReceiptScreen(contributionId: me.contribution!.id)),
               ),
@@ -325,10 +287,20 @@ class _CycleScreenState extends State<CycleScreen> {
     final c = p.contribution;
     final me = cycle.myMembershipId;
     final open = p.status == 'declared' || p.status == 'disputed';
-    final canConfirm = cycle.iAmBeneficiary && open && c != null && !p.hasDecision(me, 'confirm');
+    final canConfirm =
+        cycle.iAmBeneficiary && cycle.status != 'upcoming' && open && c != null && !p.hasDecision(me, 'confirm');
     final canWitness =
         c != null && c.method == 'cash' && c.witnessMembershipId == me && open && !p.hasDecision(me, 'witness');
-    final canDispute = (cycle.iAmBeneficiary || c?.witnessMembershipId == me) && p.status == 'declared';
+    final canValidate = c != null && g.isPresident && p.awaitingPresident;
+    final canDispute =
+        p.status == 'declared' &&
+        // Après « J'ai reçu », le bénéficiaire ne conteste plus
+        ((cycle.iAmBeneficiary && !p.hasDecision(me, 'confirm')) || c?.witnessMembershipId == me || canValidate);
+
+    final payer = _member(p.membershipId);
+    // Espèces payées chez le président : lui aussi peut marquer, sauf quand c'est lui qui reçoit
+    final canMark = g.isPresident && !cycle.iAmBeneficiary && payer != null && p.membershipId != me &&
+        (cycle.status == 'open' || cycle.status == 'upcoming') && (p.status == 'expected' || p.status == 'late');
 
     final details = <String>[
       if (c != null) methodLabels[c.method] ?? c.method,
@@ -338,96 +310,80 @@ class _CycleScreenState extends State<CycleScreen> {
       if (c?.isLate == true) t('en retard'),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          children: [
-            ListTile(
-              leading: Icon(style.icon, color: style.color, size: 32),
-              title: Text(p.membershipId == me ? t('{name} (vous)', {'name': p.fullName}) : p.fullName),
-              subtitle: Text([style.label, ...details].join(' · ')),
-              trailing: p.status == 'confirmed'
-                  ? IconButton(
-                      tooltip: t('Reçu'),
-                      icon: const Icon(Icons.receipt_long),
-                      onPressed: () => _push(ReceiptScreen(contributionId: c!.id)),
-                    )
-                  : null,
-            ),
-            if (c?.risk != null && open) _RiskBadge(risk: c!.risk!),
-            if (canConfirm || canWitness || canDispute)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (canConfirm)
-                      FilledButton.icon(
-                        icon: const Icon(Icons.check),
-                        label: Text(t("J'ai reçu")),
-                        onPressed: () => _guard(() => _decide(c, 'confirm')),
-                      ),
-                    if (canConfirm && c.txReference != null)
-                      OutlinedButton.icon(
-                        key: const Key('check_sms'),
-                        icon: const Icon(Icons.content_paste_search),
-                        label: Text(t('Vérifier avec mon SMS')),
-                        onPressed: () => _checkWithSms(c),
-                      ),
-                    if (canWitness)
-                      FilledButton.icon(
-                        icon: const Icon(Icons.visibility),
-                        label: Text(t("J'ai vu la remise")),
-                        onPressed: () => _guard(() => _decide(c, 'witness')),
-                      ),
-                    if (canDispute)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.report_outlined),
-                        label: Text(t('Il y a un problème')),
-                        onPressed: () => _guard(() => _decide(c!, 'dispute')),
-                      ),
-                  ],
+    return PersonCard(
+      name: p.fullName,
+      photo: _member(p.membershipId)?.photo,
+      title: p.membershipId == me ? t('{name} (vous)', {'name': p.fullName}) : null,
+      // Anneau plein : payé ; à moitié : déclaré, pas encore confirmé
+      ring: switch (p.status) {
+        'confirmed' => 100,
+        'declared' || 'disputed' => 50,
+        _ => null,
+      },
+      color: style.color,
+      track: style.background,
+      details: [if (details.isNotEmpty) details.join(' · ')],
+      pill: StatusPill(style.label, icon: style.icon, color: style.color, background: style.background),
+      trailing: p.status == 'confirmed'
+          ? IconButton(
+              tooltip: t('Reçu'),
+              style: roundIconStyle,
+              icon: const Icon(AppIcons.receipt),
+              onPressed: () => _push(ReceiptScreen(contributionId: c!.id)),
+            )
+          : null,
+      children: [
+        if (c?.risk != null && open) RiskBadge(risk: c!.risk!),
+        if (p.awaitingPresident) Text(t('Le bénéficiaire a confirmé avoir reçu. Le président doit encore valider.')),
+        if (canMark)
+          MarkCashButton(
+            group: g,
+            cycleNumber: cycle.cycleNumber,
+            payer: payer,
+            beneficiaryName: _member(cycle.beneficiaryMembershipId)?.fullName ?? '',
+            onMarked: _reload,
+          ),
+        if (canConfirm && c.txReference != null)
+          ReceivedSms(txReference: c.txReference!, amountMinor: c.amountMinor, currency: g.currency),
+        if (canConfirm || canWitness || canValidate || canDispute)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (canConfirm)
+                FilledButton.icon(
+                  icon: const Icon(AppIcons.check),
+                  label: Text(t("J'ai reçu")),
+                  onPressed: () => _guard(() => _decide(c, 'confirm')),
                 ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Le bénéficiaire colle le SMS de l'argent reçu : l'app compare l'ID et le montant avec la
-  /// déclaration. Une aide avant de confirmer, pas une confirmation automatique.
-  Future<void> _checkWithSms(Contribution c) async {
-    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-    final sms = parseOperatorSms(text);
-    if (!mounted) return;
-    final group = widget.group;
-    final idOk = sms?.txId != null && sms!.txId == c.txReference?.toUpperCase();
-    final amountOk = sms?.amountMinor == c.amountMinor && sms?.currency == group.currency;
-    final (icon, color, message) = sms?.txId == null
-        ? (Icons.help_outline, Brand.muted,
-            t("Aucun ID trouvé. Copiez d'abord le SMS de l'argent reçu, puis touchez à nouveau ce bouton."))
-        : idOk && amountOk
-        ? (Icons.check_circle, Brand.success,
-            t("L'ID et le montant du SMS correspondent à la déclaration. Vous pouvez confirmer si vous avez bien reçu l'argent."))
-        : idOk
-        ? (Icons.warning_amber_rounded, Brand.warning,
-            t("L'ID correspond, mais pas le montant : vérifiez avant de confirmer."))
-        : (Icons.error_outline, Brand.danger,
-            t("L'ID du SMS ({sms}) ne correspond pas à celui déclaré ({declared}). Ne confirmez pas sans vérifier.", {
-              'sms': sms!.txId,
-              'declared': c.txReference,
-            }));
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(icon, color: color, size: 40),
-        title: Text(t('Vérification avec votre SMS')),
-        content: Text(message),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(t('OK')))],
-      ),
+              if (canConfirm && c.txReference != null)
+                OutlinedButton.icon(
+                  key: const Key('check_sms'),
+                  icon: const Icon(AppIcons.clipboardText),
+                  label: Text(t('Vérifier avec mon SMS')),
+                  onPressed: () => checkWithSms(context, c, g.currency),
+                ),
+              if (canValidate)
+                FilledButton.icon(
+                  icon: const Icon(AppIcons.sealCheck),
+                  label: Text(t('Je valide')),
+                  onPressed: () => _guard(() => _decide(c, 'validate')),
+                ),
+              if (canWitness)
+                FilledButton.icon(
+                  icon: const Icon(AppIcons.eye),
+                  label: Text(t("J'ai vu la remise")),
+                  onPressed: () => _guard(() => _decide(c, 'witness')),
+                ),
+              if (canDispute)
+                OutlinedButton.icon(
+                  icon: const Icon(AppIcons.warningOctagon),
+                  label: Text(t('Il y a un problème')),
+                  onPressed: () => _guard(() => _decide(c!, 'dispute')),
+                ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -437,32 +393,5 @@ class _CycleScreenState extends State<CycleScreen> {
     } catch (e) {
       if (mounted) showError(context, e);
     }
-  }
-}
-
-/// Niveau de risque d'une déclaration, pour le bénéficiaire et le témoin.
-class _RiskBadge extends StatelessWidget {
-  const _RiskBadge({required this.risk});
-
-  final ContributionRisk risk;
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, label) = switch (risk.level) {
-      'red' => (Brand.danger, t("Risque élevé : confirmez seulement avec le SMS de l'argent reçu")),
-      'orange' => (Brand.warning, t('À vérifier : regardez votre solde avant de confirmer')),
-      _ => (Brand.success, t("Rien d'inhabituel")),
-    };
-    return Padding(
-      key: Key('risk_${risk.level}'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
-        children: [
-          Icon(Icons.shield_outlined, size: 18, color: color),
-          const SizedBox(width: 6),
-          Expanded(child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
   }
 }

@@ -11,3 +11,7 @@ export function toCsv(header: string[], rows: (string | number | null | undefine
   };
   return '﻿' + [header, ...rows].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
 }
+
+/** Montant pour un export : 20000 (FC) ou 20.50 ($). */
+export const csvAmount = (minor: number, currency: string) =>
+  currency === 'USD' ? (minor / 100).toFixed(2) : String(minor);

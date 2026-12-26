@@ -100,6 +100,20 @@ class MchangoApi {
 
   Future<Board> board(String groupId) async => Board.fromJson(await client.get('/groups/$groupId/cycles') as Json);
 
+  Future<GroupScores> scores(String groupId) async =>
+      GroupScores.fromJson(await client.get('/groups/$groupId/scores') as Json);
+
+  /// Président : les paiements déclarés, pas encore confirmés.
+  Future<List<PaymentToConfirm>> paymentsToConfirm(String groupId) async => [
+    for (final p in await client.get('/groups/$groupId/payments-to-confirm') as List)
+      PaymentToConfirm.fromJson(p as Json),
+  ];
+
+  /// Menu « À vérifier » : ce qui attend ma réponse, toutes tontines confondues.
+  Future<List<PaymentToVerify>> paymentsToVerify() async => [
+    for (final p in await client.get('/me/payments-to-verify') as List) PaymentToVerify.fromJson(p as Json),
+  ];
+
   Future<CycleDetail> cycle(String groupId, int number) async =>
       CycleDetail.fromJson(await client.get('/groups/$groupId/cycles/$number') as Json);
 
@@ -111,6 +125,8 @@ class MchangoApi {
     required String offlineId,
     String? txReference,
     String? witnessMembershipId,
+    // Le président marque les espèces payées chez lui par ce membre
+    String? payerMembershipId,
     Map<String, Object>? smsCheck,
   }) async => Contribution.fromJson(
     await client.post('/groups/$groupId/cycles/$cycleNumber/contributions', {
@@ -119,6 +135,7 @@ class MchangoApi {
       'offlineId': offlineId,
       'txReference': ?txReference,
       'witnessMembershipId': ?witnessMembershipId,
+      'payerMembershipId': ?payerMembershipId,
       'smsCheck': ?smsCheck,
     }) as Json,
   );
@@ -157,11 +174,29 @@ class MchangoApi {
     for (final s in await client.get('/groups/$groupId/swaps') as List) TurnSwap.fromJson(s as Json),
   ];
 
-  Future<TurnSwap> requestSwap(String groupId, String targetMembershipId, {String? reason}) async =>
-      TurnSwap.fromJson(
-        await client.post('/groups/$groupId/swaps', {'targetMembershipId': targetMembershipId, 'reason': ?reason})
-            as Json,
-      );
+  Future<TurnSwap> requestSwap(
+    String groupId,
+    String targetMembershipId, {
+    String? reason,
+    String compensationKind = 'none',
+    String? compensationNote,
+  }) async => TurnSwap.fromJson(
+    await client.post('/groups/$groupId/swaps', {
+          'targetMembershipId': targetMembershipId,
+          'reason': ?reason,
+          if (compensationKind != 'none') 'compensation': {'kind': compensationKind, 'note': ?compensationNote},
+        })
+        as Json,
+  );
+
+  /// Relance une tontine terminée ; renvoie l'identifiant de la nouvelle (spec/relance.md).
+  Future<String> relaunch(String groupId, {required String startDate, required List<String> membershipIds}) async =>
+      (await client.post('/groups/$groupId/relaunch', {'startDate': startDate, 'membershipIds': membershipIds})
+              as Json)['id']
+          as String;
+
+  /// Quitter une tontine qui n'a pas démarré.
+  Future<void> leaveGroup(String groupId) => client.post('/groups/$groupId/leave');
 
   /// [decision] : accept, decline (le membre sollicité) ou cancel (le demandeur).
   Future<TurnSwap> decideSwap(String swapId, String decision) async =>

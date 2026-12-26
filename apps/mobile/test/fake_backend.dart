@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:mchango/api/api_client.dart';
 import 'package:mchango/auth/biometric.dart';
 import 'package:mchango/services.dart';
+import 'package:mchango/sms/sms_inbox.dart';
 import 'package:mchango/storage/key_value_store.dart';
 
 typedef Handler = Object? Function(http.Request request, Map<String, dynamic> body);
@@ -35,10 +36,11 @@ class FakeBackend {
     );
   });
 
-  AppServices services([MemoryKeyValueStore? store, BiometricGate? biometric]) => AppServices(
+  AppServices services([MemoryKeyValueStore? store, BiometricGate? biometric, SmsInbox? sms]) => AppServices(
     client: ApiClient('http://api', client: client),
     store: store ?? MemoryKeyValueStore(),
     biometric: biometric ?? FakeBiometric(available: false),
+    sms: sms,
   );
 }
 

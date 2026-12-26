@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../api/models.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'frequency_picker.dart';
@@ -158,10 +159,10 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
             ),
             child: ListTile(
               key: const Key('edit_date'),
-              leading: const Icon(Icons.event, color: Brand.green),
+              leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
               title: Text(t('Premier tour')),
               subtitle: Text(formatDate(_startIso)),
-              trailing: const Icon(Icons.edit_calendar_outlined),
+              trailing: const Icon(AppIcons.calendarPlus),
               onTap: _pickDate,
             ),
           ),
@@ -174,7 +175,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
             decoration: InputDecoration(labelText: t('Combien de personnes ?'), errorText: _maxError),
           ),
           const SizedBox(height: 24),
-          BusyButton(label: t('Enregistrer'), icon: Icons.check, onPressed: _save),
+          BusyButton(label: t('Enregistrer'), icon: AppIcons.check, onPressed: _save),
         ],
       ),
     );

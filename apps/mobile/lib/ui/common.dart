@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../l10n/server_messages.dart';
 import '../services.dart';
+import 'app_icons.dart';
 import 'theme.dart';
 
 /// Erreur à montrer : le message du serveur traduit et simplifié (l10n/server_messages.dart).
@@ -20,7 +21,7 @@ void showError(BuildContext context, Object error) {
         duration: const Duration(seconds: 8),
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.white),
+            const Icon(AppIcons.warningCircle, color: Colors.white),
             const SizedBox(width: 10),
             Expanded(child: Text(errorMessage(error), style: const TextStyle(fontSize: 16, color: Colors.white))),
           ],
@@ -126,7 +127,7 @@ class _LoaderState<T> extends State<Loader<T>> {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: const BoxDecoration(color: Brand.goldLight, shape: BoxShape.circle),
-                    child: const Icon(Icons.cloud_off_rounded, size: 40, color: Brand.goldDark),
+                    child: const Icon(AppIcons.cloudSlash, size: 40, color: Brand.goldDark),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -144,7 +145,7 @@ class _LoaderState<T> extends State<Loader<T>> {
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(minimumSize: const Size(180, 48)),
                     onPressed: _reload,
-                    icon: const Icon(Icons.refresh),
+                    icon: const Icon(AppIcons.arrowClockwise),
                     label: Text(t('Réessayer')),
                   ),
                 ],
@@ -185,11 +186,23 @@ class PinField extends StatelessWidget {
 }
 
 class InfoRow extends StatelessWidget {
-  const InfoRow(this.label, this.value, {super.key, this.icon});
+  const InfoRow(this.label, this.value, {super.key, this.icon, this.oneLine = false});
 
   final String label;
   final String value;
   final IconData? icon;
+
+  /// Jamais coupé (numéro de transaction) : le texte rétrécit un peu s'il le faut.
+  final bool oneLine;
+
+  Widget _value(BuildContext context) {
+    final text = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
+    return oneLine ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -200,13 +213,7 @@ class InfoRow extends StatelessWidget {
         if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
         Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
         const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
+        Flexible(child: _value(context)),
       ],
     ),
   );
@@ -231,7 +238,8 @@ class ListenButton extends StatelessWidget {
     tooltip: t('Écouter'),
     iconSize: 28,
     color: light ? Colors.white : Brand.green,
-    icon: const Icon(Icons.volume_up_rounded),
+    style: light ? null : roundIconStyle,
+    icon: const Icon(AppIcons.speakerHigh),
     onPressed: () => Services.of(context).speaker.say(text()),
   );
 }

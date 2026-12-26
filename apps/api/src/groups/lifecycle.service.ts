@@ -6,9 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { appendAudit, Db, type Actor, type Queryable } from '../infra/database.js';
+import { appendAudit, Db, isUniqueViolation, type Actor, type Queryable } from '../infra/database.js';
+import { dueDateSql } from './due-date.js';
 import { DRAW_ALGORITHM, drawTurnOrder, membersHash } from './draw.js';
 import { GROUP_COLUMNS, toGroup, type GroupRow } from './groups.service.js';
+import { requirePhoto } from '../profile/photos.service.js';
 import { activeMembership, TODAY_DRC_SQL } from './membership.js';
 import { termsState, TERMS_VERSION } from './terms.js';
 
@@ -193,16 +195,7 @@ export class GroupLifecycleService {
       await q.query(
         `INSERT INTO cycles (group_id, cycle_number, due_date, beneficiary_membership_id, status)
          SELECT m.group_id, m.turn_order,
-                CASE WHEN g.payday IS NOT NULL
-                  -- Travailleurs : le jour de paie de chaque mois, avancé ou reporté s'il est chômé
-                  THEN payday_due_date(g.start_date, m.turn_order - 1, g.payday, g.payday_shift)
-                  ELSE (g.start_date + CASE g.frequency
-                     WHEN 'daily'  THEN make_interval(days   => m.turn_order - 1)
-                     WHEN 'weekly' THEN make_interval(weeks  => m.turn_order - 1)
-                     -- calculé depuis la date de début : 31 jan → 28 fév → 31 mars
-                     ELSE               make_interval(months => m.turn_order - 1)
-                   END)::date
-                END,
+                ${dueDateSql('m.turn_order - 1')},
                 m.id,
                 (CASE WHEN m.turn_order = 1 THEN 'open' ELSE 'upcoming' END)::cycle_status
          FROM memberships m JOIN groups g ON g.id = m.group_id
@@ -230,6 +223,7 @@ export class GroupLifecycleService {
       if (!membership) throw new NotFoundException('Groupe introuvable.');
       const { rows } = await q.query<{ status: string }>('SELECT status FROM groups WHERE id = $1 FOR UPDATE', [groupId]);
       if (rows[0].status !== 'draft') throw new ConflictException('Le groupe a déjà démarré : le règlement est figé.');
+      await requirePhoto(q, actor.id);
       const terms = await termsState(q, groupId);
       if (!terms.ready) {
         throw new ConflictException("Le règlement n'est pas encore complet : le président doit fixer l'ordre des tours.");
@@ -251,6 +245,84 @@ export class GroupLifecycleService {
         });
       }
       return termsState(q, groupId);
+    });
+  }
+
+  /**
+   * Relance une tontine terminée : mêmes règles, mêmes membres (ou ceux choisis), même ordre de
+   * réception, nouvelle date. Rien de l'ancien cycle n'est copié (ni paiements, ni reçus), et chacun
+   * doit signer de nouveau : être repris ne vaut pas accord (spec/relance.md).
+   */
+  async relaunch(actor: UserActor, groupId: string, input: { startDate: string; membershipIds?: string[] }) {
+    return this.db
+      .transaction(actor, async (q) => {
+        const me = await activeMembership(q, actor.id, groupId);
+        if (!me) throw new NotFoundException('Groupe introuvable.');
+        if (me.role !== 'president') throw new ForbiddenException('Seul le président peut relancer la tontine.');
+        const old = await q.query<{ status: string }>('SELECT status FROM groups WHERE id = $1 FOR UPDATE', [groupId]);
+        if (old.rows[0].status !== 'closed') {
+          throw new ConflictException("La tontine n'est pas terminée : elle ne peut pas encore être relancée.");
+        }
+        const active = await this.activeIds(q, groupId);
+        const kept = [...new Set((input.membershipIds ?? active).map((id) => id.toLowerCase()))];
+        if (kept.some((id) => !active.includes(id)) || !kept.includes(me.id)) {
+          throw new BadRequestException('Choisissez parmi les membres de la tontine, président compris.');
+        }
+        if (kept.length < 2) throw new ConflictException('Il faut au moins 2 membres pour relancer.');
+
+        const { rows } = await q.query<GroupRow>(
+          `INSERT INTO groups AS g (name, type, category, currency, contribution_amount_minor, frequency, payout_mode,
+                                    start_date, max_members, created_by, payday, payday_shift, president_fee_bps,
+                                    turn_order_mode, previous_group_id)
+           SELECT name, type, category, currency, contribution_amount_minor, frequency, payout_mode,
+                  $2::date, max_members, $3, payday, payday_shift, president_fee_bps, 'chosen', id
+           FROM groups WHERE id = $1
+           RETURNING ${GROUP_COLUMNS}`,
+          [groupId, input.startDate, actor.id],
+        );
+        const next = rows[0];
+        // Ordre du cycle terminé, échanges compris, resserré si des membres ne continuent pas
+        await q.query(
+          `INSERT INTO memberships (group_id, user_id, role, status, turn_order, rules_accepted_at)
+           SELECT $2, m.user_id, m.role, 'active',
+                  row_number() OVER (ORDER BY c.cycle_number NULLS LAST, m.joined_at, m.id),
+                  CASE WHEN m.user_id = $3 THEN now() END
+           FROM memberships m LEFT JOIN cycles c ON c.beneficiary_membership_id = m.id
+           WHERE m.group_id = $1 AND m.id = ANY($4::uuid[])`,
+          [groupId, next.id, actor.id, kept],
+        );
+        await appendAudit(q, {
+          groupId: next.id,
+          actor,
+          action: 'group.relaunched',
+          payload: { previous_group_id: groupId, members: kept.length },
+        });
+        return { ...toGroup(next), myRole: 'president', memberCount: kept.length };
+      })
+      .catch((e: unknown) => {
+        if (isUniqueViolation(e, 'uq_groups_previous')) {
+          throw new ConflictException('Cette tontine a déjà été relancée.');
+        }
+        throw e;
+      });
+  }
+
+  /**
+   * Un membre se retire avant le démarrage : sans cela, un seul refus de signer bloquerait le groupe.
+   * L'ordre des tours est effacé, le président le fixe de nouveau.
+   */
+  async leave(actor: UserActor, groupId: string) {
+    return this.db.transaction(actor, async (q) => {
+      const me = await activeMembership(q, actor.id, groupId);
+      if (!me) throw new NotFoundException('Groupe introuvable.');
+      if (me.role === 'president') throw new ForbiddenException('Le président ne peut pas quitter sa tontine.');
+      const { rows } = await q.query<{ status: string }>('SELECT status FROM groups WHERE id = $1 FOR UPDATE', [groupId]);
+      if (rows[0].status !== 'draft') {
+        throw new ConflictException('La tontine a démarré : on ne peut plus la quitter.');
+      }
+      await q.query('UPDATE memberships SET turn_order = NULL WHERE group_id = $1 AND turn_order IS NOT NULL', [groupId]);
+      await q.query(`UPDATE memberships SET status = 'left' WHERE id = $1`, [me.id]);
+      return { left: true };
     });
   }
 

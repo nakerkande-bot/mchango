@@ -2,7 +2,11 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Res
 import type { Response } from 'express';
 import { z } from 'zod';
 import { parseBody } from '../common/parse-body.js';
-import { CommerceAdminService } from './commerce-admin.service.js';
+import { CommercePartnersService } from './commerce-partners.service.js';
+import { CommerceSalesService } from './commerce-sales.service.js';
+import { CommerceBillingService } from './commerce-billing.service.js';
+import { CommerceInsightsService } from './commerce-insights.service.js';
+import { CommerceExportsService } from './commerce-exports.service.js';
 import type { StaffMember } from './staff-auth.service.js';
 import { CAN, CurrentStaff, Roles, StaffGuard } from './staff.guard.js';
 
@@ -44,47 +48,53 @@ const ExportQuery = z.object({
 @Controller('admin/commerce')
 @UseGuards(StaffGuard)
 export class CommerceAdminController {
-  constructor(private readonly commerce: CommerceAdminService) {}
+  constructor(
+    private readonly partners: CommercePartnersService,
+    private readonly sales: CommerceSalesService,
+    private readonly billing: CommerceBillingService,
+    private readonly insights: CommerceInsightsService,
+    private readonly csv: CommerceExportsService,
+  ) {}
 
   @Get('dashboard')
   dashboard() {
-    return this.commerce.dashboard();
+    return this.insights.dashboard();
   }
 
   @Get('report')
   report(@Query() query: unknown) {
-    return this.commerce.report(parseBody(Days, query).days);
+    return this.insights.report(parseBody(Days, query).days);
   }
 
   @Get('alerts')
   alerts() {
-    return this.commerce.alerts();
+    return this.insights.alerts();
   }
 
   @Get('search')
   search(@CurrentStaff() staff: StaffMember, @Query() query: unknown) {
-    return this.commerce.search(staff, parseBody(Search, query).q);
+    return this.insights.search(staff, parseBody(Search, query).q);
   }
 
   // ---------- Zones ----------
 
   @Get('zones')
   zones() {
-    return this.commerce.zones();
+    return this.partners.zones();
   }
 
   @Post('zones')
   @Roles(...CAN.manageCommerce)
   createZone(@CurrentStaff() staff: StaffMember, @Body() body: unknown) {
     const input = parseBody(NewZone, body);
-    return this.commerce.createZone(staff, input.city, input.commune);
+    return this.partners.createZone(staff, input.city, input.commune);
   }
 
   @Post('zones/:id/active')
   @HttpCode(200)
   @Roles(...CAN.manageCommerce)
   setZoneActive(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
-    return this.commerce.setZoneActive(staff, id, parseBody(ZoneActive, body).active);
+    return this.partners.setZoneActive(staff, id, parseBody(ZoneActive, body).active);
   }
 
   // ---------- Boutiques ----------
@@ -92,18 +102,18 @@ export class CommerceAdminController {
   @Get('merchants')
   merchants(@Query() query: unknown) {
     const { q, status, page } = parseBody(Page, query);
-    return this.commerce.merchants(q, status, page);
+    return this.partners.merchants(q, status, page);
   }
 
   @Post('merchants')
   @Roles(...CAN.manageCommerce)
   createMerchant(@CurrentStaff() staff: StaffMember, @Body() body: unknown) {
-    return this.commerce.createMerchant(staff, parseBody(NewMerchant, body));
+    return this.partners.createMerchant(staff, parseBody(NewMerchant, body));
   }
 
   @Get('merchants/:id')
   merchant(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string) {
-    return this.commerce.merchant(staff, id);
+    return this.partners.merchant(staff, id);
   }
 
   @Post('merchants/:id/status')
@@ -111,21 +121,21 @@ export class CommerceAdminController {
   @Roles(...CAN.manageCommerce)
   setMerchantStatus(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
     const input = parseBody(MerchantStatus, body);
-    return this.commerce.setMerchantStatus(staff, id, input.status, input.reason);
+    return this.partners.setMerchantStatus(staff, id, input.status, input.reason);
   }
 
   @Post('merchants/:id/commission')
   @HttpCode(200)
   @Roles(...CAN.billMerchants)
   setCommission(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
-    return this.commerce.setCommission(staff, id, parseBody(Commission, body).commissionBps);
+    return this.partners.setCommission(staff, id, parseBody(Commission, body).commissionBps);
   }
 
   @Post('merchants/:id/members')
   @Roles(...CAN.manageCommerce)
   addMember(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
     const input = parseBody(NewMember, body);
-    return this.commerce.addMember(staff, id, input.phone, input.role);
+    return this.partners.addMember(staff, id, input.phone, input.role);
   }
 
   @Post('merchants/:id/members/:memberId/remove')
@@ -136,7 +146,7 @@ export class CommerceAdminController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('memberId', ParseUUIDPipe) memberId: string,
   ) {
-    return this.commerce.removeMember(staff, id, memberId);
+    return this.partners.removeMember(staff, id, memberId);
   }
 
   // ---------- Offres ----------
@@ -144,19 +154,19 @@ export class CommerceAdminController {
   @Get('offers')
   offers(@Query() query: unknown) {
     const { q, status, page } = parseBody(Page, query);
-    return this.commerce.offers(q, status, page);
+    return this.sales.offers(q, status, page);
   }
 
   @Get('offers/:id')
   offer(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string) {
-    return this.commerce.offer(staff, id);
+    return this.sales.offer(staff, id);
   }
 
   @Post('offers/:id/cancel')
   @HttpCode(200)
   @Roles(...CAN.manageCommerce)
   cancelOffer(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
-    return this.commerce.cancelOffer(staff, id, parseBody(Reason, body).reason);
+    return this.sales.cancelOffer(staff, id, parseBody(Reason, body).reason);
   }
 
   // ---------- Commandes ----------
@@ -164,21 +174,21 @@ export class CommerceAdminController {
   @Get('orders')
   orders(@CurrentStaff() staff: StaffMember, @Query() query: unknown) {
     const { q, status, offerId, page } = parseBody(Page, query);
-    return this.commerce.orders(staff, q, status, offerId, page);
+    return this.sales.orders(staff, q, status, offerId, page);
   }
 
   // ---------- Factures ----------
 
   @Get('invoices')
   invoices(@Query() query: unknown) {
-    return this.commerce.invoices(parseBody(Month, query).month);
+    return this.billing.invoices(parseBody(Month, query).month);
   }
 
   @Post('invoices/generate')
   @HttpCode(200)
   @Roles(...CAN.billMerchants)
   generate(@CurrentStaff() staff: StaffMember, @Body() body: unknown) {
-    return this.commerce.generateInvoices(staff, parseBody(Month, body).month);
+    return this.billing.generateInvoices(staff, parseBody(Month, body).month);
   }
 
   @Post('invoices/:id/settle')
@@ -186,7 +196,7 @@ export class CommerceAdminController {
   @Roles(...CAN.billMerchants)
   settle(@CurrentStaff() staff: StaffMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
     const input = parseBody(Settle, body);
-    return this.commerce.settleInvoice(staff, id, input.status, input.note);
+    return this.billing.settleInvoice(staff, id, input.status, input.note);
   }
 
   // ---------- Exports ----------
@@ -195,7 +205,7 @@ export class CommerceAdminController {
   @Roles(...CAN.exportCommerce)
   async export(@CurrentStaff() staff: StaffMember, @Query() query: unknown, @Res({ passthrough: true }) res: Response) {
     const { kind, month } = parseBody(ExportQuery, query);
-    const { filename, csv } = await this.commerce.exportCsv(staff, kind, month);
+    const { filename, csv } = await this.csv.exportCsv(staff, kind, month);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     return csv;

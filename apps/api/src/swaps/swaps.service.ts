@@ -10,6 +10,16 @@ import { activeMembership } from '../groups/membership.js';
 
 type UserActor = Actor & { id: string };
 
+/** Ce que le demandeur offre en échange du tour. Mchango le note, sans fixer de prix ni payer. */
+export const COMPENSATION_KINDS = ['none', 'money', 'gift', 'service'] as const;
+export type CompensationKind = (typeof COMPENSATION_KINDS)[number];
+
+export interface SwapRequestInput {
+  targetMembershipId: string;
+  reason?: string;
+  compensation?: { kind: CompensationKind; note?: string };
+}
+
 interface SwapRow {
   id: string;
   group_id: string;
@@ -18,6 +28,8 @@ interface SwapRow {
   requester_cycle_number: number;
   target_cycle_number: number;
   reason: string | null;
+  compensation_kind: CompensationKind;
+  compensation_note: string | null;
   status: 'pending' | 'accepted' | 'declined' | 'cancelled';
   created_at: Date;
   expires_at: Date;
@@ -28,7 +40,7 @@ interface SwapRow {
 }
 
 const SWAP_COLUMNS = `s.id, s.group_id, s.requester_membership_id, s.target_membership_id,
-  s.requester_cycle_number, s.target_cycle_number, s.reason, s.status, s.created_at, s.expires_at,
+  s.requester_cycle_number, s.target_cycle_number, s.reason, s.compensation_kind, s.compensation_note, s.status, s.created_at, s.expires_at,
   s.decided_at, (s.status = 'pending' AND s.expires_at <= now()) AS expired`;
 
 function toSwap(r: SwapRow) {
@@ -40,6 +52,7 @@ function toSwap(r: SwapRow) {
     requesterCycleNumber: r.requester_cycle_number,
     targetCycleNumber: r.target_cycle_number,
     reason: r.reason,
+    compensation: { kind: r.compensation_kind, note: r.compensation_note },
     // Une demande sans réponse à temps expire : le silence ne vaut pas accord
     status: r.expired ? 'expired' : r.status,
     createdAt: r.created_at.toISOString(),
@@ -81,7 +94,12 @@ export class SwapsService {
   }
 
   /** Le demandeur propose à [targetMembershipId] d'échanger leurs tours. */
-  async request(actor: UserActor, groupId: string, input: { targetMembershipId: string; reason?: string }) {
+  async request(actor: UserActor, groupId: string, input: SwapRequestInput) {
+    const kind = input.compensation?.kind ?? 'none';
+    const note = kind === 'none' ? null : input.compensation?.note?.trim() || null;
+    if (kind !== 'none' && !note) {
+      throw new BadRequestException('Précisez la compensation convenue.');
+    }
     return this.db
       .transaction(actor, async (q) => {
         const me = await activeMembership(q, actor.id, groupId);
@@ -102,10 +120,11 @@ export class SwapsService {
 
         const { rows } = await q.query<SwapRow>(
           `INSERT INTO turn_swaps AS s (group_id, requester_membership_id, target_membership_id,
-                                        requester_cycle_number, target_cycle_number, reason)
-           VALUES ($1, $2, $3, $4, $5, $6)
+                                        requester_cycle_number, target_cycle_number, reason,
+                                        compensation_kind, compensation_note)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
            RETURNING ${SWAP_COLUMNS}`,
-          [groupId, me.id, target, mine.cycle_number, theirs.cycle_number, input.reason?.trim() || null],
+          [groupId, me.id, target, mine.cycle_number, theirs.cycle_number, input.reason?.trim() || null, kind, note],
         );
         return toSwap(rows[0]);
       })

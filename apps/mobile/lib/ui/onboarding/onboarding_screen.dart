@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../language_picker.dart';
 import '../theme.dart';
 
@@ -81,7 +82,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: Brand.cream,
       body: SafeArea(
         child: Column(
           children: [
@@ -162,118 +162,137 @@ class _LanguageFirst extends StatelessWidget {
 
   final ValueChanged<AppLanguage> onChosen;
 
+  // Le salut, puis la question, dans la langue du bouton : chacune trouve la sienne
   static const _choices = [
-    (AppLanguage.sw, 'Habari'),
-    (AppLanguage.ln, 'Mbote'),
-    (AppLanguage.fr, 'Bonjour'),
-    (AppLanguage.en, 'Hello'),
+    (AppLanguage.sw, 'Habari', 'Chagua lugha yako'),
+    (AppLanguage.ln, 'Mbote', 'Pona lokota na yo'),
+    (AppLanguage.fr, 'Bonjour', 'Choisissez votre langue'),
+    (AppLanguage.en, 'Hello', 'Choose your language'),
   ];
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Brand.cream,
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-        children: [
-          const Center(child: BrandMark(size: 36)),
-          const SizedBox(height: 20),
-          SizedBox(height: 150, child: Illustration('ensemble', semanticLabel: 'Mchango')),
-          const SizedBox(height: 20),
-          // La question dans les quatre langues : chacune la trouve dans la sienne
-          for (final line in const ['Chagua lugha yako', 'Pona lokota na yo', 'Choisissez votre langue', 'Choose your language'])
-            Text(
-              line,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.5),
-            ),
-          const SizedBox(height: 24),
-          for (final (language, hello) in _choices)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: Brand.green.withValues(alpha: 0.25), width: 1.5),
+      child: Center(
+        child: ConstrainedBox(
+          // Grand écran : la page garde la largeur d'un téléphone
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            children: [
+              const Center(child: BrandMark(size: 44)),
+              const SizedBox(height: 16),
+              const SizedBox(height: 190, child: Illustration('ensemble', semanticLabel: 'Mchango')),
+              const SizedBox(height: 24),
+              for (final (language, hello, question) in _choices)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _LanguageButton(language, hello, question, onTap: () => onChosen(language)),
                 ),
-                child: InkWell(
-                  key: Key('first_lang_${language.code}'),
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => onChosen(language),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: Brand.mint, shape: BoxShape.circle),
-                          child: Text(
-                            language.code.toUpperCase(),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.green),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(language.label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                              Text(hello, style: TextStyle(fontSize: 16, color: Brand.muted)),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.arrow_forward_rounded, color: Brand.green, size: 28),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     ),
   );
 }
 
-/// Écran de démarrage : logo et image de la tontine, pendant le chargement.
+class _LanguageButton extends StatelessWidget {
+  const _LanguageButton(this.language, this.hello, this.question, {required this.onTap});
+
+  final AppLanguage language;
+  final String hello;
+  final String question;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: Brand.outline, width: 1.5),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      key: Key('first_lang_${language.code}'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 14, 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    language.label.toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: Brand.green,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hello,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      height: 1.25,
+                    ),
+                  ),
+                  Text(
+                    question,
+                    style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w500, color: Brand.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const RoundIcon(DuoIcon(AppIcons.arrowRight), color: Colors.white, background: Brand.green, size: 44),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Écran de démarrage : logo et image de la tontine, sur fond blanc, pendant le chargement.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Container(
-      decoration: const BoxDecoration(gradient: Brand.headerGradient),
-      child: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
-            const BrandMark(size: 56, light: true),
-            const SizedBox(height: 12),
-            Text(
-              t('Chaque cotisation, vérifiable.'),
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Illustration('ensemble', semanticLabel: t('Des membres cotisent ensemble')),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            children: [
+              const Spacer(),
+              const BrandMark(size: 56),
+              const SizedBox(height: 12),
+              Text(
+                t('Chaque cotisation, vérifiable.'),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Brand.muted, fontSize: 16),
               ),
-            ),
-            const Spacer(),
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white),
-            ),
-            const SizedBox(height: 28),
-            const PublisherSignature(light: true),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 32),
+              Flexible(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Illustration('ensemble', semanticLabel: t('Des membres cotisent ensemble')),
+                ),
+              ),
+              const Spacer(),
+              const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+              const SizedBox(height: 48),
+            ],
+          ),
         ),
       ),
     ),

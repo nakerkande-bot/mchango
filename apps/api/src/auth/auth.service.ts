@@ -24,6 +24,7 @@ import {
 import { challengeMessage, parseEd25519PublicKey, verifyDeviceSignature } from './device-key.js';
 import { type Language } from '../infra/languages.js';
 import { OtpService } from './otp.service.js';
+import { type Platform } from './platforms.js';
 import { hashPin, pinWeakness, verifyPin } from './pin.js';
 
 export interface Session {
@@ -75,6 +76,7 @@ export class AuthService {
     pin: string;
     devicePublicKey: string;
     language: Language;
+    platform: Platform;
   }): Promise<Session> {
     const claims = await this.readOtpToken(input.otpToken);
     this.assertPinAcceptable(input.pin);
@@ -93,7 +95,7 @@ export class AuthService {
           throw new ConflictException('Un compte existe déjà pour ce numéro.');
         }
         const userId = user.rows[0].id;
-        const deviceId = await this.insertDevice(q, userId, input.devicePublicKey);
+        const deviceId = await this.insertDevice(q, userId, input.devicePublicKey, input.platform);
         await appendAudit(q, {
           groupId: null,
           actor: { type: 'user', id: userId, deviceId },
@@ -109,9 +111,9 @@ export class AuthService {
 
   /**
    * Compte existant sur un nouveau téléphone : code SMS ET PIN. Un vol de carte SIM
-   * seul ne suffit pas. L'ancien appareil est révoqué, et c'est journalisé.
+   * seul ne suffit pas. L'ancien appareil du même type est révoqué, et c'est journalisé.
    */
-  async linkDevice(input: { otpToken: string; pin: string; devicePublicKey: string }) {
+  async linkDevice(input: { otpToken: string; pin: string; devicePublicKey: string; platform: Platform }) {
     const claims = await this.readOtpToken(input.otpToken);
     this.assertPublicKey(input.devicePublicKey);
 
@@ -163,10 +165,10 @@ export class AuthService {
         await q.query('UPDATE users SET pin_failed_attempts = 0 WHERE id = $1', [user.id]);
         const revoked = await q.query<{ id: string }>(
           `UPDATE devices SET revoked_at = now()
-           WHERE user_id = $1 AND revoked_at IS NULL RETURNING id`,
-          [user.id],
+           WHERE user_id = $1 AND platform = $2 AND revoked_at IS NULL RETURNING id`,
+          [user.id, input.platform],
         );
-        const deviceId = await this.insertDevice(q, user.id, input.devicePublicKey);
+        const deviceId = await this.insertDevice(q, user.id, input.devicePublicKey, input.platform);
         await appendAudit(q, {
           groupId: null,
           actor: { type: 'user', id: user.id, deviceId },
@@ -295,10 +297,11 @@ export class AuthService {
     q: Queryable,
     userId: string,
     publicKey: string,
+    platform: Platform,
   ): Promise<string> {
     const device = await q.query<{ id: string }>(
-      'INSERT INTO devices (user_id, public_key) VALUES ($1, $2) RETURNING id',
-      [userId, publicKey],
+      'INSERT INTO devices (user_id, public_key, platform) VALUES ($1, $2, $3) RETURNING id',
+      [userId, publicKey, platform],
     );
     return device.rows[0].id;
   }

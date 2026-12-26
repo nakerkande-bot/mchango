@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../auth/auth_repository.dart';
 import '../../auth/local_pin.dart';
 import '../../services.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'test_server_setting.dart';
@@ -130,11 +131,11 @@ class _SignInFlowState extends State<SignInFlow> {
       decoration: InputDecoration(
         labelText: t('Numéro de téléphone'),
         hintText: '099 123 4567',
-        prefixIcon: Icon(Icons.phone),
+        prefixIcon: Icon(AppIcons.phone),
       ),
     ),
     const SizedBox(height: 16),
-    BusyButton(label: t('Recevoir un code par SMS'), icon: Icons.sms, onPressed: _sendCode),
+    BusyButton(label: t('Recevoir un code par SMS'), icon: AppIcons.chatText, onPressed: _sendCode),
     const SizedBox(height: 24),
     Text(noCustodyNotice, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
     const SizedBox(height: 8),
@@ -173,7 +174,7 @@ class _SignInFlowState extends State<SignInFlow> {
       decoration: InputDecoration(
         labelText: t('Votre nom'),
         hintText: t('tel que les membres vous connaissent'),
-        prefixIcon: Icon(Icons.person),
+        prefixIcon: Icon(AppIcons.user),
       ),
     ),
     const SizedBox(height: 16),

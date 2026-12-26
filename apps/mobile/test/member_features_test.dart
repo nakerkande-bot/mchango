@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mchango/services.dart';
-import 'package:mchango/ui/attestation/attestation_screen.dart';
+import 'package:mchango/ui/attestations/attestation_screen.dart';
 import 'package:mchango/ui/goals/goal_screen.dart';
 import 'package:mchango/ui/groups/group_screen.dart';
-import 'package:mchango/ui/groups/home_screen.dart';
+import 'package:mchango/ui/home/home_screen.dart';
 import 'package:mchango/ui/history/history_screen.dart';
 import 'package:mchango_audit/mchango_audit.dart';
 
@@ -271,7 +271,7 @@ void main() {
 
   testWidgets("accueil : un achat proposé au groupe s'affiche tout seul, et disparaît une fois réservé", (tester) async {
     var reserved = false;
-    final proposal = {
+    final proposal = <String, Object?>{
       'offerId': 'o-9',
       'title': 'Farine de maïs',
       'unitLabel': 'sac de 25 kg',
@@ -310,6 +310,14 @@ void main() {
     expect(find.text('Farine de maïs'), findsOneWidget);
 
     reserved = true;
+    await tester.pumpWidget(host(backend, const SizedBox()));
+    await tester.pumpWidget(host(backend, const HomeScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('invitation_o-9')), findsNothing);
+
+    // La personne qui a proposé l'achat n'est pas invitée à son propre achat
+    reserved = false;
+    proposal['proposedByMe'] = true;
     await tester.pumpWidget(host(backend, const SizedBox()));
     await tester.pumpWidget(host(backend, const HomeScreen()));
     await tester.pumpAndSettle();

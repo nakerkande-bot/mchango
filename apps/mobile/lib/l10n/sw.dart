@@ -403,8 +403,6 @@ const sw = <String, String>{
       'Tatizo limegunduliwa',
   'Président(e)':
       'Rais',
-  'Président(e) · {phone}':
-      'Rais · {phone}',
   'QR code du reçu {n}':
       'Msimbo wa QR wa risiti {n}',
   'Recevoir un code par SMS':
@@ -485,6 +483,160 @@ const sw = <String, String>{
       'Zamu bado haijawekwa',
   'Tour {n}':
       'Zamu {n}',
+  "Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé ».":
+      "Kitufe « Nimepokea » kinaonekana hapa mwanachama anapotangaza malipo yake kwa « Nimelipa ».",
+  "Paiements à confirmer":
+      "Malipo ya kuthibitisha",
+  "Rien à confirmer pour l'instant. Un paiement apparaît ici quand un membre touche « J'ai payé ».":
+      "Hakuna cha kuthibitisha kwa sasa. Malipo yanaonekana hapa mwanachama anapobonyeza « Nimelipa ».",
+  "Je valide":
+      "Naidhinisha",
+  "Le bénéficiaire a confirmé avoir reçu. Le président doit encore valider.":
+      "Mpokeaji amethibitisha kupokea. Rais bado anapaswa kuidhinisha.",
+  "En attente de : {names}":
+      "Inasubiri: {names}",
+  "Ouvrir le tour {n}":
+      "Fungua zamu {n}",
+  "{actor} a validé le paiement":
+      "{actor} ameidhinisha malipo",
+  "Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.":
+      "Zamu hii haijaanza bado. « Nimepokea » itaonekana zamu iliyotangulia itakapokwisha.",
+  "Scores":
+      "Alama",
+  "Toute la tontine":
+      "Tontine nzima",
+  "Très régulier":
+      "Analipa vizuri sana kwa wakati",
+  "Régulier":
+      "Analipa kwa wakati",
+  "Assez régulier":
+      "Analipa kwa wakati mara nyingi",
+  "À améliorer":
+      "Inahitaji kuboreshwa",
+  "Nouveau":
+      "Mpya",
+  "Seul le président voit le score des autres membres.":
+      "Rais peke yake ndiye anayeona alama za wanachama wengine.",
+  "Vos cotisations":
+      "Michango yako",
+  "Manquées":
+      "Haikulipwa",
+  "Rejetées":
+      "Imekataliwa",
+  "Comment le score est calculé":
+      "Jinsi alama inavyohesabiwa",
+  "Le score apparaît après 3 cotisations.":
+      "Alama inaonekana baada ya michango 3.",
+  "De 0 à 100 : 100 points pour une cotisation à temps, 50 en retard, 0 si elle est manquée ou rejetée. Moins de 3 cotisations : « Nouveau ».":
+      "Kutoka 0 hadi 100: alama 100 kwa mchango wa wakati, 50 ukichelewa, 0 usipolipwa au ukikataliwa. Chini ya michango 3: « Mpya ».",
+  "Ce score aide le groupe. Ce n'est ni un score de crédit ni une garantie de Mchango.":
+      "Alama hii inasaidia kikundi. Si alama ya mkopo wala dhamana ya Mchango.",
+  "Tontines connectées":
+      "Tontine zilizounganishwa",
+  "Votre tontine se connecte à d'autres tontines crédibles : pour se parler, acheter ensemble et se recommander des membres. Aucun argent ne passe d'une tontine à l'autre.":
+      "Tontine yenu inaungana na tontine nyingine za kuaminika: kuzungumza, kununua pamoja na kupendekeza wanachama. Hakuna pesa inayopita kutoka tontine moja hadi nyingine.",
+  "Il faut un score de {min} ou plus. Payez à temps : le score monte à chaque cotisation confirmée.":
+      "Inahitajika alama {min} au zaidi. Lipeni kwa wakati: alama inapanda kwa kila mchango uliothibitishwa.",
+  "Visible des autres présidents":
+      "Inaonekana kwa marais wengine",
+  "Ils voient seulement son nom, son score et le nombre de membres.":
+      "Wanaona tu jina lake, alama yake na idadi ya wanachama.",
+  "Demandes reçues":
+      "Maombi yaliyopokelewa",
+  "Si vous acceptez, l'autre président verra votre nom et votre numéro.":
+      "Ukikubali, rais mwingine ataona jina na namba yako.",
+  "S'il accepte, l'autre président verra votre nom et votre numéro.":
+      "Akikubali, rais mwingine ataona jina na namba yako.",
+  "Achats proposés par d'autres tontines":
+      "Manunuzi yaliyopendekezwa na tontine nyingine",
+  "Voir l'offre":
+      "Tazama ofa",
+  "Proposer à mes membres":
+      "Pendekeza kwa wanachama wangu",
+  "Non merci":
+      "Hapana asante",
+  "Membres recommandés":
+      "Wanachama waliopendekezwa",
+  "Recommandé par « {name} »":
+      "Amependekezwa na « {name} »",
+  "Connectées":
+      "Zilizounganishwa",
+  "Aucune tontine connectée pour l'instant.":
+      "Hakuna tontine iliyounganishwa kwa sasa.",
+  "Demandes envoyées":
+      "Maombi yaliyotumwa",
+  "Trouver des tontines":
+      "Tafuta tontine",
+  "Aucune autre tontine visible pour l'instant.":
+      "Hakuna tontine nyingine inayoonekana kwa sasa.",
+  "Se connecter":
+      "Ungana",
+  "Mes recommandations":
+      "Mapendekezo yangu",
+  "A rejoint la tontine":
+      "Amejiunga na tontine",
+  "N'a pas abouti":
+      "Haikufanikiwa",
+  "En attente":
+      "Inasubiri",
+  "Le score n'est pas une garantie de Mchango : parlez-vous avant de vous engager.":
+      "Alama si dhamana ya Mchango: zungumzeni kabla ya kukubaliana.",
+  "Président(e) : {name}":
+      "Rais: {name}",
+  "{n} membres":
+      "Wanachama {n}",
+  "Proposer un achat":
+      "Pendekeza ununuzi",
+  "Recommander un membre":
+      "Pendekeza mwanachama",
+  "Mettre fin à la connexion":
+      "Maliza muunganisho",
+  "Mettre fin à la connexion avec « {name} » ?":
+      "Umalize muunganisho na « {name} »?",
+  "Mettre fin":
+      "Maliza",
+  "Proposez d'abord une offre à votre tontine, puis choisissez-la ici.":
+      "Kwanza pendekeza ofa kwa tontine yako, kisha uichague hapa.",
+  "Proposé à {name}.":
+      "Imependekezwa kwa {name}.",
+  "Choisissez le membre. Il devra d'abord dire oui : son nom n'est pas montré avant.":
+      "Chagua mwanachama. Lazima akubali kwanza: jina lake halionyeshwi kabla.",
+  "Offre":
+      "Ofa",
+  "Membre":
+      "Mwanachama",
+  "{name} vous recommande à la tontine « {tontine} »":
+      "{name} anakupendekeza kwa tontine « {tontine} »",
+  "Si vous dites oui, le président {name} verra votre nom et votre score.":
+      "Ukisema ndiyo, rais {name} ataona jina lako na alama yako.",
+  "Votre nom est transmis. Le président {name} doit encore accepter.":
+      "Jina lako limetumwa. Rais {name} bado hajakubali.",
+  "Le président {name} vous accepte. En rejoignant, vous acceptez les règles ci-dessus.":
+      "Rais {name} amekukubali. Ukijiunga, unakubali kanuni zilizo hapo juu.",
+  "Oui, montrez mon nom":
+      "Ndiyo, onyesheni jina langu",
+  "Rejoindre la tontine":
+      "Jiunge na tontine",
+  "Premier tour : {date}":
+      "Zamu ya kwanza: {date}",
+  "Part du président : {percent} % de la mise":
+      "Sehemu ya rais: {percent} % ya mchango",
+  "{actor} a rendu la tontine visible des autres présidents":
+      "{actor} ameonyesha tontine kwa marais wengine",
+  "{actor} a caché la tontine aux autres présidents":
+      "{actor} ameficha tontine kwa marais wengine",
+  "{actor} a demandé la connexion entre cette tontine et « {name} »":
+      "{actor} ameomba kuunganisha tontine hii na « {name} »",
+  "Tontine connectée à « {name} »":
+      "Tontine imeunganishwa na « {name} »",
+  "Demande de connexion avec « {name} » sans suite":
+      "Ombi la kuungana na « {name} » halikuendelea",
+  "Fin de la connexion avec « {name} »":
+      "Muunganisho na « {name} » umekwisha",
+  "{actor} a proposé un achat à une tontine connectée (« {name} »)":
+      "{actor} amependekeza ununuzi kwa tontine iliyounganishwa (« {name} »)",
+  'Prochain à recevoir':
+      'Anayefuata kupokea',
   'Tour {n} : vous recevez':
       'Zamu {n}: unapokea wewe',
   'Tour {n} : {name}':
@@ -575,8 +727,6 @@ const sw = <String, String>{
       'tarehe {date}',
   'montant non trouvé dans le SMS':
       'kiasi hakikupatikana katika SMS',
-  'par {brand}':
-      'kutoka {brand}',
   'tel que les membres vous connaissent':
       'kama wanachama wanavyokujua',
   'témoin : {name}':
@@ -1086,8 +1236,6 @@ const sw = <String, String>{
       "Zamu {n} · {name}",
   "Membres : {n}":
       "Wanachama: {n}",
-  "{date} · {status} · payé : {done} sur {total}":
-      "{date} · {status} · wamelipa: {done} kati ya {total}",
   "Tontines : {n} · en cours : {active}":
       "Likelemba: {n} · zinaendelea: {active}",
   "Versé · paiements : {n}":
@@ -1208,4 +1356,160 @@ const sw = <String, String>{
       "Piga",
   "Choisir":
       "Chagua",
+  'Vous recevrez ({n} membres)':
+      'Utapokea (wanachama {n})',
+  'Quand':
+      'Lini',
+  'Entre le {first} et le {last}, selon votre tour':
+      'Kati ya {first} na {last}, kulingana na zamu yako',
+  'Vous recevrez le':
+      'Utapokea tarehe',
+  'Relancer la tontine':
+      'Anzisha tena likelemba',
+  'Qui continue ?':
+      'Nani anaendelea?',
+  "Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau.":
+      'Kanuni na mpangilio wa zamu vinabaki. Unaweza kuvibadilisha. Kila mtu atasaini tena.',
+  'Total confirmé : {amount}':
+      'Jumla iliyothibitishwa: {amount}',
+  'Pour vous seulement':
+      'Kwako tu',
+  'Pour le groupe':
+      'Kwa kikundi',
+  "Aucun nom de membre en retard n'est partagé.":
+      'Hakuna jina la aliyechelewa linaloshirikiwa.',
+  'Rien':
+      'Hakuna',
+  'Argent':
+      'Pesa',
+  'Cadeau':
+      'Zawadi',
+  'Service':
+      'Huduma',
+  '{actor} a relancé la tontine pour un nouveau cycle':
+      '{actor} ameanzisha tena likelemba kwa mzunguko mpya',
+  'Un membre du cycle précédent est repris':
+      'Mwanachama wa mzunguko uliopita amechukuliwa tena',
+  '{actor} a quitté la tontine':
+      '{actor} ameondoka kwenye likelemba',
+  'Je ne participe pas':
+      'Sishiriki',
+  'Faire le point':
+      'Angalia hali',
+  'Voir le nouveau cycle':
+      'Angalia mzunguko mpya',
+  'Tous les tours sont payés. Bravo !':
+      'Zamu zote zimelipwa. Hongera!',
+  'Quitter « {name} » ?':
+      'Kuondoka « {name} »?',
+  'Vous ne pourrez pas revenir dans cette tontine.':
+      'Hutaweza kurudi kwenye likelemba hii.',
+  'Quitter':
+      'Ondoka',
+  'Que donnez-vous en échange ?':
+      'Unatoa nini kwa kubadilishana?',
+  'Dites quoi exactement':
+      'Sema ni nini hasa',
+  'Mchango le note seulement : vous vous arrangez entre vous.':
+      'Mchango inaandika tu: mnapatana ninyi wenyewe.',
+  'Choisissez le membre':
+      'Chagua mwanachama',
+  'Écrivez ce que vous donnez.':
+      'Andika unachotoa.',
+  'En échange : {kind}, {note}':
+      'Kwa kubadilishana: {kind}, {note}',
+  'Toutes':
+      'Zote',
+  "Ma photo":
+      "Picha yangu",
+  "Ajoutez votre photo":
+      "Weka picha yako",
+  "Montrez bien votre visage : les membres de vos tontines sauront à qui ils paient. Eux seuls verront la photo.":
+      "Onyesha uso wako vizuri: wanachama wa likelemba zako watajua wanamlipa nani. Ni wao tu watakaoona picha.",
+  "Enregistrer ma photo":
+      "Hifadhi picha yangu",
+  "Prendre une photo":
+      "Piga picha",
+  "Choisir une photo":
+      "Chagua picha",
+  "Sans photo, vous ne pouvez pas créer, rejoindre ou signer une tontine.":
+      "Bila picha, huwezi kuunda, kujiunga wala kusaini likelemba.",
+  "Plus tard":
+      "Baadaye",
+  "L'équipe Mchango a retiré votre photo : on ne voit pas bien votre visage.":
+      "Timu ya Mchango imeondoa picha yako: uso wako hauonekani vizuri.",
+  "L'équipe Mchango a retiré votre photo : elle montre une autre personne.":
+      "Timu ya Mchango imeondoa picha yako: inaonyesha mtu mwingine.",
+  "L'équipe Mchango a retiré votre photo : elle n'est pas convenable.":
+      "Timu ya Mchango imeondoa picha yako: haifai.",
+  '{actor} a retiré un membre de la tontine':
+      "{actor} imemwondoa mwanachama kwenye likelemba",
+  'Retrait de {name}. Motif : « {reason} »':
+      "Kuondolewa kwa {name}. Sababu: « {reason} »",
+  "Ce tour est annulé : la personne n'est plus dans la tontine. Personne n'a à payer.":
+      "Zamu hii imefutwa: mtu huyu hayupo tena kwenye likelemba. Hakuna anayepaswa kulipa.",
+  "Changer la quantité":
+      "Badilisha idadi",
+  "Quantité":
+      "Idadi",
+  "Entrez une quantité entre 1 et 1000.":
+      "Andika idadi kati ya 1 na 1000.",
+  "Retirer l'offre":
+      "Ondoa ofa",
+  "Retirer « {title} » et annuler ses réservations ?":
+      "Kuondoa « {title} » na kughairi nafasi zake?",
+  "La boutique vérifie, puis confirme. Mchango ne touche pas l'argent.":
+      "Duka linakagua, kisha linathibitisha. Mchango haigusi pesa.",
+  "Paiement déclaré : la boutique doit le confirmer.":
+      "Malipo yametangazwa: duka linapaswa kuyathibitisha.",
+  "Aucun paiement n'attend votre réponse.":
+      "Hakuna malipo yanayosubiri jibu lako.",
+  "1 paiement attend votre réponse":
+      "Malipo 1 yanasubiri jibu lako",
+  "{n} paiements attendent votre réponse":
+      "Malipo {n} yanasubiri jibu lako",
+  "Voir les paiements qui attendent votre réponse":
+      "Ona malipo yanayosubiri jibu lako",
+  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
+      "Angalia kwanza akaunti yako ya Mobile Money, au pesa mkononi. Mchango haioni pesa yako.",
+  "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
+      "{receiver} amethibitisha kupokea pesa. Je, unaidhinisha malipo haya?",
+  "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
+      "Je, ulimwona {payer} akimpa {receiver} {amount}?",
+  "Avez-vous bien reçu {amount} de {payer} ?":
+      "Je, umepokea {amount} kutoka kwa {payer}?",
+  "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
+      "{amount} kutoka kwa {payer}: je, zimefika kwenye akaunti yako ya Mobile Money?",
+  "Ouvrir et répondre":
+      "Fungua na ujibu",
+  "Un paiement apparaît ici quand c'est à vous de répondre.":
+      "Malipo yanaonekana hapa ikiwa ni zamu yako kujibu.",
+  "Remplir tout seul avec le SMS du paiement ?": "Jaza yenyewe kwa SMS ya malipo?",
+  "Chercher tout seul le SMS de l'argent reçu ?": "Tafuta yenyewe SMS ya pesa iliyopokelewa?",
+  "Mchango lit seulement les SMS de paiement. Leur texte reste sur votre téléphone. Vous pouvez refuser.": "Mchango husoma SMS za malipo tu. Maandishi yake yanabaki kwenye simu yako. Unaweza kukataa.",
+  "Dans les réglages, touchez « Autorisations », puis « SMS », puis « Autoriser ».": "Kwenye mipangilio, gusa « Ruhusa », kisha « SMS », kisha « Ruhusu ».",
+  "Ouvrir les réglages": "Fungua mipangilio",
+  "Oui, j'autorise": "Ndiyo, naruhusu",
+  "Payez {amount} à {name}, puis revenez ici : le SMS sera trouvé tout seul.": "Mlipe {name} {amount}, kisha rudi hapa: SMS itapatikana yenyewe.",
+  "Pas encore de SMS pour ce paiement": "Bado hakuna SMS ya malipo haya",
+  "Chercher encore": "Tafuta tena",
+  "Paiement trouvé : {amount}": "Malipo yamepatikana: {amount}",
+  "Paiement trouvé : {amount}. Avez-vous payé {name} avec ce SMS ?": "Malipo yamepatikana: {amount}. Je, SMS hii ni ya malipo kwa {name}?",
+  "Avez-vous payé {name} avec ce SMS ?": "Je, SMS hii ni ya malipo kwa {name}?",
+  "Mobile money": "Mobile money",
+  "Oui, c'est ça": "Ndiyo, ndivyo",
+  "Pas de SMS d'argent reçu pour ce paiement": "Hakuna SMS ya pesa iliyopokelewa kwa malipo haya",
+  "Regardez votre compte Mobile Money avant de répondre.": "Angalia akaunti yako ya Mobile Money kabla ya kujibu.",
+  "SMS trouvé : {amount} reçus": "SMS imepatikana: umepokea {amount}",
+  "Même numéro et même montant. Si l'argent est bien dans votre compte, répondez « J'ai reçu ».": "Namba na kiasi ni sawa. Ikiwa pesa ziko kwenye akaunti yako, jibu « Nimepokea ».",
+  "SMS trouvé, mais le montant n'est pas le même": "SMS imepatikana, lakini kiasi si sawa",
+  "le président": "rais",
+  "Touchez la personne qui a vu :": "Gusa mtu aliyeona:",
+  "En espèces, payez chez le président. Vous ou lui marquez le paiement ; il suffit d'une fois.": "Kwa pesa taslimu, lipa kwa rais. Wewe au yeye mnaandika malipo; mara moja inatosha.",
+  "Président": "Rais",
+  "A payé en espèces chez moi": "Amelipa taslimu kwangu",
+  "{name} vous a-t-il remis {amount} en espèces ?": "Je, {name} amekupa {amount} taslimu?",
+  "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Kisha {name} atasema « Nimepokea » atakapopewa pesa.",
+  "Oui, j'ai l'argent": "Ndiyo, nina pesa",
+  "Paiement marqué. {name} doit maintenant confirmer.": "Malipo yameandikwa. Sasa {name} lazima athibitishe.",
 };

@@ -77,9 +77,11 @@ export interface Staff {
 export const CAN = {
   blockUsers: ["super_admin", "support", "compliance"] as StaffRole[],
   suspendGroups: ["super_admin", "compliance"] as StaffRole[],
+  removeMembers: ["super_admin"] as StaffRole[],
   decideDisputes: ["super_admin", "compliance"] as StaffRole[],
   manageStaff: ["super_admin"] as StaffRole[],
   unlockPins: ["super_admin", "support", "compliance"] as StaffRole[],
+  moderatePhotos: ["super_admin", "support", "compliance"] as StaffRole[],
   verifyIdentity: ["super_admin", "compliance"] as StaffRole[],
   supportMembers: ["super_admin", "support", "compliance"] as StaffRole[],
   exportData: ["super_admin", "compliance", "finance"] as StaffRole[],

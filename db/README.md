@@ -29,6 +29,10 @@
 | `025_president_fee.sql` | Part du président (0 à 10 % de la mise), figée au démarrage ; payée par le bénéficiaire du tour, confirmée par le président ; montant et parties vérifiés par la base |
 | `026_offer_photos_messages.sql` | Achats groupés : photos de la marchandise (4 au plus, avant publication, immuables, empreinte vérifiée) et discussion sous l'offre (boutique signalée, masquage seulement), dans la chaîne de l'offre |
 | `027_commerce_admin.sql` | Back-office commerce : rôle d'équipe « commerce », taux de commission par boutique (`commission_bps`, 0 à 10 %), factures mensuelles `merchant_invoices` (émises sur les retraits confirmés, montants figés par la base, réglées ou annulées une seule fois) |
+| `030_profile_photos.sql` | Photo de profil : une par compte, remplaçable (l'ancienne est effacée), empreinte vérifiée par la base (voir `spec/photos.md`) |
+| `031_photo_removal.sql` | Retrait d'une photo de profil par l'équipe : image effacée, motif gardé pour le membre |
+| `032_president_validation.sql` | Le président valide chaque paiement entre deux autres membres, après le « J'ai reçu » du bénéficiaire |
+| `033_connected_tontines.sql` | Tontines crédibles connectées : visibilité choisie, connexions, achats proposés, membres recommandés. Rattachées à la première tontine d'une série de relances |
 | `tests/001_checks.sql` | Double regard, anti-fraude, journal en ajout seul, détection de falsification |
 | `tests/002_cash_witness.sql` | Règles du témoin (à lancer **après** `001_checks.sql`, sur la même base) |
 | `tests/003_turns_cycles.sql` | Ordre figé, bénéficiaire unique, receveur imposé (après `002`) |

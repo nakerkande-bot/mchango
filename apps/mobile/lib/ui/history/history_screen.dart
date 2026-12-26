@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mchango_audit/mchango_audit.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
 import '../../storage/key_value_store.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'event_label.dart';
@@ -110,8 +111,9 @@ class HistoryScreen extends StatelessWidget {
                     key: Key('private_${p.chain.chainId}'),
                     color: p.check.trusted ? null : Brand.dangerBg,
                     child: ExpansionTile(
+                      trailing: const Icon(AppIcons.caretUpDown, size: 20),
                       leading: Icon(
-                        p.check.trusted ? Icons.verified_user : Icons.gpp_bad,
+                        p.check.trusted ? AppIcons.shieldCheckFill : AppIcons.shieldWarningFill,
                         color: p.check.trusted ? Brand.success : Brand.danger,
                       ),
                       title: Text(t('Tour {n} · {name}', {'n': p.chain.cycleNumber, 'name': p.chain.payerName})),
@@ -158,7 +160,7 @@ class _Banner extends StatelessWidget {
     return Card(
       color: ok ? Brand.successBg : Brand.dangerBg,
       child: ListTile(
-        leading: Icon(ok ? Icons.verified_user : Icons.gpp_bad, color: ok ? Brand.success : Brand.danger, size: 36),
+        leading: Icon(ok ? AppIcons.shieldCheckFill : AppIcons.shieldWarningFill, color: ok ? Brand.success : Brand.danger, size: 36),
         title: Text(
           ok ? t('Intact') : t('Problème détecté'),
           style: TextStyle(fontWeight: FontWeight.bold, color: ok ? Brand.success : Brand.danger),

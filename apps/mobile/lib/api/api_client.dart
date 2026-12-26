@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -41,6 +42,23 @@ class ApiClient {
   /// Envoie des octets bruts (photo), avec leur type (image/jpeg…).
   Future<dynamic> postBytes(String path, List<int> bytes, String contentType) =>
       _send('POST', path, rawBytes: bytes, contentType: contentType);
+
+  /// Télécharge des octets bruts (photo d'un membre), avec la session.
+  Future<Uint8List> getBytes(String path, {bool retried = false}) async {
+    final http.Response response;
+    try {
+      response = await _http
+          .get(Uri.parse('$baseUrl$path'), headers: {if (accessToken != null) 'Authorization': 'Bearer $accessToken'})
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw ApiException(0, 'Pas de connexion. Vérifiez le réseau et réessayez.');
+    }
+    if (response.statusCode == 401 && !retried && onUnauthorized != null && await onUnauthorized!()) {
+      return getBytes(path, retried: true);
+    }
+    if (response.statusCode != 200) throw ApiException(response.statusCode, 'Photo introuvable.');
+    return response.bodyBytes;
+  }
 
   Future<dynamic> _send(
     String method,

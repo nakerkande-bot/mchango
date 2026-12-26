@@ -8,6 +8,7 @@ Tontine digitale (likelemba / muziki) pour la RDC. Chaque cotisation est déclar
 |---------|---------|--------|
 | `apps/mobile` | App Android des membres | Flutter 3.47 |
 | `apps/api` | Backend, monolithe modulaire REST | NestJS 12, Node 22 |
+| `apps/web` | La même app pour les membres, dans le navigateur | Next.js 16 |
 | `apps/backoffice` | Back-office web de l'équipe (tableau de bord, utilisateurs, tontines, litiges, audit, équipe) | Next.js 16 |
 | `packages/mchango_audit` | Vérification du journal chaîné côté téléphone | Dart pur |
 | `db` | Schéma PostgreSQL 16 et tests | Docker |
@@ -29,6 +30,14 @@ cd apps/api && npm install && npm run start:dev
 ```
 
 ## Vérifier que tout fonctionne
+
+Tout d'un coup, ou une partie (`api`, `web`, `backoffice`, `mobile`), base locale démarrée :
+
+```bash
+node tools/verifier.mjs
+```
+
+Ou séparément :
 
 ```bash
 cd packages/mchango_audit && dart test
@@ -60,6 +69,7 @@ Tests de la base : voir [`db/README.md`](db/README.md).
 
 - [Comment fonctionne le logiciel (description complète)](docs/fonctionnement.md)
 - [Document de cadrage](Tontine%20digitale%20RDC%20-%20Document%20de%20cadrage.docx)
+- [Règles pour modifier le code](AGENTS.md) — [pourquoi : génie logiciel augmenté](docs/genie-logiciel.md)
 - [Architecture et arbitrages](docs/architecture.md)
 - [Revue du schéma de base de données](docs/revue-schema.md)
 - [Format du hash du journal](spec/audit-hash.md)

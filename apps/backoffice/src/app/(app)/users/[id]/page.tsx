@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addNote, blockUser, resendSms, revokeDevice, unblockUser, unlockPin } from "../../../actions";
+import { addNote, blockUser, removePhoto, resendSms, revokeDevice, unblockUser, unlockPin } from "../../../actions";
 import { ActionForm } from "@/components/action-form";
 import { api, CAN, currentStaff } from "@/lib/api";
 import { dateTime, groupStatus, memberRole, smsStatus, smsTemplate } from "@/lib/format";
@@ -13,6 +13,8 @@ interface UserDetail {
   blockedReason: string | null;
   pinLockedUntil: string | null;
   createdAt: string;
+  photoVersion: string | null;
+  photoRemoved: string | null;
   devices: { id: string; createdAt: string; lastSeenAt: string | null; revokedAt: string | null }[];
   memberships: { groupId: string; groupName: string; groupStatus: string; role: string; status: string }[];
   events: { chainId: string; seq: number; action: string; actorType: string; createdAt: string }[];
@@ -37,8 +39,17 @@ interface UserDetail {
   }[];
 }
 
+/** Motifs de retrait (spec/photos.md) : le membre les lit dans sa langue. */
+const photoReasons: Record<string, string> = {
+  no_face: "On ne voit pas bien le visage",
+  not_you: "La photo montre une autre personne",
+  offensive: "Image déplacée",
+};
+
 const eventLabels: Record<string, string> = {
   "auth.user_registered": "Inscription",
+  "user.photo_set": "Photo ajoutée ou changée",
+  "staff.user_photo_removed": "Photo retirée par l'équipe",
   "auth.device_linked": "Nouveau téléphone lié (code SMS + PIN)",
   "auth.pin_locked": "PIN bloqué après trop d'essais",
   "auth.pin_reset_requested": "Demande « PIN oublié »",
@@ -56,6 +67,7 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
   const { id } = await params;
   const [u, staff] = await Promise.all([api<UserDetail>(`/admin/users/${id}`), currentStaff()]);
   const canBlock = CAN.blockUsers.includes(staff.role);
+  const canModerate = CAN.moderatePhotos.includes(staff.role);
   const canSupport = CAN.supportMembers.includes(staff.role);
   const canUnlock = CAN.unlockPins.includes(staff.role);
   const openFollowUps = u.notes.filter((n) => n.followUp && !n.closed);
@@ -241,6 +253,44 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
               ))}
             {!canBlock && <p className="muted">Votre rôle ne permet pas de bloquer un compte.</p>}
           </div>
+
+          {canModerate && (
+            <div className="card">
+              <h2>Photo de profil</h2>
+              {u.photoVersion ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- photo privée, relayée avec la session */}
+                  <img className="member-photo" src={`/member-photo/${u.id}?v=${u.photoVersion}`} alt={`Photo de ${u.fullName}`} />
+                  <ActionForm
+                    submitLabel="Retirer la photo"
+                    tone="danger"
+                    confirm="Retirer cette photo ? Elle sera effacée définitivement, et le membre devra en mettre une autre."
+                    action={removePhoto.bind(null, u.id, u.photoVersion)}
+                  >
+                    <label>
+                      Motif (montré au membre)
+                      <select name="reason" required defaultValue="">
+                        <option value="" disabled>
+                          Choisir…
+                        </option>
+                        {Object.entries(photoReasons).map(([code, label]) => (
+                          <option key={code} value={code}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </ActionForm>
+                </>
+              ) : (
+                <p className="muted">
+                  {u.photoRemoved
+                    ? `Retirée par l'équipe : ${(photoReasons[u.photoRemoved] ?? u.photoRemoved).toLowerCase()}. Le membre n'en a pas remis.`
+                    : "Pas encore de photo."}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="card">
             <h2>Notes de suivi</h2>

@@ -1,17 +1,17 @@
 import 'offer_discussion.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
-
-import '../../api/models.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../api/purchases_api.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
+import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'my_orders_screen.dart';
+import 'offer_card.dart';
 import 'purchase_widgets.dart';
+import 'reserve_sheet.dart';
+import 'invite_sheet.dart';
 
 /// Fiche d'une offre : l'économie, le seuil, et deux gestes : Participer, Inviter.
 class OfferScreen extends StatefulWidget {
@@ -68,16 +68,7 @@ class _OfferScreenState extends State<OfferScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Brand.green,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(
-          t('Détail de l\'offre'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(t('Détail de l\'offre')),
       ),
       body: Loader<(Offer, PurchaseOrder?)>(
         key: ValueKey(_version),
@@ -124,9 +115,8 @@ class _OfferScreenState extends State<OfferScreen> {
     child: ListView(
       padding: EdgeInsets.zero,
       children: [
-        GradientHeader(
-          underAppBar: true,
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -139,9 +129,8 @@ class _OfferScreenState extends State<OfferScreen> {
                     Text(
                       o.title,
                       style: const TextStyle(
-                        color: Colors.white,
                         fontSize: 26,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         height: 1.15,
                       ),
                     ),
@@ -149,7 +138,7 @@ class _OfferScreenState extends State<OfferScreen> {
                     Text(
                       o.unitLabel,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Brand.muted,
                         fontSize: 15,
                       ),
                     ),
@@ -157,16 +146,15 @@ class _OfferScreenState extends State<OfferScreen> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.storefront_outlined,
+                          AppIcons.storefront,
                           size: 16,
-                          color: Colors.white,
+                          color: Brand.green,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             '${o.merchantName} · ${o.commune}',
                             style: const TextStyle(
-                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -203,7 +191,7 @@ class _OfferScreenState extends State<OfferScreen> {
               ),
               SectionCard(
                 title: t('Prix selon les unités réservées'),
-                icon: Icons.stairs_outlined,
+                icon: AppIcons.steps,
                 child: Column(
                   children: [
                     for (final tier in o.tiers) _TierRow(offer: o, tier: tier),
@@ -216,19 +204,19 @@ class _OfferScreenState extends State<OfferScreen> {
                     InfoRow(
                       t('Fin'),
                       formatDateTime(o.endsAt),
-                      icon: Icons.schedule,
+                      icon: AppIcons.clock,
                     ),
                     const Divider(height: 20),
                     InfoRow(
                       t('Retrait et paiement'),
                       o.merchantAddress,
-                      icon: Icons.storefront_outlined,
+                      icon: AppIcons.storefront,
                     ),
                     const Divider(height: 20),
                     InfoRow(
                       t('Délai pour retirer'),
                       t('{n} h après la clôture', {'n': o.pickupWindowHours}),
-                      icon: Icons.timer_outlined,
+                      icon: AppIcons.timer,
                     ),
                   ],
                 ),
@@ -248,7 +236,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
-                      Icons.verified_user_outlined,
+                      AppIcons.shieldCheck,
                       size: 20,
                       color: Brand.green,
                     ),
@@ -288,7 +276,7 @@ class _OfferScreenState extends State<OfferScreen> {
             key: const Key('invite'),
             style: tall,
             onPressed: () => _invite(o),
-            icon: const Icon(Icons.share),
+            icon: const Icon(AppIcons.shareNetwork),
             label: Text(t('Inviter')),
           )
         : null;
@@ -304,7 +292,7 @@ class _OfferScreenState extends State<OfferScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              leading: const Icon(Icons.bookmark_added, color: Brand.green),
+              leading: const Icon(AppIcons.bookmarkSimpleFill, color: Brand.green),
               title: Text(
                 t('Ma réservation : {n} {unit}', {
                   'n': mine.quantity,
@@ -315,7 +303,7 @@ class _OfferScreenState extends State<OfferScreen> {
               subtitle: Text(
                 orderStatusStyles[mine.status]?.label ?? mine.status,
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(AppIcons.caretRight),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(builder: (_) => const MyOrdersScreen()),
@@ -344,7 +332,7 @@ class _OfferScreenState extends State<OfferScreen> {
             key: const Key('participate'),
             style: tall,
             onPressed: () => _reserve(o),
-            icon: const Icon(Icons.shopping_basket_outlined),
+            icon: const Icon(AppIcons.basket),
             label: Text(t('Participer')),
           ),
         ),
@@ -381,7 +369,7 @@ class _TierRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            reached ? Icons.check_circle : Icons.radio_button_unchecked,
+            reached ? AppIcons.checkCircleFill : AppIcons.circle,
             size: 22,
             color: reached ? Brand.green : Brand.muted,
           ),
@@ -398,327 +386,12 @@ class _TierRow extends StatelessWidget {
           Text(
             formatAmount(tier.unitPriceMinor, o.currency),
             style: TextStyle(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
               color: reached ? Brand.green : Brand.ink,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Choisir sa quantité et confirmer. L'identifiant hors ligne est créé une fois : renvoyer
-/// après une coupure réseau ne crée pas de seconde commande.
-class ReserveSheet extends StatefulWidget {
-  const ReserveSheet({super.key, required this.offer});
-
-  final Offer offer;
-
-  @override
-  State<ReserveSheet> createState() => _ReserveSheetState();
-}
-
-class _ReserveSheetState extends State<ReserveSheet> {
-  final _offlineId = uuidV4();
-  int _quantity = 1;
-  late final _name = TextEditingController();
-  bool _nameFilled = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_nameFilled) return;
-    _nameFilled = true;
-    _name.text = Services.of(context).auth.fullName ?? '';
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _confirm() async {
-    final name = _name.text.trim();
-    if (name.isEmpty) {
-      showInfo(context, t('Indiquez le nom pour le retrait.'));
-      return;
-    }
-    await Services.of(context).purchases.reserve(
-      offerId: widget.offer.id,
-      quantity: _quantity,
-      pickupName: name,
-      offlineId: _offlineId,
-    );
-    if (mounted) Navigator.pop(context, true);
-  }
-
-  void _step(int delta) {
-    HapticFeedback.selectionClick();
-    setState(() => _quantity += delta);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final o = widget.offer;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              ProductThumb(o.title, size: 48),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      t('Participer'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Text(
-                      '${o.title} · ${o.unitLabel}',
-                      style: TextStyle(color: Brand.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: BoxDecoration(
-              color: Brand.surface,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton.filledTonal(
-                      key: const Key('qty_minus'),
-                      iconSize: 26,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 52,
-                        height: 52,
-                      ),
-                      onPressed: _quantity > 1 ? () => _step(-1) : null,
-                      icon: const Icon(Icons.remove),
-                    ),
-                    SizedBox(
-                      width: 96,
-                      child: Text(
-                        '$_quantity',
-                        key: const Key('qty_value'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 38,
-                          fontWeight: FontWeight.w900,
-                          color: Brand.green,
-                        ),
-                      ),
-                    ),
-                    IconButton.filled(
-                      key: const Key('qty_plus'),
-                      iconSize: 26,
-                      style: IconButton.styleFrom(backgroundColor: Brand.green),
-                      constraints: const BoxConstraints.tightFor(
-                        width: 52,
-                        height: 52,
-                      ),
-                      onPressed: _quantity < 1000 ? () => _step(1) : null,
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  t('Total indicatif : {amount}', {
-                    'amount': formatAmount(
-                      _quantity * o.displayPriceMinor,
-                      o.currency,
-                    ),
-                  }),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  t('Le prix final dépend du palier atteint à la date de fin.'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Brand.muted, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('pickup_name'),
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: t('Nom pour le retrait'),
-              prefixIcon: const Icon(Icons.person_outline),
-            ),
-          ),
-          const SizedBox(height: 16),
-          BusyButton(
-            key: const Key('confirm_reservation'),
-            label: t('Confirmer ma réservation'),
-            icon: Icons.check_circle_outline,
-            onPressed: _confirm,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Inviter : proposer à un de mes groupes, ou partager sur WhatsApp. Aucun achat n'est engagé.
-class InviteSheet extends StatelessWidget {
-  const InviteSheet({super.key, required this.offer});
-
-  final Offer offer;
-
-  static String shareText(Offer o) => t(
-    '{title} ({unit}) à {price} au lieu de {regular} chez {shop}, {commune}. Réservez dans l\'app Mchango, rubrique Achats groupés, avant le {date}.',
-    {
-      'title': o.title,
-      'unit': o.unitLabel,
-      'price': formatAmount(o.displayPriceMinor, o.currency),
-      'regular': formatAmount(o.regularPriceMinor, o.currency),
-      'shop': o.merchantName,
-      'commune': o.commune,
-      'date': formatDateTime(o.endsAt),
-    },
-  );
-
-  Future<void> _propose(BuildContext context, Group g) async {
-    try {
-      await Services.of(context).purchases.proposeToGroup(offer.id, g.id);
-      if (context.mounted) {
-        Navigator.pop(context);
-        showInfo(context, t('Offre proposée à {group}.', {'group': g.name}));
-      }
-    } catch (e) {
-      if (context.mounted) showError(context, e);
-    }
-  }
-
-  Future<void> _whatsApp(BuildContext context) async {
-    try {
-      // Le partage est enregistré (origine de l'invitation) avant d'ouvrir WhatsApp
-      await Services.of(context).purchases.shareOnWhatsApp(offer.id);
-      await SharePlus.instance.share(ShareParams(text: shareText(offer)));
-      if (context.mounted) Navigator.pop(context);
-    } catch (e) {
-      if (context.mounted) showError(context, e);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final api = Services.of(context).api;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(t('Inviter'), style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 2),
-            Text(
-              t('Aucun achat n\'est engagé par l\'envoi d\'une invitation.'),
-              style: TextStyle(color: Brand.muted),
-            ),
-            const SizedBox(height: 14),
-            Material(
-              color: Brand.mint,
-              borderRadius: BorderRadius.circular(16),
-              child: ListTile(
-                key: const Key('share_whatsapp'),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                leading: const CircleAvatar(
-                  backgroundColor: Brand.green,
-                  child: Icon(
-                    Icons.chat_outlined,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-                title: Text(
-                  t('Partager via WhatsApp'),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _whatsApp(context),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              t('Proposer à un de mes groupes'),
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Flexible(
-              child: Loader<List<Group>>(
-                load: api.myGroups,
-                builder: (context, groups, _) => groups.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          t('Vous n\'êtes encore dans aucun groupe.'),
-                          style: TextStyle(color: Brand.muted),
-                        ),
-                      )
-                    : ListView(
-                        shrinkWrap: true,
-                        children: [
-                          for (final g in groups)
-                            ListTile(
-                              key: Key('propose_${g.id}'),
-                              contentPadding: EdgeInsets.zero,
-                              leading: const CircleAvatar(
-                                backgroundColor: Brand.neutral,
-                                child: Icon(
-                                  Icons.groups_outlined,
-                                  color: Brand.green,
-                                ),
-                              ),
-                              title: Text(
-                                g.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              trailing: const Icon(Icons.send_outlined),
-                              onTap: () => _propose(context, g),
-                            ),
-                        ],
-                      ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

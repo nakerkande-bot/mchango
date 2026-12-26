@@ -66,6 +66,14 @@ export async function unblockUser(userId: string) {
   });
 }
 
+/** `version` : la photo affichée à l'agent ; l'API refuse si le membre l'a changée depuis. */
+export async function removePhoto(userId: string, version: string, _: ActionState, form: FormData) {
+  return run(async () => {
+    await api(`/admin/users/${userId}/photo/remove`, { method: "POST", body: { reason: text(form, "reason"), version } });
+    return "Photo retirée. Le membre verra le motif à sa prochaine ouverture.";
+  });
+}
+
 export async function revokeDevice(userId: string, deviceId: string) {
   return run(async () => {
     await api(`/admin/users/${userId}/devices/${deviceId}/revoke`, { method: "POST", body: {} });
@@ -112,6 +120,18 @@ export async function suspendGroup(groupId: string, _: ActionState, form: FormDa
   return run(async () => {
     await api(`/admin/groups/${groupId}/suspend`, { method: "POST", body: { reason: text(form, "reason") } });
     return "Tontine suspendue. Les membres le voient dans leur historique.";
+  });
+}
+
+export async function removeMember(groupId: string, _: ActionState, form: FormData) {
+  return run(async () => {
+    const r = await api<{ smsSent: boolean }>(`/admin/groups/${groupId}/members/${text(form, "userId")}/remove`, {
+      method: "POST",
+      body: { reason: text(form, "reason") },
+    });
+    return r.smsSent
+      ? "Participant retiré. Un SMS le prévient, avec le motif."
+      : "Participant retiré, mais le SMS n'est pas parti : appelez la personne.";
   });
 }
 

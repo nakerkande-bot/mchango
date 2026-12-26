@@ -15,6 +15,8 @@ Tous les points d'accès exigent `Authorization: Bearer <accessToken>` (voir [`a
 - Les numéros de téléphone ne sont visibles que des membres du même groupe.
 - La génération des tours et l'ordre de passage arrivent en semaine 2.
 
+- Créer, rejoindre et signer exigent une **photo de profil** ([`photos.md`](photos.md)).
+
 ## Codes d'invitation
 
 - Format `XXXX-XXXX`, 8 caractères parmi `23456789ABCDEFGHJKMNPQRSTVWXYZ` : pas de 0/O, 1/I/L, U. Un code se dicte et se recopie sans erreur.

@@ -3,11 +3,14 @@ import { z } from 'zod';
 import { AccessGuard, CurrentAuth } from '../auth/access.guard.js';
 import type { AccessTokenClaims } from '../auth/auth.service.js';
 import { parseBody } from '../common/parse-body.js';
-import { SwapsService } from './swaps.service.js';
+import { COMPENSATION_KINDS, SwapsService } from './swaps.service.js';
 
 const RequestSwap = z.object({
   targetMembershipId: z.uuid(),
   reason: z.string().trim().max(200).optional(),
+  compensation: z
+    .object({ kind: z.enum(COMPENSATION_KINDS), note: z.string().trim().max(200).optional() })
+    .optional(),
 });
 
 const actorOf = (auth: AccessTokenClaims) => ({ type: 'user' as const, id: auth.sub, deviceId: auth.did });
