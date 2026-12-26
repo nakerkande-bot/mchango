@@ -62,7 +62,7 @@ docker compose exec api rm /tmp/admin.txt
 ## 4. L'app des testeurs, branchée sur le serveur
 1. Sur GitHub, ouvrez le dépôt, puis **Settings → Secrets and variables → Actions → Variables**, et créez la variable `MCHANGO_API_URL` = `https://api.5-75-1-2.sslip.io`.
 2. Allez dans **Actions → APK Android → Run workflow**, sur la branche `backoffice`.
-3. Environ 10 minutes plus tard, l'APK est disponible sur le même lien qu'avant : `https://github.com/kandefilskernel/mchango/releases/download/apk-test/mchango-test.apk`.
+3. Environ 10 minutes plus tard, l'APK est disponible sur le même lien qu'avant : `https://github.com/nakerkande-bot/mchango/releases/download/apk-test/mchango-test.apk`.
 4. Envoyez ce lien aux testeurs. Ils doivent autoriser l'installation d'applications inconnues.
 
 *Option :* **Firebase App Distribution** (gratuit). Créez un projet Firebase, ajoutez une app Android `cd.mchango.mchango`, téléversez l'APK et invitez les testeurs par e-mail. Ils reçoivent les mises à jour.

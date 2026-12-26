@@ -61,7 +61,13 @@ jobs:
       # Plus lourd et plus lent qu'un APK de production ; suffisant pour tester.
       - name: Compilation de l'APK
         working-directory: apps/mobile
-        run: flutter build apk --debug --dart-define=API_URL=$API_URL
+        # En cas d'échec, les lignes d'erreur sont affichées sur la page de la fabrication
+        run: |
+          set -o pipefail
+          flutter build apk --debug --dart-define=API_URL=$API_URL 2>&1 | tee build.log || {
+            grep -E "^e: |error:|What went wrong|Error:|minimum supported" -A3 build.log | head -8 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Nommer l'APK
         run: |

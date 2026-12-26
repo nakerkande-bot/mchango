@@ -9,8 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.provider.Telephony
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
@@ -39,21 +37,21 @@ class SmsReader(private val activity: Activity) : MethodChannel.MethodCallHandle
     }
 
     private fun granted() =
-        ContextCompat.checkSelfPermission(activity, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+        activity.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
 
     private fun request(result: MethodChannel.Result) {
         if (granted()) return result.success("granted")
         // Une demande à la fois
         if (pending != null) return result.success("denied")
         pending = result
-        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.READ_SMS), REQUEST)
+        activity.requestPermissions(arrayOf(Manifest.permission.READ_SMS), REQUEST)
     }
 
     fun onPermissionResult(requestCode: Int) {
         if (requestCode != REQUEST) return
         val answer = when {
             granted() -> "granted"
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_SMS) -> "denied"
+            activity.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS) -> "denied"
             // Android ne posera plus la question : il faut passer par les réglages
             else -> "blocked"
         }
