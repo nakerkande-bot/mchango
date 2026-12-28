@@ -116,6 +116,8 @@ void main() {
         'payers': [payer(2, 'Papa Jean', 'late'), payer(3, 'Mama Neema', 'confirmed')],
       });
     await open(tester, backend);
+    await tester.tap(find.byKey(const Key('group_menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('round_summary')));
     await tester.pumpAndSettle();
 
@@ -145,7 +147,13 @@ void main() {
         'expiresAt': '2026-11-24T08:00:00.000Z',
       });
     await open(tester, backend);
+    await tester.tap(find.byKey(const Key('group_menu')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('round_summary')), findsNothing, reason: 'réservé au président');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('part_2')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('request_swap')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('compensation_gift')));

@@ -140,13 +140,13 @@ Rubrique « Paiements à confirmer » : les paiements déclarés et pas encore c
 
 ### `GET /me/payments-to-verify` (tout membre)
 
-Menu « À vérifier », sur l'accueil : les paiements qui attendent **la réponse de la personne connectée**, toutes tontines confondues. Chacun ne voit que ce qui dépend de lui ; le payeur, qui attend, ne voit rien.
+Page « À vérifier », dans le **menu du bas** (avec le nombre de réponses attendues) : les paiements qui attendent **la réponse de la personne connectée**, toutes tontines confondues. Chacun ne voit que ce qui dépend de lui ; le payeur, qui attend, ne voit rien.
 
 - `kind` : `contribution`, ou `presidentFee` (la part du président, qu'il confirme avoir reçue) ;
 - `myAction` : `confirm` (bénéficiaire, tour commencé), `witness` (témoin désigné), `validate` (président, après le bénéficiaire) ; jamais `null` ;
 - `groupId`, `groupName`, `currency`, puis les mêmes champs que la rubrique du président, sans `waitingFor`.
 
-L'app dit quoi regarder avant de répondre : son compte Mobile Money ou l'argent en main. « J'ai reçu » se donne sur la page du tour, qui montre les vérifications ; le menu y conduit. Le menu reste visible quand il est vide.
+L'app dit quoi regarder avant de répondre : son compte Mobile Money ou l'argent en main. La réponse se donne **sur place**, en deux boutons : « Non » / « Oui, j'ai reçu » (bénéficiaire), « Non » / « Oui, j'ai vu » (témoin), « Voir le tour » / « Je valide » (président). Les vérifications d'un paiement inhabituel sont les mêmes que sur la page du tour, et « Non » demande toujours une raison. La page reste dans le menu quand elle est vide.
 
 Dans le détail d'un tour, `awaitingPresident` vaut `true` quand il ne manque plus que lui (et, en espèces, le témoin).
 
@@ -233,12 +233,32 @@ Les formats exacts de M-Pesa et d'Orange Money sont aussi à confirmer avec de v
 Résumé personnel, toutes tontines confondues, pour le membre connecté :
 
 - `totals` : par devise (les francs et les dollars ne s'additionnent pas), le total **versé** et le total **reçu**, en comptant seulement les paiements **confirmés** par le bénéficiaire ;
-- `upcoming` : les prochaines étapes, par date. `pay` est le premier tour non payé de chaque tontine en cours, avec le bénéficiaire et `late` si l'échéance est passée. `receive` est mon tour, avec le montant attendu (cotisation × membres moins un) ;
-- `groups` : par tontine, mon tour, versé et reçu (nombre et montant), déclarations en attente de confirmation.
+- `upcoming` : les prochaines étapes, par date. `pay` est le premier tour non payé de chaque tontine en cours, avec le bénéficiaire et `late` si l'échéance est passée. `receive` est mon tour, avec le montant attendu (cotisation × membres moins un) ; `counterpartPhoto` est l'adresse de la photo de qui reçoit (null si c'est mon tour, ou sans photo) ;
+- `groups` : par tontine, mon tour, versé et reçu (nombre et montant), déclarations en attente de confirmation ; `openTurn` : le tour en cours, combien ont payé (confirmé) sur combien, ou null.
 
 Ce sont des montants constatés entre membres, pas un solde : Mchango ne détient aucun fonds.
 
-Sur l'accueil (mobile et web), l'essentiel seulement. En haut, le **prochain paiement** ou mon tour : à qui, le montant en grand, la tontine et la date. Puis quatre **raccourcis** sur une ligne : Rejoindre, Créer, À vérifier, Achats groupés. « À vérifier » est toujours là ; une pastille donne le nombre de réponses attendues, et un bandeau doré s'ajoute seulement quand il y en a. le carnet tient en **un bloc**, sans les devises qui n'ont aucun mouvement (« Aucun paiement confirmé pour l'instant. » s'il n'y en a aucun). Une tontine tient en **une carte basse** : nom, mise, rythme, statut, et une étoile si j'en suis le président. Le tri par statut n'apparaît qu'à partir de **quatre** tontines.
+### Menu du bas et accueil (mobile et web)
+
+Cinq pages, toujours au même endroit : **Accueil**, **Tontines** (toutes, avec le tri par statut à partir de quatre), **À vérifier**, **Carnet**, **Moi** (photo, langue, attestation, avis, empreinte, verrouillage, déconnexion). Sur Android, « retour » ramène à l'accueil.
+
+L'accueil montre l'essentiel :
+
+1. le **prochain paiement** ou mon tour : la date, le montant en grand, la photo et le nom de qui reçoit, la tontine. « J'ai payé » ouvre directement la déclaration de ce tour ;
+2. **trois tontines** au plus, puis « Tout voir ». En cours : « 1 sur 3 ont payé », un anneau rempli d'autant, et la date de mon tour. Sinon : mise, rythme et statut. Une étoile si j'en suis le président ;
+3. trois **raccourcis** : Rejoindre, Créer, Achats.
+
+Les totaux versés et reçus sont dans **Carnet**, sans les devises qui n'ont aucun mouvement.
+
+### Page d'une tontine
+
+Trois onglets : **Tour** (en préparation : **Préparation**), **Membres**, **Infos**.
+
+- **Tour** : la photo de qui reçoit dans un anneau, la date, le montant, un segment par payeur (payé, à vérifier, en attente ; le détail est écrit), puis une carte par paiement avec ses boutons. « J'ai payé » reste **fixé en bas** tant que je n'ai pas déclaré. La rubrique du président « Paiements à confirmer » ne répète pas les paiements du tour affiché : leurs boutons sont juste au-dessus.
+- **Membres** : chaque personne une fois, avec son tour et son score ([scores.md](scores.md)).
+- **Infos** : règles, historique, tontines connectées, échange de tour, achats et objectif.
+
+L'écran « J'ai payé » montre à qui, combien et son **numéro à copier**, puis les moyens de paiement, sans choix fait d'avance.
 
 ## Journal (chaîne du groupe)
 

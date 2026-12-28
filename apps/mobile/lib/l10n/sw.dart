@@ -63,8 +63,6 @@ const sw = <String, String>{
       'Kila mwanachama humlipa moja kwa moja mpokeaji wa zamu. {notice}',
   'Chaque membre signe ce règlement avant le démarrage. Si le président change le montant, la date ou l\'ordre des tours, il faut signer à nouveau.':
       'Kila mwanachama anasaini kanuni hizi kabla ya kuanza. Rais akibadilisha kiasi, tarehe au mpangilio wa zamu, lazima kusaini tena.',
-  'Chaque membre verse':
-      'Kila mwanachama analipa',
   'Chaque mois':
       'Kila mwezi',
   'Chaque paiement est déclaré, confirmé par celui qui reçoit, et inscrit dans un journal que personne ne peut modifier.':
@@ -195,10 +193,6 @@ const sw = <String, String>{
       'Umetumwa kwa {phone}. Unaisha baada ya dakika 5.',
   'Espèces':
       'Pesa taslimu',
-  'Ex. : 20':
-      'Mf.: 20',
-  'Ex. : 20 000':
-      'Mf.: 20 000',
   'Ex. : Kwetu – achat véhicule':
       'Mf.: Kwetu – kununua gari',
   'Ex. : je n\'ai rien reçu, montant différent…':
@@ -329,8 +323,6 @@ const sw = <String, String>{
       'PIN mpya (tarakimu 6)',
   'Nouvelle tontine':
       'Likelemba jipya',
-  'Numéro : {phone}':
-      'Namba: {phone}',
   'Numéro de téléphone':
       'Namba ya simu',
   'OK':
@@ -411,8 +403,6 @@ const sw = <String, String>{
       'Kataa',
   'Refuser la demande ?':
       'Kukataa ombi?',
-  'Rejoignez ou créez votre première tontine.':
-      'Jiunge au unda likelemba lako la kwanza.',
   'Rejoindre':
       'Jiunge',
   'Rejoindre une tontine':
@@ -785,8 +775,6 @@ const sw = <String, String>{
       'Kila zamu, mwanachama mmoja anapokea vyote',
   'À venir':
       'Inakuja',
-  'à {name} · {phone}':
-      'kwa {name} · {phone}',
   'Donner mon avis':
       'Toa maoni yangu',
   'Écrivez votre avis.':
@@ -1236,8 +1224,6 @@ const sw = <String, String>{
       "Zamu {n} · {name}",
   "Membres : {n}":
       "Wanachama: {n}",
-  "Tontines : {n} · en cours : {active}":
-      "Likelemba: {n} · zinaendelea: {active}",
   "Versé · paiements : {n}":
       "Nimelipa · malipo: {n}",
   "Reçu · paiements : {n}":
@@ -1469,10 +1455,6 @@ const sw = <String, String>{
       "Malipo 1 yanasubiri jibu lako",
   "{n} paiements attendent votre réponse":
       "Malipo {n} yanasubiri jibu lako",
-  "Voir les paiements qui attendent votre réponse":
-      "Ona malipo yanayosubiri jibu lako",
-  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
-      "Angalia kwanza akaunti yako ya Mobile Money, au pesa mkononi. Mchango haioni pesa yako.",
   "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
       "{receiver} amethibitisha kupokea pesa. Je, unaidhinisha malipo haya?",
   "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
@@ -1481,8 +1463,6 @@ const sw = <String, String>{
       "Je, umepokea {amount} kutoka kwa {payer}?",
   "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
       "{amount} kutoka kwa {payer}: je, zimefika kwenye akaunti yako ya Mobile Money?",
-  "Ouvrir et répondre":
-      "Fungua na ujibu",
   "Un paiement apparaît ici quand c'est à vous de répondre.":
       "Malipo yanaonekana hapa ikiwa ni zamu yako kujibu.",
   "Remplir tout seul avec le SMS du paiement ?": "Jaza yenyewe kwa SMS ya malipo?",
@@ -1513,10 +1493,41 @@ const sw = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Kisha {name} atasema « Nimepokea » atakapopewa pesa.",
   "Oui, j'ai l'argent": "Ndiyo, nina pesa",
   "Paiement marqué. {name} doit maintenant confirmer.": "Malipo yameandikwa. Sasa {name} lazima athibitishe.",
-  'À payer à {name}':
-      'Kulipa kwa {name}',
-  'Mon tour de recevoir':
-      'Zamu yangu ya kupokea',
   '{payer} à {receiver}':
       '{payer} kwa {receiver}',
+  "J'ai payé {amount}": 'Nimelipa {amount}',
+  'Choisissez comment vous avez payé': 'Chagua jinsi ulivyolipa',
+  'À {name}': 'Kwa {name}',
+  'Son numéro': 'Namba yake',
+  'Numéro copié.': 'Namba imenakiliwa.',
+  "Regardez d'abord votre compte, ou l'argent en main.": 'Angalia kwanza akaunti yako, au pesa mkononi.',
+  "Oui, j'ai vu": 'Ndiyo, nimeona',
+  "Oui, j'ai reçu": 'Ndiyo, nimepokea',
+  'Tour {n} · reçoit le {date}': 'Zamu {n} · anapokea tarehe {date}',
+  'Payé : {paid} · À vérifier : {check} · En attente : {wait}': 'Wamelipa: {paid} · Kuhakikisha: {check} · Wanasubiriwa: {wait}',
+  '{done} sur {total}': '{done} kati ya {total}',
+  'Quelle tontine créez-vous ?': 'Unaunda likelemba gani?',
+  'Combien paie chaque membre ?': 'Kila mwanachama analipa kiasi gani?',
+  'À chaque tour': 'Kila zamu',
+  'Nombre de membres': 'Idadi ya wanachama',
+  'Quand commence le premier tour ?': 'Zamu ya kwanza inaanza lini?',
+  'Le président reçoit-il une part ?': 'Je, rais anapata sehemu?',
+  'Jour': 'Siku',
+  'Semaine': 'Wiki',
+  'Mois': 'Mwezi',
+  'Scores pas chargés.': 'Alama hazijapakiwa.',
+  'Préparation': 'Maandalizi',
+  'Infos': 'Maelezo',
+  'Mon tour : reçu': 'Zamu yangu: nimepokea',
+  'Mon tour : {date}': 'Zamu yangu: {date}',
+  'ont payé': 'wamelipa',
+  'Achats': 'Manunuzi',
+  'Accueil': 'Mwanzo',
+  'Carnet': 'Daftari',
+  'Moi': 'Mimi',
+  'Je reçois le {date}': 'Napokea tarehe {date}',
+  'En retard : à payer depuis le {date}': 'Umechelewa: ulipaswa kulipa tarehe {date}',
+  'À payer avant le {date}': 'Lipa kabla ya {date}',
+  'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'Ili kurudi, utahitaji kodi ya SMS na PIN yako.',
+  'Se déconnecter': 'Toka',
 };

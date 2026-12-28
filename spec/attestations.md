@@ -1,6 +1,6 @@
 # Attestation de régularité
 
-> Version 0.1 — 21 novembre 2026 — implémenté : `db/022_attestations.sql`, `apps/api/src/attestations/`, écran « Attestation de régularité » dans l'app (menu de l'accueil et carnet).
+> Version 0.1 — 21 novembre 2026 — implémenté : `db/022_attestations.sql`, `apps/api/src/attestations/`, écran « Attestation de régularité » dans l'app (page « Moi » et carnet).
 
 Beaucoup de membres (marchandes, taxi-motards, artisans) n'ont aucun historique bancaire. Leurs cotisations dans Mchango, déclarées et confirmées par d'autres, sont une trace de sérieux. L'attestation leur permet de la montrer à qui ils veulent : IMF, coopec, bailleur, employeur.
 

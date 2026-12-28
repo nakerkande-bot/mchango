@@ -82,8 +82,11 @@ export function PinField(props: { label: string; value: string; onChange: (v: st
   );
 }
 
+/** `dock` : le bouton reste en bas de l'écran, sous le pouce. `note` : une phrase courte sous ce bouton. */
+type FormProps = { submit: string; action: () => Promise<unknown>; children: ReactNode; dock?: boolean; note?: string; disabled?: boolean };
+
 /** Formulaire à un bouton : bloque les doubles envois et affiche l'erreur. */
-export function Form({ submit, action, children }: { submit: string; action: () => Promise<unknown>; children: ReactNode }) {
+export function Form({ submit, action, children, dock, note, disabled }: FormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function send(event: FormEvent) {
@@ -99,16 +102,27 @@ export function Form({ submit, action, children }: { submit: string; action: () 
     }
   }
   return (
-    <form onSubmit={send}>
-      {children}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+    // Nos messages sont traduits, pas ceux du navigateur
+    <form onSubmit={send} className={dock ? "screen" : undefined} noValidate={dock}>
+      {/* On corrige la réponse : le message d'erreur a fini son travail */}
+      {dock ? (
+        <div className="body" onClick={() => setError(null)} onChange={() => setError(null)}>
+          {children}
+        </div>
+      ) : (
+        children
       )}
-      <button className="primary" disabled={busy}>
-        {busy ? tr("Patientez…") : submit}
-      </button>
+      <div className={dock ? "dock" : undefined}>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="primary" disabled={busy || disabled}>
+          {busy ? tr("Patientez…") : submit}
+        </button>
+        {note && <small>{note}</small>}
+      </div>
     </form>
   );
 }

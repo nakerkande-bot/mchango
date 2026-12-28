@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../infra/database.js';
+import { photoUrlSql } from '../common/photo-url.js';
 import { TODAY_DRC_SQL } from '../groups/membership.js';
 
 /**
@@ -64,6 +65,8 @@ export class CarnetService {
       goal_target: string | null;
       goal_date: string | null;
       goal_shared: boolean | null;
+      open_cycle: number | null;
+      open_confirmed: number;
     }>(
       `SELECT g.id AS group_id, g.name, g.status, g.currency, g.contribution_amount_minor AS amount, g.frequency,
               m.id AS membership_id,
@@ -79,10 +82,16 @@ export class CarnetService {
               (SELECT count(*)::int FROM contributions k
                 WHERE k.payer_membership_id = m.id AND k.status IN ('declared', 'disputed')) AS pending,
               s.kind AS goal_kind, s.label AS goal_label, s.target_amount_minor AS goal_target,
-              s.target_date::text AS goal_date, s.shared_with_group AS goal_shared
+              s.target_date::text AS goal_date, s.shared_with_group AS goal_shared,
+              oc.cycle_number AS open_cycle,
+              (SELECT count(*)::int FROM contributions k WHERE k.cycle_id = oc.id AND k.status = 'confirmed') AS open_confirmed
        FROM memberships m
        JOIN groups g ON g.id = m.group_id
        LEFT JOIN cycles mc ON mc.group_id = g.id AND mc.beneficiary_membership_id = m.id
+       -- Tour en cours : les mêmes chiffres que le tableau des tours
+       LEFT JOIN LATERAL (SELECT c.id, c.cycle_number FROM cycles c
+                          WHERE c.group_id = g.id AND c.status = 'open'
+                          ORDER BY c.cycle_number LIMIT 1) oc ON true
        LEFT JOIN savings_goals s ON s.membership_id = m.id AND s.archived_at IS NULL
        WHERE m.user_id = $1 AND m.status = 'active'
        ORDER BY g.created_at DESC`,
@@ -97,10 +106,12 @@ export class CarnetService {
       cycle_number: number;
       due_date: string;
       beneficiary: string;
+      beneficiary_photo: string | null;
       late: boolean;
     }>(
       `SELECT DISTINCT ON (g.id) g.id AS group_id, g.name, g.currency, g.contribution_amount_minor AS amount,
               c.cycle_number, c.due_date::text AS due_date, bu.full_name AS beneficiary,
+              ${photoUrlSql('bu.id')} AS beneficiary_photo,
               c.due_date < ${TODAY_DRC_SQL} AS late
        FROM memberships m
        JOIN groups g ON g.id = m.group_id AND g.status = 'active'
@@ -130,6 +141,7 @@ export class CarnetService {
         amountMinor: Number(p.amount),
         currency: p.currency,
         counterpart: p.beneficiary,
+        counterpartPhoto: p.beneficiary_photo,
         late: p.late,
       })),
       ...groups.rows
@@ -143,6 +155,7 @@ export class CarnetService {
           amountMinor: Number(g.amount) * g.expected,
           currency: g.currency,
           counterpart: null,
+          counterpartPhoto: null,
           late: false,
         })),
     ].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || (a.kind === 'pay' ? -1 : 1));
@@ -158,6 +171,10 @@ export class CarnetService {
         contributionAmountMinor: Number(g.amount),
         frequency: g.frequency,
         myTurn: g.my_cycle === null ? null : { cycleNumber: g.my_cycle, dueDate: g.my_due, status: g.my_cycle_status },
+        openTurn:
+          g.open_cycle === null
+            ? null
+            : { cycleNumber: g.open_cycle, confirmedCount: g.open_confirmed, expectedCount: g.expected },
         paidCount: g.paid_count,
         paidMinor: Number(g.paid),
         receivedCount: g.received_count,

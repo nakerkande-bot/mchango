@@ -88,16 +88,22 @@ class TontineScoreHero extends StatelessWidget {
   );
 }
 
-/// Un participant : sa photo dans l'anneau de son score, son rôle, son niveau et son nombre.
+/// Un participant : sa photo dans l'anneau de son score, son rôle, son tour, son niveau et son nombre.
 class MemberScoreCard extends StatelessWidget {
-  const MemberScoreCard({super.key, required this.member, required this.score});
+  const MemberScoreCard({super.key, required this.member, required this.score, this.showPhone = false});
 
   final Member member;
-  final Score score;
+
+  /// null : pas chargé, ou confidentiel.
+  final Score? score;
+
+  /// En préparation : on appelle les membres pour qu'ils signent.
+  final bool showPhone;
 
   @override
   Widget build(BuildContext context) {
-    final look = scoreLook(score);
+    final score = this.score;
+    final look = score == null ? null : scoreLook(score);
     final role = [
       if (member.role == 'president') t('Président(e)'),
       if (member.turnOrder != null) t('Tour {n}', {'n': member.turnOrder!}),
@@ -105,18 +111,18 @@ class MemberScoreCard extends StatelessWidget {
     return PersonCard(
       name: member.fullName,
       photo: member.photo,
-      ring: score.value,
-      color: look.color,
-      track: look.background,
-      details: [if (role.isNotEmpty) role],
-      pill: ScorePill(score, withValue: false),
-      trailing: score.value == null
+      ring: score?.value,
+      color: look?.color ?? Brand.green,
+      track: look?.background ?? Brand.mint,
+      details: [if (role.isNotEmpty) role, if (showPhone) member.phone],
+      pill: score == null ? null : ScorePill(score, withValue: false),
+      trailing: score?.value == null
           ? null
           : Column(
               children: [
                 Text(
-                  '${score.value}',
-                  style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, color: look.color),
+                  '${score!.value}',
+                  style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, color: look!.color),
                 ),
                 Text('/ 100', style: TextStyle(fontSize: 13, color: Brand.muted)),
               ],

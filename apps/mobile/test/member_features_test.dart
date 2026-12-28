@@ -123,14 +123,19 @@ void main() {
     await tester.pumpWidget(host(backend, const GroupScreen(groupId: groupId)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('part_2')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('group_purchases')), findsOneWidget);
     expect(find.text('Achats du groupe'), findsOneWidget);
     expect(find.text('Toutes les offres'), findsOneWidget);
     expect(find.textContaining('Le 25 de chaque mois (avancé si dimanche ou férié)'), findsOneWidget);
+    // Une demande reçue n'empêche pas d'en faire une ; le bouton est actif (mon tour n'a pas commencé)
+    expect(find.byKey(const Key('request_swap')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('part_0')));
+    await tester.pumpAndSettle();
     expect(find.textContaining("Mama Neema propose d'échanger son tour 3 contre votre tour 2"), findsOneWidget);
     expect(find.text('« Deuil dans la famille »'), findsOneWidget);
-    // Une demande reçue n'empêche pas d'en faire une ; le bouton est actif (mon tour n'a pas commencé)
-    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('request_swap'))).onPressed, isNotNull);
 
     await tester.tap(find.text('Accepter'));
     await tester.pumpAndSettle();

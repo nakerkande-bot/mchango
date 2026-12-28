@@ -8,7 +8,7 @@ import 'services.dart';
 import 'ui/auth/sign_in_flow.dart';
 import 'ui/auth/pending_reset_screen.dart';
 import 'ui/auth/unlock_screen.dart';
-import 'ui/home/home_screen.dart';
+import 'ui/home/main_shell.dart';
 import 'ui/onboarding/onboarding_screen.dart';
 import 'ui/profile/photo_screen.dart';
 import 'ui/theme.dart';
@@ -104,7 +104,7 @@ class _MchangoAppState extends State<MchangoApp> with WidgetsBindingObserver {
       AuthStatus.signedOut => const SignInFlow(),
       AuthStatus.locked => const UnlockScreen(),
       AuthStatus.recoveryPending => const PendingResetScreen(),
-      _ => const PhotoGate(child: HomeScreen()),
+      _ => const PhotoGate(child: MainShell()),
     };
   }
 
@@ -114,6 +114,7 @@ class _MchangoAppState extends State<MchangoApp> with WidgetsBindingObserver {
       services: widget.services,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
+        navigatorObservers: [MainShell.routes],
         title: 'Mchango',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),

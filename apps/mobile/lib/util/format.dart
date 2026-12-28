@@ -38,6 +38,15 @@ String formatDate(String isoDate) {
   return '${p[2]}/${p[1]}/${p[0]}';
 }
 
+/// « 2026-12-31 » → « jeudi 31 décembre », dans la langue de l'app.
+String formatDay(String isoDate) => _inWords('EEEE d MMMM', isoDate);
+
+/// « 2026-12-31 » → « 31 décembre ».
+String formatShortDay(String isoDate) => _inWords('d MMMM', isoDate);
+
+String _inWords(String pattern, String isoDate) =>
+    DateFormat(pattern, Lang.instance.current.code).format(DateTime.parse(isoDate));
+
 String formatDateTime(DateTime time) => DateFormat('dd/MM/yyyy HH:mm').format(time.toLocal());
 
 // Libellés en getters : ils suivent la langue choisie

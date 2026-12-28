@@ -14,7 +14,9 @@ import '../../l10n/l10n.dart';
 /// Carnet personnel : ce que j'ai versé et reçu (paiements confirmés), mes prochaines étapes,
 /// et le détail par tontine. Ce sont des montants constatés entre membres, pas un solde.
 class CarnetScreen extends StatelessWidget {
-  const CarnetScreen({super.key});
+  const CarnetScreen({super.key, this.refresh});
+
+  final Listenable? refresh;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +24,7 @@ class CarnetScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(t('Mon carnet'))),
       body: Loader<Carnet>(
+        refresh: refresh,
         load: api.carnet,
         builder: (context, c, reload) => RefreshIndicator(
           onRefresh: reload,

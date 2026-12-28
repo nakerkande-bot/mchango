@@ -43,8 +43,10 @@ void showInfo(BuildContext context, String message) {
 
 /// Gros bouton qui affiche un indicateur pendant l'action et montre l'erreur éventuelle.
 class BusyButton extends StatefulWidget {
-  const BusyButton({super.key, required this.label, required this.onPressed, this.icon, this.outlined = false});
+  const BusyButton({super.key, required this.label, required this.onPressed, this.icon, this.outlined = false, this.style});
 
+  /// Couleurs particulières (bouton blanc sur une carte verte).
+  final ButtonStyle? style;
   final String label;
   final IconData? icon;
 
@@ -75,8 +77,12 @@ class _BusyButtonState extends State<BusyButton> {
     final onPressed = widget.onPressed == null || _busy ? null : _run;
     final child = _busy
         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-        : Text(widget.label);
-    final style = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size.fromHeight(52)));
+        : Text(widget.label, textAlign: TextAlign.center);
+    final size = ButtonStyle(
+      minimumSize: WidgetStateProperty.all(const Size.fromHeight(52)),
+      padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 14, vertical: 6)),
+    );
+    final style = widget.style?.merge(size) ?? size;
     final icon = widget.icon == null || _busy ? null : Icon(widget.icon);
     if (widget.outlined) {
       return icon == null
@@ -89,9 +95,37 @@ class _BusyButtonState extends State<BusyButton> {
   }
 }
 
+/// Sonnette : « rechargez-vous ». Partagée par les parties d'un même écran.
+class RefreshBell extends ChangeNotifier {
+  void ring() => notifyListeners();
+}
+
+/// Se recharge quand la sonnette sonne.
+mixin Refreshed<W extends StatefulWidget> on State<W> {
+  Listenable? get refresh;
+  Future<void> reload();
+
+  void _onRing() => reload();
+
+  @override
+  void initState() {
+    super.initState();
+    refresh?.addListener(_onRing);
+  }
+
+  @override
+  void dispose() {
+    refresh?.removeListener(_onRing);
+    super.dispose();
+  }
+}
+
 /// Charge des données, affiche l'attente, l'erreur (avec « Réessayer ») ou le contenu.
 class Loader<T> extends StatefulWidget {
-  const Loader({super.key, required this.load, required this.builder});
+  const Loader({super.key, required this.load, required this.builder, this.refresh});
+
+  /// Recharge quand il sonne, en gardant l'écran affiché.
+  final Listenable? refresh;
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T data, Future<void> Function() reload) builder;
@@ -100,10 +134,14 @@ class Loader<T> extends StatefulWidget {
   State<Loader<T>> createState() => _LoaderState<T>();
 }
 
-class _LoaderState<T> extends State<Loader<T>> {
+class _LoaderState<T> extends State<Loader<T>> with Refreshed {
   late Future<T> _future = widget.load();
 
-  Future<void> _reload() async {
+  @override
+  Listenable? get refresh => widget.refresh;
+
+  @override
+  Future<void> reload() async {
     final next = widget.load();
     // Bloc et non flèche : setState ne doit pas recevoir une fonction qui renvoie un Future
     setState(() {
@@ -118,50 +156,69 @@ class _LoaderState<T> extends State<Loader<T>> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: const BoxDecoration(color: Brand.goldLight, shape: BoxShape.circle),
-                    child: const Icon(AppIcons.cloudSlash, size: 40, color: Brand.goldDark),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    t('Impossible de charger'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    errorMessage(snapshot.error!),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Brand.muted),
-                  ),
-                  const SizedBox(height: 20),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(180, 48)),
-                    onPressed: _reload,
-                    icon: const Icon(AppIcons.arrowClockwise),
-                    label: Text(t('Réessayer')),
-                  ),
-                ],
-              ),
-            ),
-          );
+          return LoadError(error: snapshot.error!, onRetry: reload);
         }
         if (!snapshot.hasData) {
-          return const Center(
-            child: SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 3, color: Brand.green)),
-          );
+          return const Waiting();
         }
-        return widget.builder(context, snapshot.data as T, _reload);
+        return widget.builder(context, snapshot.data as T, reload);
       },
     );
   }
+}
+
+/// Attente, au milieu de l'écran.
+class Waiting extends StatelessWidget {
+  const Waiting({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Center(
+    child: SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 3, color: Brand.green)),
+  );
+}
+
+/// Chargement raté : pourquoi, et « Réessayer ».
+class LoadError extends StatelessWidget {
+  const LoadError({super.key, required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(color: Brand.goldLight, shape: BoxShape.circle),
+              child: const Icon(AppIcons.cloudSlash, size: 40, color: Brand.goldDark),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              t('Impossible de charger'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              errorMessage(error),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Brand.muted),
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(180, 48)),
+              onPressed: onRetry,
+              icon: const Icon(AppIcons.arrowClockwise),
+              label: Text(t('Réessayer')),
+            ),
+          ],
+        ),
+      ),
+    );
 }
 
 /// Champ PIN : 6 chiffres masqués, clavier numérique.

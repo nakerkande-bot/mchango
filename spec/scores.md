@@ -1,6 +1,6 @@
 # Score des participants et des tontines
 
-> Version 0.1 — 26 décembre 2026 — implémenté : `apps/api/src/scores/`, carte « Scores » dans la page d'une tontine (mobile et web).
+> Version 0.1 — 26 décembre 2026 — implémenté : `apps/api/src/scores/`, onglet « Membres » d'une tontine (mobile et web).
 
 Une note de 0 à 100 qui dit si les cotisations sont payées à temps. Même règle pour une personne et pour une tontine, assez simple pour être refaite à la main.
 

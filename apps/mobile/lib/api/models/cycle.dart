@@ -32,6 +32,9 @@ class CycleSummary {
 }
 
 class Board {
+  /// Le tour en cours (null : aucun).
+  CycleSummary? get openCycle => cycles.where((c) => c.status == 'open').firstOrNull;
+
   Board.fromJson(Json j)
     : myMembershipId = j['myMembershipId'] as String,
       cycles = [for (final c in j['cycles'] as List) CycleSummary.fromJson(c as Json)];
@@ -190,6 +193,11 @@ class CycleDetail {
   final List<PayerRow> payers;
 
   bool get iAmBeneficiary => myMembershipId == beneficiaryMembershipId;
+
+  bool get isClosed => status == 'completed' || status == 'cancelled';
+
+  /// Je n'ai pas encore payé, et le tour l'attend.
+  bool get iMustPay => !isClosed && (myRow?.status == 'expected' || myRow?.status == 'late');
   PayerRow? get myRow {
     for (final p in payers) {
       if (p.membershipId == myMembershipId) return p;

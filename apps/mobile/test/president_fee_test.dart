@@ -130,6 +130,8 @@ void main() {
 
     expect(find.byKey(const Key('declare_president_fee')), findsNothing, reason: 'elle ne se paie pas elle-même');
     await tester.scrollUntilVisible(find.byKey(const Key('confirm_president_fee')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('confirm_president_fee')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm_president_fee')));
     await tester.pumpAndSettle();
     expect(backend.bodiesOf('POST', '/president-fees/fee-1/decisions').single['decision'], 'confirm');

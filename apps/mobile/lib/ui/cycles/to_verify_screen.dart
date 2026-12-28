@@ -8,55 +8,34 @@ import '../app_icons.dart';
 import '../common.dart';
 import '../profile/person_card.dart';
 import '../theme.dart';
+import '../sms/received_sms.dart';
 import 'cycle_screen.dart';
-
-/// Entrée « À vérifier » de l'accueil : toujours visible, dorée quand une réponse est attendue.
-class ToVerifyBanner extends StatelessWidget {
-  const ToVerifyBanner({super.key, required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Brand.goldLight,
-    borderRadius: BorderRadius.circular(16),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            const Icon(AppIcons.sealCheck, size: 22, color: Brand.goldDark),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                count == 1
-                    ? t('1 paiement attend votre réponse')
-                    : t('{n} paiements attendent votre réponse', {'n': count}),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-            ),
-            const Icon(AppIcons.caretRight, size: 18, color: Brand.goldDark),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+import 'decide_payment.dart';
+import 'payment_checks.dart';
 
 /// Menu « À vérifier » : les paiements qui attendent ma réponse, toutes tontines confondues (spec/cycles.md).
 class ToVerifyScreen extends StatelessWidget {
-  const ToVerifyScreen({super.key});
+  const ToVerifyScreen({super.key, this.refresh, this.onCount});
+
+  final Listenable? refresh;
+
+  /// Combien de paiements attendent : la pastille du menu.
+  final ValueChanged<int>? onCount;
 
   @override
   Widget build(BuildContext context) {
     final api = Services.of(context).api;
     return Scaffold(
-      appBar: AppBar(title: Text(t('À vérifier'))),
+      appBar: AppBar(
+        title: Text(t('À vérifier'), style: Theme.of(context).textTheme.headlineSmall),
+      ),
       body: Loader<List<PaymentToVerify>>(
-        load: api.paymentsToVerify,
+        refresh: refresh,
+        load: () async {
+          final payments = await api.paymentsToVerify();
+          onCount?.call(payments.length);
+          return payments;
+        },
         builder: (context, payments, reload) => RefreshIndicator(
           onRefresh: reload,
           child: ListView(
@@ -65,7 +44,7 @@ class ToVerifyScreen extends StatelessWidget {
                 ? [const _NothingToVerify()]
                 : [
                     Text(
-                      t("Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent."),
+                      t("Regardez d'abord votre compte, ou l'argent en main."),
                       style: TextStyle(color: Brand.muted),
                     ),
                     for (final p in payments) _card(context, p, reload),
@@ -76,7 +55,10 @@ class ToVerifyScreen extends StatelessWidget {
     );
   }
 
-  String _question(PaymentToVerify v) {
+  // Le « ? » reste avec le dernier mot, jamais seul à la ligne
+  String _question(PaymentToVerify v) => _ask(v).replaceAll(' ?', '\u00A0?');
+
+  String _ask(PaymentToVerify v) {
     final p = v.payment;
     final names = {
       'amount': formatAmount(p.amountMinor, v.currency),
@@ -95,12 +77,25 @@ class ToVerifyScreen extends StatelessWidget {
     final p = v.payment;
     final api = Services.of(context).api;
     final style = contributionStatusStyles[p.status == 'disputed' ? 'disputed' : 'declared']!;
-    Future<void> answer() async {
-      await api.decide(p.contributionId, p.myAction!);
+    // La même réponse que sur la page du tour, avec les mêmes vérifications avant « J'ai reçu »
+    Future<void> answer(String decision) async {
+      if (v.isPresidentFee) {
+        final note = decision == 'dispute' ? await askReason(context) : null;
+        if (decision == 'dispute' && note == null) return;
+        await api.decidePresidentFee(p.contributionId, decision, note: note);
+      } else {
+        final cycle = await api.cycle(v.groupId, p.cycleNumber);
+        final contribution = cycle.payers
+            .map((r) => r.contribution)
+            .where((c) => c?.id == p.contributionId)
+            .firstOrNull;
+        if (!context.mounted) return;
+        // Paiement déjà réglé entre-temps : la liste rechargée le dira
+        if (contribution != null && !await decidePayment(context, contribution, decision)) return;
+      }
       await reload();
     }
 
-    // « J'ai reçu » se donne sur la page du tour : elle montre les vérifications à faire avant
     Future<void> open() async {
       final group = await api.group(v.groupId);
       if (!context.mounted) return;
@@ -125,14 +120,38 @@ class ToVerifyScreen extends StatelessWidget {
       ],
       pill: StatusPill(style.label, icon: style.icon, color: style.color, background: style.background),
       children: [
-        Text(_question(v), style: const TextStyle(fontWeight: FontWeight.w600)),
-        switch (p.myAction) {
-          'validate' => BusyButton(label: t('Je valide'), icon: AppIcons.sealCheck, onPressed: answer),
-          'witness' => BusyButton(label: t("J'ai vu la remise"), icon: AppIcons.eye, onPressed: answer),
-          _ => BusyButton(label: t('Ouvrir et répondre'), icon: AppIcons.arrowRight, onPressed: open),
-        },
-        if (p.myAction != 'confirm')
-          BusyButton(label: t('Voir le tour'), icon: AppIcons.arrowRight, outlined: true, onPressed: open),
+        Text(_question(v), style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w600)),
+        if (p.myAction == 'confirm' && p.txReference != null)
+          ReceivedSms(txReference: p.txReference!, amountMinor: p.amountMinor, currency: v.currency),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              // Déjà contesté, ou au président de valider : on va voir le tour
+              child: p.myAction != 'validate' && p.status == 'declared'
+                  ? BusyButton(label: t('Non'), outlined: true, onPressed: () => answer('dispute'))
+                  : BusyButton(
+                      label: t('Voir le tour'),
+                      outlined: true,
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      onPressed: open,
+                    ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: BusyButton(
+                label: switch (p.myAction) {
+                  'validate' => t('Je valide'),
+                  'witness' => t("Oui, j'ai vu"),
+                  _ => t("Oui, j'ai reçu"),
+                },
+                icon: p.myAction == 'validate' ? AppIcons.sealCheck : AppIcons.check,
+                onPressed: () => answer(p.myAction!),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

@@ -26,7 +26,8 @@ export function setLanguage(next: string | null) {
 
 /** Traduit un texte écrit en français ; {1}, {2}… sont remplacés. Texte sans traduction : le français. */
 export function tr(french: string, ...args: unknown[]): string {
-  return (TABLES[current][french] ?? french).replace(/\{(\d+)\}/g, (_, n) => {
+  // Espace insécable avant « ? », « : », « » » : jamais seuls en début de ligne
+  return (TABLES[current][french] ?? french).replace(/ (?=[?!:;»])/g, "\u00a0").replace(/\{(\d+)\}/g, (_, n) => {
     const value = args[Number(n) - 1];
     return value == null || value === false ? "" : String(value);
   });

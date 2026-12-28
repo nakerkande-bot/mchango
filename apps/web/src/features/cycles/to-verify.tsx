@@ -1,30 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { tr } from "@/lib/i18n";
 import { api } from "@/lib/api";
 import { amount, METHODS } from "@/lib/format";
-import type { PaymentToVerify } from "@/lib/types";
+import type { CycleDetail, PaymentToVerify } from "@/lib/types";
 import { Icon } from "@/components/icons";
 import { PersonCard, Pill } from "@/components/person";
-import { Action, Status, useLoad } from "@/components/ui-extra";
+import { Action, Status, type useLoad } from "@/components/ui-extra";
+import { decide, DisputeForm, Received } from "./decisions";
 
-const PATH = "/me/payments-to-verify";
-
-/** Entrée « À vérifier » de l'accueil : toujours visible, dorée quand une réponse est attendue. */
-export function useToVerifyCount() {
-  return useLoad<PaymentToVerify[]>(PATH).data?.length;
-}
-
-/** Bandeau de l'accueil : seulement quand un paiement attend ma réponse. */
-export function ToVerifyBanner({ count, go }: { count: number; go: (to: string) => void }) {
-  return (
-    <button className="card open line notice" onClick={() => go("verify")}>
-      <Icon name="verify" size={22} />
-      <b>{count === 1 ? tr("1 paiement attend votre réponse") : tr("{1} paiements attendent votre réponse", count)}</b>
-      <Icon name="chevron" size={18} />
-    </button>
-  );
-}
+/** Chargée par le menu du bas, qui en montre le nombre. */
+type List = ReturnType<typeof useLoad<PaymentToVerify[]>>;
 
 function question(p: PaymentToVerify) {
   const sum = amount(p.amountMinor, p.currency);
@@ -35,12 +22,7 @@ function question(p: PaymentToVerify) {
 }
 
 /** Menu « À vérifier » : les paiements qui attendent ma réponse, toutes tontines confondues (spec/cycles.md). */
-export function ToVerify({ go }: { go: (to: string) => void }) {
-  const { data, error, reload } = useLoad<PaymentToVerify[]>(PATH);
-  const answer = async (p: PaymentToVerify) => {
-    await api(`/contributions/${p.contributionId}/decisions`, { decision: p.myAction });
-    await reload();
-  };
+export function ToVerify({ list: { data, error, reload }, go }: { list: List; go: (to: string) => void }) {
   return (
     <>
       <h1>{tr("À vérifier")}</h1>
@@ -54,10 +36,8 @@ export function ToVerify({ go }: { go: (to: string) => void }) {
           <p>{tr("Un paiement apparaît ici quand c'est à vous de répondre.")}</p>
         </div>
       )}
-      {!!data?.length && <p>{tr("Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.")}</p>}
-      {data?.map((p) => {
-        const turn = `g/${p.groupId}/${p.cycleNumber}`;
-        return (
+      {!!data?.length && <p>{tr("Regardez d'abord votre compte, ou l'argent en main.")}</p>}
+      {data?.map((p) => (
           <PersonCard
             key={p.contributionId}
             name={p.payer.fullName}
@@ -75,16 +55,50 @@ export function ToVerify({ go }: { go: (to: string) => void }) {
               </Pill>
             }
           >
-            <b>{question(p)}</b>
-            {p.myAction === "validate" && <Action label={tr("Je valide")} run={() => answer(p)} />}
-            {p.myAction === "witness" && <Action label={tr("J'ai vu le paiement (témoin)")} run={() => answer(p)} />}
-            {/* « J'ai reçu » se donne sur le tour, qui montre les vérifications à faire avant */}
-            <button className={p.myAction === "confirm" ? "primary" : "secondary"} onClick={() => go(turn)}>
-              {p.myAction === "confirm" ? tr("Ouvrir et répondre") : tr("Voir le tour")}
-            </button>
+            <Answers p={p} reload={reload} go={go} />
           </PersonCard>
-        );
-      })}
+        ))}
+    </>
+  );
+}
+
+/** « Non » ou « Oui » : la même réponse que sur la page du tour, avec les mêmes vérifications avant. */
+function Answers({ p, reload, go }: { p: PaymentToVerify; reload: () => Promise<void>; go: (to: string) => void }) {
+  const [refusing, setRefusing] = useState(false);
+  const fee = p.kind === "presidentFee";
+  const answer = async (body: object) => {
+    await (fee ? api(`/president-fees/${p.contributionId}/decisions`, body) : decide(p.contributionId, body));
+    await reload();
+  };
+  const find = async () => {
+    const cycle = await api<CycleDetail>(`/groups/${p.groupId}/cycles/${p.cycleNumber}`);
+    return cycle.payers.map((r) => r.contribution).find((c) => c?.id === p.contributionId) ?? undefined;
+  };
+  // Déjà contesté, ou au président de valider : on va voir le tour
+  const refusable = p.myAction !== "validate" && p.status === "declared";
+  return (
+    <>
+      <b className="question">{question(p)}</b>
+      {refusing ? (
+        <DisputeForm cancel={() => setRefusing(false)} send={(note) => answer({ decision: "dispute", note })} />
+      ) : (
+        <div className="answers">
+          <button type="button" className="secondary" onClick={() => (refusable ? setRefusing(true) : go(`g/${p.groupId}/${p.cycleNumber}`))}>
+            {refusable ? tr("Non") : tr("Voir le tour")}
+          </button>
+          <div>
+            {p.myAction === "validate" ? (
+              <Action label={tr("Je valide")} run={() => answer({ decision: "validate" })} />
+            ) : p.myAction === "witness" ? (
+              <Action label={tr("Oui, j'ai vu")} run={() => answer({ decision: "witness" })} />
+            ) : fee ? (
+              <Action label={tr("Oui, j'ai reçu")} run={() => answer({ decision: "confirm" })} />
+            ) : (
+              <Received find={find} label={tr("Oui, j'ai reçu")} done={reload} />
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

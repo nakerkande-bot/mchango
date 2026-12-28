@@ -94,7 +94,8 @@ void main() {
 
     await tester.tap(card);
     await tester.pumpAndSettle();
-    expect(find.text('Qui reçoit : Maman Neema'), findsOneWidget);
+    expect(find.text('Tour 2 · reçoit le 31 décembre'), findsOneWidget);
+    expect(find.text('Maman Neema'), findsOneWidget);
   });
 
   testWidgets('après le dernier tour, personne ne suit', (tester) async {

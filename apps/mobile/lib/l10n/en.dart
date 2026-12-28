@@ -63,8 +63,6 @@ const en = <String, String>{
       'Each member pays the beneficiary of the turn directly. {notice}',
   'Chaque membre signe ce règlement avant le démarrage. Si le président change le montant, la date ou l\'ordre des tours, il faut signer à nouveau.':
       'Every member signs these rules before the start. If the president changes the amount, the date or the turn order, everyone must sign again.',
-  'Chaque membre verse':
-      'Each member pays',
   'Chaque mois':
       'Every month',
   'Chaque paiement est déclaré, confirmé par celui qui reçoit, et inscrit dans un journal que personne ne peut modifier.':
@@ -195,10 +193,6 @@ const en = <String, String>{
       'Sent to {phone}. It expires in 5 minutes.',
   'Espèces':
       'Cash',
-  'Ex. : 20':
-      'E.g. 20',
-  'Ex. : 20 000':
-      'E.g. 20 000',
   'Ex. : Kwetu – achat véhicule':
       'E.g. Kwetu – vehicle purchase',
   'Ex. : je n\'ai rien reçu, montant différent…':
@@ -329,8 +323,6 @@ const en = <String, String>{
       'New PIN (6 digits)',
   'Nouvelle tontine':
       'New tontine',
-  'Numéro : {phone}':
-      'Number: {phone}',
   'Numéro de téléphone':
       'Phone number',
   'OK':
@@ -411,8 +403,6 @@ const en = <String, String>{
       'Refuse',
   'Refuser la demande ?':
       'Refuse the request?',
-  'Rejoignez ou créez votre première tontine.':
-      'Join or create your first tontine.',
   'Rejoindre':
       'Join',
   'Rejoindre une tontine':
@@ -785,8 +775,6 @@ const en = <String, String>{
       'At each turn, one member receives it all',
   'À venir':
       'Upcoming',
-  'à {name} · {phone}':
-      'to {name} · {phone}',
   'Donner mon avis':
       'Give feedback',
   'Écrivez votre avis.':
@@ -1236,8 +1224,6 @@ const en = <String, String>{
       "Turn {n} · {name}",
   "Membres : {n}":
       "Members: {n}",
-  "Tontines : {n} · en cours : {active}":
-      "Tontines: {n} · active: {active}",
   "Versé · paiements : {n}":
       "Paid · payments: {n}",
   "Reçu · paiements : {n}":
@@ -1469,10 +1455,6 @@ const en = <String, String>{
       "1 payment is waiting for your answer",
   "{n} paiements attendent votre réponse":
       "{n} payments are waiting for your answer",
-  "Voir les paiements qui attendent votre réponse":
-      "See the payments waiting for your answer",
-  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
-      "First check your Mobile Money account, or the cash in hand. Mchango cannot see your money.",
   "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
       "{receiver} confirmed receiving the money. Do you approve this payment?",
   "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
@@ -1481,8 +1463,6 @@ const en = <String, String>{
       "Did you receive {amount} from {payer}?",
   "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
       "{amount} from {payer}: has it arrived in your Mobile Money account?",
-  "Ouvrir et répondre":
-      "Open and answer",
   "Un paiement apparaît ici quand c'est à vous de répondre.":
       "A payment appears here when it is your turn to answer.",
   "Remplir tout seul avec le SMS du paiement ?": "Fill it in automatically from the payment SMS?",
@@ -1513,10 +1493,41 @@ const en = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "{name} will then say “I received it” once handed the money.",
   "Oui, j'ai l'argent": "Yes, I have the money",
   "Paiement marqué. {name} doit maintenant confirmer.": "Payment marked. {name} must now confirm.",
-  'À payer à {name}':
-      'To pay to {name}',
-  'Mon tour de recevoir':
-      'My turn to receive',
   '{payer} à {receiver}':
       '{payer} to {receiver}',
+  "J'ai payé {amount}": 'I paid {amount}',
+  'Choisissez comment vous avez payé': 'Choose how you paid',
+  'À {name}': 'To {name}',
+  'Son numéro': 'Their number',
+  'Numéro copié.': 'Number copied.',
+  "Regardez d'abord votre compte, ou l'argent en main.": 'First check your account, or the cash in hand.',
+  "Oui, j'ai vu": 'Yes, I saw it',
+  "Oui, j'ai reçu": 'Yes, I received it',
+  'Tour {n} · reçoit le {date}': 'Turn {n} · receives on {date}',
+  'Payé : {paid} · À vérifier : {check} · En attente : {wait}': 'Paid: {paid} · To check: {check} · Waiting: {wait}',
+  '{done} sur {total}': '{done} of {total}',
+  'Quelle tontine créez-vous ?': 'What tontine are you creating?',
+  'Combien paie chaque membre ?': 'How much does each member pay?',
+  'À chaque tour': 'Each turn',
+  'Nombre de membres': 'Number of members',
+  'Quand commence le premier tour ?': 'When does the first turn start?',
+  'Le président reçoit-il une part ?': 'Does the president get a share?',
+  'Jour': 'Day',
+  'Semaine': 'Week',
+  'Mois': 'Month',
+  'Scores pas chargés.': 'Scores not loaded.',
+  'Préparation': 'Setup',
+  'Infos': 'Info',
+  'Mon tour : reçu': 'My turn: received',
+  'Mon tour : {date}': 'My turn: {date}',
+  'ont payé': 'have paid',
+  'Achats': 'Buy',
+  'Accueil': 'Home',
+  'Carnet': 'Record',
+  'Moi': 'Me',
+  'Je reçois le {date}': 'I receive on {date}',
+  'En retard : à payer depuis le {date}': 'Late: due since {date}',
+  'À payer avant le {date}': 'Pay before {date}',
+  'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'To come back, you will need an SMS code and your PIN.',
+  'Se déconnecter': 'Sign out',
 };

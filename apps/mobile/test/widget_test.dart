@@ -184,7 +184,8 @@ void main() {
 
     expect(find.text('Vous recevez ce tour'), findsOneWidget);
     expect(find.text('Papa Jean'), findsOneWidget);
-    expect(find.textContaining('À vérifier'), findsOneWidget);
+    expect(find.text('À vérifier'), findsOneWidget);
+    expect(find.byKey(const Key('pay')), findsNothing, reason: 'on ne se paie pas soi-même');
     await tester.tap(find.text("J'ai reçu"));
     await tester.pumpAndSettle();
 
@@ -209,8 +210,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Payez 20 000 FC à Mama Furaha'), findsOneWidget);
-    expect(find.text('Numéro : +243990000001'), findsOneWidget);
-    expect(find.text("J'ai payé"), findsOneWidget);
+    expect(find.text('+243990000001'), findsOneWidget);
+    expect(find.byKey(const Key('copy_number')), findsOneWidget);
+    expect(find.text("J'ai payé 20 000 FC"), findsOneWidget);
     expect(find.text("J'ai reçu"), findsNothing);
   });
 

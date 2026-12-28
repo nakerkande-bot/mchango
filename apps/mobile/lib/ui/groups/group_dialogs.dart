@@ -98,3 +98,13 @@ Future<void> leaveGroup(BuildContext context, Group g) async {
     if (context.mounted) showError(context, e);
   }
 }
+
+/// Crée une invitation, puis montre le code à partager.
+Future<void> inviteMembers(BuildContext context, Group g) async {
+  try {
+    final invitation = await Services.of(context).api.createInvitation(g.id);
+    if (context.mounted) await showInvitationDialog(context, invitation);
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}

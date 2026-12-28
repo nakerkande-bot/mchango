@@ -5,7 +5,7 @@ import '../app_icons.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
 
-/// Nom et statut, puis les chiffres clés dans un bloc.
+/// Statut, puis les chiffres clés dans un bloc. Le nom est dans la barre du haut.
 class GroupHeader extends StatelessWidget {
   const GroupHeader({super.key, required this.group});
 
@@ -22,11 +22,10 @@ class GroupHeader extends StatelessWidget {
     };
     final soft = Brand.muted;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(g.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.15)),
           if (g.presidentFeeBps > 0)
             Text(
               '${t('Part du président')} · ${g.presidentFeeBps ~/ 100} %',
@@ -74,7 +73,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
   );
 }
 

@@ -10,7 +10,7 @@ import 'package:mchango/services.dart';
 import 'package:mchango/storage/key_value_store.dart';
 import 'package:mchango/api/models.dart';
 import 'package:mchango/ui/cycles/declare_screen.dart';
-import 'package:mchango/ui/groups/group_turns.dart';
+import 'package:mchango/ui/cycles/turn_summary.dart';
 import 'package:mchango/ui/profile/member_avatar.dart';
 import 'package:mchango/ui/profile/photo_screen.dart';
 
@@ -123,22 +123,31 @@ void main() {
     }
 
     testWidgets('sur la carte du tour en cours', (tester) async {
-      final cycle = CycleSummary.fromJson({
-        'cycleNumber': 1,
-        'dueDate': '2026-12-31',
-        'status': 'open',
-        'beneficiary': {'membershipId': 'm-2', 'fullName': name},
-        'confirmedCount': 0,
-        'expectedCount': 2,
+      final group = Group.fromJson({
+        'id': 'g-1', 'name': 'Famille', 'currency': 'USD', 'contributionAmountMinor': 2000, 'frequency': 'weekly',
+        'startDate': '2026-12-31', 'status': 'active', 'maxMembers': 3, 'turnOrderMode': 'draw', 'drawSeed': null,
+        'myRole': 'member', 'memberCount': 1,
+        'members': [
+          {'membershipId': 'm-2', 'userId': 'u-2', 'fullName': name, 'phone': '+243990000002', 'role': 'member', 'turnOrder': 1, 'photo': photo},
+        ],
+      });
+      final cycle = CycleDetail.fromJson({
+        'myMembershipId': 'm-1', 'cycleNumber': 1, 'dueDate': '2026-12-31', 'status': 'open',
+        'beneficiaryMembershipId': 'm-2',
+        'payers': [
+          for (var i = 0; i < 14; i++)
+            {'membershipId': 'p-$i', 'fullName': 'P', 'status': i < 3 ? 'confirmed' : 'expected', 'decisions': <Object>[]},
+        ],
       });
       await showOnSmallPhone(
         tester,
         Scaffold(
           body: ListView(
-            children: [CurrentCycleCard(title: 'Tour 1 : $name', photo: photo, cycle: cycle, mine: false, onOpen: () {})],
+            children: [TurnSummary(group: group, cycle: cycle, beneficiary: group.members.single)],
           ),
         ),
       );
+      expect(find.text('Payé : 3 · À vérifier : 0 · En attente : 11'), findsOneWidget);
       expectPhoto(tester);
     });
 

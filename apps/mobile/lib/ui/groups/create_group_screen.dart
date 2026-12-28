@@ -1,16 +1,20 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services.dart';
 import '../../util/format.dart';
 import '../app_icons.dart';
+import '../bottom_action.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'frequency_picker.dart';
-import 'president_fee_picker.dart';
+import 'group_category_picker.dart';
 import 'group_screen.dart';
-import '../../l10n/l10n.dart';
+import 'payout_preview.dart';
+import 'president_fee_picker.dart';
 
+/// Créer une tontine en quatre questions, une par écran : qui, combien, à combien, la part du président.
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key});
 
@@ -36,6 +40,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   bool get _paydayAllowed => _category == 'workers' && _frequency == 'monthly';
   DateTime _startDate = DateTime.now().add(const Duration(days: 7));
 
+  static const _steps = 4;
+  int _step = 0;
+  final _scroll = ScrollController();
+
   /// Erreurs affichées sous chaque champ, après un premier essai de validation.
   String? _nameError, _amountError, _membersError;
 
@@ -50,6 +58,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _name.dispose();
     _amount.dispose();
     _maxMembers.dispose();
@@ -70,25 +79,48 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     if (picked != null) setState(() => _startDate = picked);
   }
 
-  Future<void> _create() async {
+  /// Vérifie l'étape avant de passer à la suivante : l'erreur s'affiche là où l'on est.
+  bool _valid() {
     final amount = parseAmount(_amount.text, _currency);
     final max = int.tryParse(_maxMembers.text.trim());
     setState(() {
-      _nameError = _name.text.trim().length < 2 ? t('Donnez un nom à la tontine.') : null;
-      _amountError = amount == null || amount <= 0
-          ? t('Entrez un montant en chiffres, par exemple {example}.', {'example': _currency == 'USD' ? '20' : '20000'})
-          : null;
-      _membersError = max == null || max < 2 || max > 100 ? t('Entre 2 et 100 membres.') : null;
+      switch (_step) {
+        case 0:
+          _nameError = _name.text.trim().length < 2 ? t('Donnez un nom à la tontine.') : null;
+        case 1:
+          _amountError = amount == null || amount <= 0
+              ? t('Entrez un montant en chiffres, par exemple {example}.', {
+                  'example': _currency == 'USD' ? '20' : '20000',
+                })
+              : null;
+        case 2:
+          _membersError = max == null || max < 2 || max > 100 ? t('Entre 2 et 100 membres.') : null;
+      }
     });
-    if (_nameError != null || _amountError != null || _membersError != null) return;
+    return switch (_step) {
+      0 => _nameError == null,
+      1 => _amountError == null,
+      2 => _membersError == null,
+      _ => true,
+    };
+  }
 
+  void _go(int step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  Future<void> _next() async {
+    if (!_valid()) return;
+    if (_step < _steps - 1) return _go(_step + 1);
     final group = await Services.of(context).api.createGroup(
       name: _name.text.trim(),
       currency: _currency,
-      contributionAmountMinor: amount!,
+      contributionAmountMinor: parseAmount(_amount.text, _currency)!,
       frequency: _frequency,
       startDate: _startIso,
-      maxMembers: max!,
+      maxMembers: int.parse(_maxMembers.text.trim()),
       category: _category,
       payday: _paydayAllowed ? _payday : null,
       paydayShift: _paydayAllowed && _payday != null ? _paydayShift : null,
@@ -106,282 +138,231 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     return amount * (max - 1);
   }
 
-  /// Montant reçu par chaque bénéficiaire si le groupe est complet.
-  Widget _payoutPreview(BuildContext context) {
-    final amount = parseAmount(_amount.text, _currency);
-    final max = int.tryParse(_maxMembers.text.trim());
-    if (amount == null || amount <= 0 || max == null || max < 2 || max > 100) return const SizedBox.shrink();
-    return Container(
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Brand.mint, borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        children: [
-          const Icon(AppIcons.piggyBank, color: Brand.green, size: 32),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                // Une seule phrase à traduire ; le montant reste mis en valeur là où la langue le place
-                children: [
-                  for (final (i, part) in t(
-                    'Avec {n} membres, chaque bénéficiaire recevra {amount} à son tour (les cotisations des autres membres).',
-                    {'n': max},
-                  ).split('{amount}').indexed) ...[
-                    if (i > 0)
-                      TextSpan(
-                        text: formatAmount(amount * (max - 1), _currency),
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.green),
-                      ),
-                    TextSpan(text: part),
-                  ],
-                ],
-              ),
+  @override
+  Widget build(BuildContext context) => PopScope(
+    // « Retour » revient à la question d'avant, sans rien perdre
+    canPop: _step == 0,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _go(_step - 1);
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(t('Nouvelle tontine')),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Text(
+              t('{done} sur {total}', {'done': _step + 1, 'total': _steps}),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.muted),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isUsd = _currency == 'USD';
-    return Scaffold(
-      appBar: AppBar(title: Text(t('Nouvelle tontine'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      body: Column(
         children: [
-          _Section(
-            title: t('La tontine'),
-            children: [
-              TextField(
-                key: const Key('group_name'),
-                controller: _name,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: t('Nom de la tontine'),
-                  hintText: t('Ex. : Kwetu – achat véhicule'),
-                  helperText: t("Vous pouvez y mettre l'objectif du groupe."),
-                  errorText: _nameError,
-                ),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: StepProgress(done: _step + 1, total: _steps, color: Brand.green, background: Brand.neutral),
           ),
-          _Section(
-            title: t('La cotisation'),
-            children: [
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: 'CDF', label: Text(t('Francs (FC)'))),
-                  ButtonSegment(value: 'USD', label: Text(t('Dollars (\$)'))),
-                ],
-                selected: {_currency},
-                onSelectionChanged: (s) => setState(() {
-                  _currency = s.first;
-                  _amount.clear();
-                }),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                key: const Key('group_amount'),
-                controller: _amount,
-                keyboardType: TextInputType.numberWithOptions(decimal: isUsd),
-                inputFormatters: [FilteringTextInputFormatter.allow(isUsd ? RegExp(r'[0-9.,]') : RegExp(r'[0-9 ]'))],
-                decoration: InputDecoration(
-                  labelText: t("Combien chacun paie à chaque tour"),
-                  hintText: isUsd ? t('Ex. : 20') : t('Ex. : 20 000'),
-                  suffixText: isUsd ? '\$' : 'FC',
-                  errorText: _amountError,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(t('Tous les combien ?'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              FrequencyPicker(value: _frequency, onChanged: (v) => setState(() => _frequency = v)),
-              const SizedBox(height: 16),
-              PresidentFeePicker(
-                bps: _presidentFeeBps,
-                currency: _currency,
-                potMinor: _potPreview(),
-                onChanged: (v) => setState(() => _presidentFeeBps = v),
-              ),
-            ],
+          Expanded(
+            child: ListView(
+              controller: _scroll,
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+              children: switch (_step) {
+                0 => _who(context),
+                1 => _howMuch(context),
+                2 => _howMany(context),
+                _ => _fee(context),
+              },
+            ),
           ),
-          _Section(
-            title: t('Les membres'),
-            children: [
-              TextField(
-                key: const Key('group_max_members'),
-                controller: _maxMembers,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                decoration: InputDecoration(
-                  labelText: t("Combien de personnes ?"),
-                  helperText: t("À chaque tour, une personne reçoit."),
-                  errorText: _membersError,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: Brand.ink.withValues(alpha: 0.15)),
-                ),
-                child: ListTile(
-                  leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
-                  title: Text(t('Premier tour')),
-                  subtitle: Text(formatDate(_startIso)),
-                  trailing: const Icon(AppIcons.calendarPlus),
-                  onTap: _pickDate,
-                ),
-              ),
-              _payoutPreview(context),
-            ],
+          BottomAction(
+            child: _step < _steps - 1
+                ? FilledButton(key: const Key('next'), onPressed: _next, child: Text(t('Continuer')))
+                : BusyButton(label: t('Créer la tontine'), icon: AppIcons.check, onPressed: _next),
           ),
-          _Section(
-            title: t('Le type de groupe'),
-            children: [
-              for (final c in _categories)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _CategoryTile(
-                    key: Key('category_${c.code}'),
-                    icon: c.icon,
-                    title: t(c.name),
-                    subtitle: t(c.description),
-                    selected: _category == c.code,
-                    onTap: () => setState(() => _category = c.code),
-                  ),
-                ),
-              Text(
-                t("Choisissez ce qui ressemble le plus à votre groupe. Dans le doute : Communautaire."),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              if (_paydayAllowed) ...[
-                const SizedBox(height: 16),
-                DropdownButtonFormField<int?>(
-                  icon: const Icon(AppIcons.caretDown, size: 20),
-                  key: const Key('group_payday'),
-                  initialValue: _payday,
-                  decoration: InputDecoration(
-                    labelText: t('Jour de paie'),
-                    helperText: t("Chaque tour tombe le jour de la paie : on cotise quand le salaire est arrivé."),
-                  ),
-                  items: [
-                    DropdownMenuItem(value: null, child: Text(t('Pas de jour de paie'))),
-                    for (var d = 1; d <= 30; d++) DropdownMenuItem(value: d, child: Text(t('Le {day}', {'day': d}))),
-                    DropdownMenuItem(value: 31, child: Text(t('Le dernier jour du mois'))),
-                  ],
-                  onChanged: (v) => setState(() => _payday = v),
-                ),
-                if (_payday != null) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    icon: const Icon(AppIcons.caretDown, size: 20),
-                    key: const Key('group_payday_shift'),
-                    initialValue: _paydayShift,
-                    decoration: InputDecoration(labelText: t('Si ce jour est un dimanche ou un jour férié')),
-                    items: [
-                      DropdownMenuItem(value: 'before', child: Text(t('Avancer au jour ouvré précédent'))),
-                      DropdownMenuItem(value: 'after', child: Text(t('Reporter au jour ouvré suivant'))),
-                    ],
-                    onChanged: (v) => setState(() => _paydayShift = v!),
-                  ),
-                ],
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t('Chaque membre paie directement le bénéficiaire du tour. {notice}', {'notice': noCustodyNotice}),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          BusyButton(label: t('Créer la tontine'), icon: AppIcons.check, onPressed: _create),
         ],
       ),
-    );
-  }
-}
+    ),
+  );
 
-/// Catégories de tontine, du plus simple au plus évolué (spec/categories.md). Les codes sont ceux de
-/// l'API (`GET /group-categories`) ; les textes sont traduits ici.
-class _Category {
-  const _Category(this.code, this.icon, this.name, this.description);
-  final String code;
-  final IconData icon;
-  final String name;
-  final String description;
-}
+  Widget _title(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
+  );
 
-const _categories = [
-  _Category('community', AppIcons.usersThree, 'Communautaire', 'Voisins, amis, marchands, taxi-motos, associations de quartier.'),
-  _Category('organization', AppIcons.buildings, 'Organisation', 'Associations, coopératives, syndicats, ONG, mutuelles.'),
-  _Category('workers', AppIcons.briefcase, 'Travailleurs', "Collègues d'un même employeur ou d'un même métier, fonctionnaires."),
-  _Category('religion', AppIcons.handHeart, 'Religion', 'Églises, paroisses, mosquées, communautés et leurs groupes.'),
-];
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? Brand.mint : Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-      side: BorderSide(
-        color: selected ? Brand.green : Brand.ink.withValues(alpha: 0.15),
-        width: selected ? 2 : 1,
+  List<Widget> _who(BuildContext context) => [
+    _title(context, t('Quelle tontine créez-vous ?')),
+    TextField(
+      key: const Key('group_name'),
+      controller: _name,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: t('Nom de la tontine'),
+        hintText: t('Ex. : Kwetu – achat véhicule'),
+        helperText: t("Vous pouvez y mettre l'objectif du groupe."),
+        errorText: _nameError,
       ),
     ),
-    child: ListTile(
-      selected: selected,
-      leading: Icon(icon, color: Brand.green),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle),
-      trailing: selected ? const Icon(AppIcons.checkCircleFill, color: Brand.green) : null,
-      onTap: onTap,
-    ),
-  );
-}
+    const SizedBox(height: 22),
+    Text(t('Le type de groupe'), style: Theme.of(context).textTheme.titleMedium),
+    const SizedBox(height: 10),
+    GroupCategoryPicker(value: _category, onChanged: (c) => setState(() => _category = c)),
+  ];
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 10),
-          child: Text(
-            title.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: Brand.green, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+  List<Widget> _howMuch(BuildContext context) {
+    final isUsd = _currency == 'USD';
+    return [
+      _title(context, t('Combien paie chaque membre ?')),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: TextField(
+              key: const Key('group_amount'),
+              controller: _amount,
+              keyboardType: TextInputType.numberWithOptions(decimal: isUsd),
+              inputFormatters: [FilteringTextInputFormatter.allow(isUsd ? RegExp(r'[0-9.,]') : RegExp(r'[0-9 ]'))],
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                labelText: t('À chaque tour'),
+                hintText: isUsd ? '20' : '20 000',
+                errorText: _amountError,
+                errorMaxLines: 3,
+              ),
+            ),
           ),
-        ),
-        ...children,
-      ],
+          const SizedBox(width: 10),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(48, 60))),
+            segments: [
+              ButtonSegment(value: 'CDF', label: const Text('FC'), tooltip: t('Francs (FC)')),
+              ButtonSegment(value: 'USD', label: const Text(r'$'), tooltip: t('Dollars (\$)')),
+            ],
+            selected: {_currency},
+            onSelectionChanged: (s) => setState(() {
+              _currency = s.first;
+              _amount.clear();
+            }),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final minor in isUsd ? const [500, 1000, 2000, 5000] : const [5000, 10000, 20000, 50000])
+            ChoiceChip(
+              key: Key('amount_$minor'),
+              showCheckmark: false,
+              label: Text(isUsd ? '${minor ~/ 100} \$' : formatAmount(minor, 'CDF').replaceAll(' FC', '')),
+              selected: parseAmount(_amount.text, _currency) == minor,
+              onSelected: (_) => setState(() {
+                _amount.text = isUsd ? '${minor ~/ 100}' : formatAmount(minor, 'CDF').replaceAll(' FC', '');
+                _amountError = null;
+              }),
+            ),
+        ],
+      ),
+      const SizedBox(height: 22),
+      Text(t('Tous les combien ?'), style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 10),
+      FrequencyPicker(value: _frequency, onChanged: (v) => setState(() => _frequency = v)),
+          if (_paydayAllowed) ...[
+            const SizedBox(height: 16),
+            DropdownButtonFormField<int?>(
+              icon: const Icon(AppIcons.caretDown, size: 20),
+              key: const Key('group_payday'),
+              initialValue: _payday,
+              decoration: InputDecoration(
+                labelText: t('Jour de paie'),
+                helperText: t("Chaque tour tombe le jour de la paie : on cotise quand le salaire est arrivé."),
+              ),
+              items: [
+                DropdownMenuItem(value: null, child: Text(t('Pas de jour de paie'))),
+                for (var d = 1; d <= 30; d++) DropdownMenuItem(value: d, child: Text(t('Le {day}', {'day': d}))),
+                DropdownMenuItem(value: 31, child: Text(t('Le dernier jour du mois'))),
+              ],
+              onChanged: (v) => setState(() => _payday = v),
+            ),
+            if (_payday != null) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.caretDown, size: 20),
+                key: const Key('group_payday_shift'),
+                initialValue: _paydayShift,
+                decoration: InputDecoration(labelText: t('Si ce jour est un dimanche ou un jour férié')),
+                items: [
+                  DropdownMenuItem(value: 'before', child: Text(t('Avancer au jour ouvré précédent'))),
+                  DropdownMenuItem(value: 'after', child: Text(t('Reporter au jour ouvré suivant'))),
+                ],
+                onChanged: (v) => setState(() => _paydayShift = v!),
+              ),
+            ],
+          ],
+    ];
+  }
+
+  List<Widget> _howMany(BuildContext context) => [
+    _title(context, t('Combien de personnes ?')),
+    TextField(
+      key: const Key('group_max_members'),
+      controller: _maxMembers,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+      decoration: InputDecoration(
+        labelText: t('Nombre de membres'),
+        helperText: t("À chaque tour, une personne reçoit."),
+        errorText: _membersError,
+      ),
     ),
-  );
+    PayoutPreview(
+      amountMinor: parseAmount(_amount.text, _currency),
+      members: int.tryParse(_maxMembers.text.trim()),
+      currency: _currency,
+    ),
+    const SizedBox(height: 22),
+    Text(t('Quand commence le premier tour ?'), style: Theme.of(context).textTheme.titleMedium),
+    const SizedBox(height: 10),
+    Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: Brand.ink.withValues(alpha: 0.15)),
+      ),
+      child: ListTile(
+        key: const Key('group_start'),
+        leading: const Icon(AppIcons.calendarBlank, color: Brand.green),
+        title: Text(formatDay(_startIso), style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(formatDate(_startIso)),
+        trailing: const Icon(AppIcons.pencilSimple),
+        onTap: _pickDate,
+      ),
+    ),
+  ];
+
+  List<Widget> _fee(BuildContext context) => [
+    _title(context, t('Le président reçoit-il une part ?')),
+    PresidentFeePicker(
+      bps: _presidentFeeBps,
+      currency: _currency,
+      potMinor: _potPreview(),
+      onChanged: (v) => setState(() => _presidentFeeBps = v),
+    ),
+    const SizedBox(height: 22),
+    // Tout relire avant de créer
+    StatPanel([
+      (frequencyLabels[_frequency]!, formatAmount(parseAmount(_amount.text, _currency) ?? 0, _currency)),
+      (t('Membres'), _maxMembers.text),
+      (t('Premier tour'), formatShortDay(_startIso)),
+    ]),
+    const SizedBox(height: 14),
+    Text(
+      t('Chaque membre paie directement le bénéficiaire du tour. {notice}', {'notice': noCustodyNotice}),
+      style: TextStyle(fontSize: 14, color: Brand.muted),
+    ),
+  ];
 }

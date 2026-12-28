@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import { amount, FREQUENCY, parseAmount, today } from "@/lib/format";
 import type { Group } from "@/lib/types";
-import { FeeSelect, Payday } from "./create-join";
+import { FeeSelect, Payday } from "./fields";
 import { Field, Form } from "@/components/ui";
 import { Select } from "@/components/ui-extra";
 

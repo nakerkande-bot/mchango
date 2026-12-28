@@ -23,7 +23,8 @@ interface Swap {
 const STATUS = labels({ pending: "En attente", accepted: "Accepté", declined: "Refusé", cancelled: "Annulé", expired: "Expiré" });
 const KINDS = labels({ none: "Rien", money: "Argent", gift: "Cadeau", service: "Service" });
 
-export function Swaps({ groupId, me, cycles, changed }: { groupId: string; me: string; cycles: Cycle[]; changed: () => Promise<void> }) {
+/** `answers` : les échanges en attente et leurs réponses. `ask` : tous les échanges, et en demander un. */
+export function Swaps({ part, groupId, me, cycles, changed }: { part: "answers" | "ask"; groupId: string; me: string; cycles: Cycle[]; changed: () => Promise<void> }) {
   const { data, reload } = useLoad<Swap[]>(`/groups/${groupId}/swaps`);
   const [asking, setAsking] = useState(false);
   const [target, setTarget] = useState("");
@@ -44,10 +45,14 @@ export function Swaps({ groupId, me, cycles, changed }: { groupId: string; me: s
     }
   };
 
+  const shown = part === "ask" ? data : data?.filter((s) => s.status === "pending" && (s.requester.membershipId === me || s.target.membershipId === me));
+  const askable = part === "ask" && !!mine && others.length > 0 && !waiting;
+  // Rien à montrer : pas de titre tout seul
+  if (!shown?.length && !askable) return null;
   return (
     <>
       <h2>{tr("Échanges de tour")}</h2>
-      {data?.map((s) => (
+      {shown?.map((s) => (
         <div className="card" key={s.id}>
           <b>
             {tr("{1} (tour {2}) ⇄ {3} (tour {4})", s.requester.fullName, s.requesterCycleNumber, s.target.fullName, s.targetCycleNumber)}
@@ -73,12 +78,12 @@ export function Swaps({ groupId, me, cycles, changed }: { groupId: string; me: s
           )}
         </div>
       ))}
-      {mine && others.length > 0 && !waiting && !asking && (
+      {askable && !asking && (
         <button className="secondary" onClick={() => setAsking(true)}>
           {tr("Demander à échanger mon tour")}
         </button>
       )}
-      {asking && (
+      {part === "ask" && asking && (
         <Form
           submit={tr("Envoyer la demande")}
           action={async () => {

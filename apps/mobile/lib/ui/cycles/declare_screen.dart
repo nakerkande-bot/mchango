@@ -7,13 +7,16 @@ import '../../util/format.dart';
 import '../../sms/operator_sms.dart';
 import '../../sms/sms_inbox.dart';
 import '../app_icons.dart';
+import '../bottom_action.dart';
 import '../common.dart';
 import '../profile/member_avatar.dart';
 import '../profile/person_card.dart';
 import '../profile/person_picker.dart';
 import '../sms/sent_sms.dart';
+import '../sms/sms_check.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
+import 'payee_number.dart';
 
 /// « J'ai payé » : moyen de paiement, puis ID de transaction (mobile money) ou témoin (espèces).
 class DeclareScreen extends StatefulWidget {
@@ -145,34 +148,54 @@ class _DeclareScreenState extends State<DeclareScreen> {
     final president = _president(context);
     return Scaffold(
       appBar: AppBar(title: Text(t("J'ai payé"))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  // On voit à qui l'on paie avant de déclarer
-                  MemberAvatar(name: widget.beneficiary.fullName, photo: widget.beneficiary.photo, radius: 40),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          formatAmount(g.contributionAmountMinor, g.currency),
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        Text(t('à {name} · {phone}', {'name': widget.beneficiary.fullName, 'phone': widget.beneficiary.phone})),
-                        Text(t('Tour {n}', {'n': widget.cycleNumber})),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+          Expanded(child: _form(context, president, witnesses)),
+          BottomAction(
+            note: Text(noCustodyNotice),
+            child: BusyButton(
+              label: _method == null ? t('Choisissez comment vous avez payé') : t('Déclarer le paiement'),
+              onPressed: _method == null ? null : _submit,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _form(BuildContext context, Member? president, List<Member> witnesses) {
+    final g = widget.group;
+    return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          // On voit à qui l'on paie avant de déclarer
+          Row(
+            children: [
+              MemberAvatar(name: widget.beneficiary.fullName, photo: widget.beneficiary.photo, radius: 32),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('À {name}', {'name': widget.beneficiary.fullName}),
+                      style: TextStyle(fontSize: 15, color: Brand.muted),
+                    ),
+                    Text(
+                      formatAmount(g.contributionAmountMinor, g.currency),
+                      style: const TextStyle(fontSize: 28, height: 1.2, letterSpacing: -0.6, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      '${g.name} · ${t('Tour {n}', {'n': widget.cycleNumber})}',
+                      style: TextStyle(fontSize: 14, color: Brand.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          PayeeNumber(widget.beneficiary.phone),
           SentSms(
             amountMinor: g.contributionAmountMinor,
             currency: g.currency,
@@ -183,29 +206,13 @@ class _DeclareScreenState extends State<DeclareScreen> {
           const SizedBox(height: 16),
           Text(t('Comment avez-vous payé ?'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          // Deux par ligne, assez hauts pour le pouce
-          for (var i = 0; i < _methods.length; i += 2)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  for (final (n, (method, icon)) in _methods.skip(i).take(2).indexed) ...[
-                    if (n > 0) const SizedBox(width: 10),
-                    Expanded(
-                      child: ChoiceChip(
-                        key: Key('method_$method'),
-                        avatar: Icon(icon),
-                        showCheckmark: false,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
-                        side: BorderSide(color: _method == method ? Brand.green : Brand.outline),
-                        label: SizedBox(width: double.infinity, child: Text(methodLabels[method]!)),
-                        selected: _method == method,
-                        onSelected: (_) => setState(() => _method = method),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+          for (final (method, icon) in _methods)
+            _MethodTile(
+              key: Key('method_$method'),
+              icon: icon,
+              label: methodLabels[method]!,
+              selected: _method == method,
+              onTap: () => setState(() => _method = method),
             ),
           const SizedBox(height: 16),
           if (_method != null && _method != 'cash') ...[
@@ -220,7 +227,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
               t("Appuyez longuement sur le SMS de votre opérateur, copiez-le, puis touchez ce bouton. Le SMS reste sur votre téléphone."),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (_sms != null) _SmsCheck(sms: _sms!, expectedMinor: g.contributionAmountMinor, currency: g.currency),
+            if (_sms != null) SmsCheck(sms: _sms!, expectedMinor: g.contributionAmountMinor, currency: g.currency),
             const SizedBox(height: 12),
             TextField(
               key: const Key('tx_reference'),
@@ -257,69 +264,51 @@ class _DeclareScreenState extends State<DeclareScreen> {
             if (witnesses.isEmpty)
               Text(t("Aucun autre membre ne peut être témoin dans ce groupe : payez par mobile money.")),
           ],
-          const SizedBox(height: 24),
-          BusyButton(label: t('Déclarer le paiement'), onPressed: _method == null ? null : _submit),
-          const SizedBox(height: 12),
-          Text(noCustodyNotice, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
         ],
-      ),
-    );
+      );
   }
 }
 
-/// Ce que dit le SMS collé, comparé à la cotisation attendue.
-class _SmsCheck extends StatelessWidget {
-  const _SmsCheck({required this.sms, required this.expectedMinor, required this.currency});
+/// Un moyen de paiement : toute la ligne se touche, le rond dit ce qui est choisi.
+class _MethodTile extends StatelessWidget {
+  const _MethodTile({super.key, required this.icon, required this.label, required this.selected, required this.onTap});
 
-  final OperatorSms sms;
-  final int expectedMinor;
-  final String currency;
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final amountOk = sms.amountMinor == expectedMinor && sms.currency == currency;
-    final amountText = sms.amountMinor == null || sms.currency == null
-        ? t('montant non trouvé dans le SMS')
-        : formatAmount(sms.amountMinor!, sms.currency!);
-    final stale = sms.isStale(DateTime.now());
-    final unknownFormat = sms.format == SmsFormat.generic;
-    final allOk = amountOk && !stale && !unknownFormat;
-    Widget line(bool ok, String text) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          Icon(ok ? AppIcons.checkCircleFill : AppIcons.warningFill, size: 18, color: ok ? Brand.green : Brand.goldDark),
-          const SizedBox(width: 6),
-          Expanded(child: Text(text)),
-        ],
-      ),
-    );
-    return Card(
-      key: const Key('sms_check'),
-      color: allOk ? Brand.mint : Brand.goldLight,
-      margin: const EdgeInsets.only(top: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(t('ID trouvé : {id}', {'id': sms.txId}), style: const TextStyle(fontWeight: FontWeight.w600)),
-            line(
-              amountOk,
-              amountOk
-                  ? t('Montant du SMS : {amount}, comme la cotisation.', {'amount': amountText})
-                  : t('Montant du SMS : {amount}. La cotisation est de {expected} : vérifiez.', {
-                      'amount': amountText,
-                      'expected': formatAmount(expectedMinor, currency),
-                    }),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: Material(
+        color: selected ? Brand.mint : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? Brand.green : Brand.outline, width: selected ? 1.5 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            child: Row(
+              children: [
+                Icon(icon, size: 24, color: selected ? Brand.green : Brand.muted),
+                const SizedBox(width: 12),
+                Expanded(child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                Icon(
+                  selected ? AppIcons.checkCircleFill : AppIcons.circle,
+                  color: selected ? Brand.green : Brand.ink.withValues(alpha: 0.35),
+                ),
+              ],
             ),
-            if (stale)
-              line(false, t('Ce SMS date du {date} : collez celui du paiement de ce tour.', {'date': formatDate(sms.date!.toIso8601String().substring(0, 10))})),
-            if (unknownFormat)
-              line(false, t("Forme de SMS inhabituelle : vérifiez qu'il vient bien de votre opérateur.")),
-          ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

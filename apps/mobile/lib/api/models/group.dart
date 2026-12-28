@@ -112,6 +112,8 @@ class Group {
   final String? nextGroupId;
 
   bool get isPresident => myRole == 'president';
+
+  Member? member(String membershipId) => members.where((m) => m.membershipId == membershipId).firstOrNull;
   bool get isDraft => status == 'draft';
   bool get hasCompleteOrder => members.length >= 2 && members.every((m) => m.turnOrder != null);
 }

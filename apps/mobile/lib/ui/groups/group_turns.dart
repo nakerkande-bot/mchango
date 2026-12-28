@@ -3,84 +3,9 @@ import '../../api/models.dart';
 import '../../util/format.dart';
 import '../app_icons.dart';
 import '../common.dart';
-import '../profile/member_avatar.dart';
 import '../profile/person_card.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
-
-/// Le tour ouvert, mis en avant : qui reçoit, pour quand, où en sont les confirmations.
-class CurrentCycleCard extends StatelessWidget {
-  const CurrentCycleCard({super.key, required this.title, required this.photo, required this.cycle, required this.mine, required this.onOpen});
-
-  final String title;
-
-  /// Photo de la personne qui reçoit : chacun la reconnaît avant de payer.
-  final String? photo;
-  final CycleSummary cycle;
-  final bool mine;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    const white = Colors.white;
-    return HeroCard(
-      key: const Key('current_cycle'),
-      action: FilledButton.icon(
-        key: const Key('open_current_cycle'),
-        style: HeroCard.buttonStyle,
-        onPressed: onOpen,
-        icon: const Icon(AppIcons.arrowRight),
-        label: Text(t('Voir le tour')),
-      ),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: StatusPill(
-            cycleStatusLabels['open']!,
-            color: mine ? Brand.goldDark : Brand.green,
-            background: mine ? Brand.goldLight : Brand.mint,
-            icon: mine ? AppIcons.starFill : AppIcons.arrowsClockwise,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            MemberAvatar(name: cycle.beneficiaryName, photo: photo, radius: 40),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(color: white, fontSize: 22, height: 1.2, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${t("Date du tour")} · ${formatDate(cycle.dueDate)}',
-                    style: TextStyle(color: white.withValues(alpha: 0.9), fontSize: 15),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        StepProgress(
-          done: cycle.confirmedCount,
-          total: cycle.expectedCount,
-          color: Brand.gold,
-          background: white.withValues(alpha: 0.28),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          t('Payé : {done} sur {total}', {'done': cycle.confirmedCount, 'total': cycle.expectedCount}),
-          style: const TextStyle(color: white, fontWeight: FontWeight.w600),
-        ),
-      ],
-    );
-  }
-}
 
 /// Une ligne du tableau des tours : terminé (coche), en cours (mis en avant), à venir (numéro).
 class CycleTile extends StatelessWidget {

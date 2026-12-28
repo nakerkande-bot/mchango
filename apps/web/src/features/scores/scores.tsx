@@ -2,6 +2,7 @@
 
 import { tr } from "@/lib/i18n";
 import type { Group, GroupScores, Member, Score } from "@/lib/types";
+import { Invite } from "@/features/groups/invite";
 import { Icon, type IconName } from "@/components/icons";
 import { PersonCard, Pill, Ring, type Tone } from "@/components/person";
 import { Status, useLoad } from "@/components/ui-extra";
@@ -32,18 +33,19 @@ export function ScorePill({ s, withValue = true }: { s: Score; withValue?: boole
   );
 }
 
-function MemberScore({ m, s }: { m: Member; s: Score }) {
-  const { style } = look(s);
+/** `s` manque quand je n'ai pas le droit de voir le score de cette personne. */
+function MemberScore({ m, s, showPhone }: { m: Member; s?: Score; showPhone: boolean }) {
+  const style = s ? look(s).style : "closed";
   return (
     <PersonCard
       name={m.fullName}
       photo={m.photo}
-      value={s.score}
+      value={s?.score}
       tone={style}
-      details={[[m.role === "president" && tr("Président(e)"), m.turnOrder && tr("Tour {1}", m.turnOrder)].filter(Boolean).join(" · ")]}
-      pill={<ScorePill s={s} withValue={false} />}
+      details={[[m.role === "president" && tr("Président(e)"), m.turnOrder && tr("Tour {1}", m.turnOrder)].filter(Boolean).join(" · "), showPhone && m.phone]}
+      pill={s && <ScorePill s={s} withValue={false} />}
       aside={
-        s.score !== null && (
+        typeof s?.score === "number" && (
           <span className={`value ${style}`}>
             <b>{s.score}</b>
             <small>/ 100</small>
@@ -54,36 +56,47 @@ function MemberScore({ m, s }: { m: Member; s: Score }) {
   );
 }
 
-/** Score de la tontine et de chaque participant (spec/scores.md). */
-/* La page du réseau s'ouvre depuis les scores : c'est le score qui y donne droit. */
-export function Scores({ group }: { group: Group }) {
+/**
+ * Onglet « Membres » : chaque personne une seule fois, avec son tour, son rôle et son score
+ * (spec/scores.md), sous le score de la tontine.
+ */
+export function Members({ group }: { group: Group }) {
   const { data, error, reload } = useLoad<GroupScores>(`/groups/${group.id}/scores`);
+  const draft = group.status === "draft";
+  const members = [...group.members].sort((x, y) => (x.turnOrder ?? 999) - (y.turnOrder ?? 999));
   return (
     <>
-      <h2>{tr("Scores")}</h2>
-      {(!data || error) && <Status error={error} reload={reload} />}
+      {/* En préparation, un score « Nouveau » n'apprend rien */}
+      {data && (!draft || data.tontine.score !== null) && (
+        <section className="hero score">
+          <Ring value={data.tontine.score} tone="">{data.tontine.score === null ? <Icon name="plant" size={40} /> : <b>{data.tontine.score}</b>}</Ring>
+          <div>
+            <small>{tr("Toute la tontine")}</small>
+            <h2>{look(data.tontine).label}</h2>
+            {data.tontine.score === null && <small>{tr("Le score apparaît après 3 cotisations.")}</small>}
+          </div>
+        </section>
+      )}
+      {error && <Status error={error} reload={reload} />}
+      <h2>{draft ? tr("Membres ({1} sur {2})", group.members.length, group.maxMembers) : tr("Membres : {1}", group.members.length)}</h2>
+      {members.map((m) => (
+        <MemberScore key={m.membershipId} m={m} s={data?.members.find((x) => x.membershipId === m.membershipId)} showPhone={draft} />
+      ))}
+      {draft && group.myRole === "president" && <Invite groupId={group.id} />}
       {data && (
         <>
-          <section className="hero score">
-            <Ring value={data.tontine.score} tone="">{data.tontine.score === null ? <Icon name="plant" size={40} /> : <b>{data.tontine.score}</b>}</Ring>
-            <div>
-              <small>{tr("Toute la tontine")}</small>
-              <h2>{look(data.tontine).label}</h2>
-              {data.tontine.score === null && <small>{tr("Le score apparaît après 3 cotisations.")}</small>}
-            </div>
-          </section>
-          {group.members.map((m) => {
-            const s = data.members.find((x) => x.membershipId === m.membershipId);
-            return s && <MemberScore key={m.membershipId} m={m} s={s} />;
-          })}
           {data.privateScores && <p>{tr("Seul le président voit le score des autres membres.")}</p>}
-          <h3 className="mine">{tr("Vos cotisations")}</h3>
-          <div className="counts">
-            <Count icon="checkFill" style="active" n={data.mine.onTime} label={tr("À temps")} />
-            <Count icon="clockFill" style="" n={data.mine.late} label={tr("En retard")} />
-            <Count icon="missedFill" style="low" n={data.mine.missed} label={tr("Manquées")} />
-            <Count icon="rejectedFill" style="low" n={data.mine.rejected} label={tr("Rejetées")} />
-          </div>
+          {!draft && (
+            <>
+              <h2>{tr("Vos cotisations")}</h2>
+              <div className="counts">
+                <Count icon="checkFill" style="active" n={data.mine.onTime} label={tr("À temps")} />
+                <Count icon="clockFill" style="" n={data.mine.late} label={tr("En retard")} />
+                <Count icon="missedFill" style="low" n={data.mine.missed} label={tr("Manquées")} />
+                <Count icon="rejectedFill" style="low" n={data.mine.rejected} label={tr("Rejetées")} />
+              </div>
+            </>
+          )}
           <details className="rule">
             <summary>
               {tr("Comment le score est calculé")}
@@ -94,10 +107,6 @@ export function Scores({ group }: { group: Group }) {
           <small>{tr("Ce score aide le groupe. Ce n'est ni un score de crédit ni une garantie de Mchango.")}</small>
         </>
       )}
-      <a className="secondary network" href={`#n/${group.id}`}>
-        <Icon name="network" />
-        {tr("Tontines connectées")}
-      </a>
     </>
   );
 }

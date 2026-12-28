@@ -12,7 +12,19 @@ import '../theme.dart';
 /// Rubrique du président : les paiements déclarés, pas encore confirmés. Il valide après le
 /// « J'ai reçu » du bénéficiaire, jamais à sa place. Toujours visible, même vide.
 class PaymentsToConfirm extends StatefulWidget {
-  const PaymentsToConfirm({super.key, required this.group, required this.onOpen, required this.onChanged});
+  const PaymentsToConfirm({
+    super.key,
+    required this.group,
+    required this.onOpen,
+    required this.onChanged,
+    this.shownCycle,
+    this.refresh,
+  });
+
+  /// Tour déjà détaillé sur la page, avec ses boutons : ses paiements ne sont pas répétés ici, et la
+  /// rubrique disparaît s'il ne reste rien d'autre.
+  final int? shownCycle;
+  final Listenable? refresh;
 
   final Group group;
   final void Function(int cycleNumber) onOpen;
@@ -24,10 +36,21 @@ class PaymentsToConfirm extends StatefulWidget {
   State<PaymentsToConfirm> createState() => _PaymentsToConfirmState();
 }
 
-class _PaymentsToConfirmState extends State<PaymentsToConfirm> {
+class _PaymentsToConfirmState extends State<PaymentsToConfirm> with Refreshed {
   Future<List<PaymentToConfirm>>? _payments;
 
-  Future<List<PaymentToConfirm>> _load() => Services.of(context).api.paymentsToConfirm(widget.group.id);
+  @override
+  Listenable? get refresh => widget.refresh;
+
+  Future<List<PaymentToConfirm>> _load() async => [
+    for (final p in await Services.of(context).api.paymentsToConfirm(widget.group.id))
+      if (p.cycleNumber != widget.shownCycle) p,
+  ];
+
+  @override
+  Future<void> reload() async => setState(() {
+    _payments = _load();
+  });
 
   @override
   void didChangeDependencies() {
@@ -41,14 +64,23 @@ class _PaymentsToConfirmState extends State<PaymentsToConfirm> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    key: const Key('payments_to_confirm'),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(t('Paiements à confirmer'), style: Theme.of(context).textTheme.titleLarge),
-      FutureBuilder<List<PaymentToConfirm>>(
-        future: _payments,
-        builder: (context, snapshot) {
+  Widget build(BuildContext context) => FutureBuilder<List<PaymentToConfirm>>(
+    future: _payments,
+    builder: (context, snapshot) {
+      if (widget.shownCycle != null && (snapshot.data?.isEmpty ?? true)) return const SizedBox.shrink();
+      return Column(
+        key: const Key('payments_to_confirm'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 16),
+          Text(t('Paiements à confirmer'), style: Theme.of(context).textTheme.titleLarge),
+          _list(context, snapshot),
+        ],
+      );
+    },
+  );
+
+  Widget _list(BuildContext context, AsyncSnapshot<List<PaymentToConfirm>> snapshot) {
           if (snapshot.hasError) {
             return TextButton(
               onPressed: () => setState(() {
@@ -69,10 +101,7 @@ class _PaymentsToConfirmState extends State<PaymentsToConfirm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [for (final p in payments) _row(context, p)],
           );
-        },
-      ),
-    ],
-  );
+  }
 
   Widget _row(BuildContext context, PaymentToConfirm p) {
     final photo = widget.group.members.where((m) => m.membershipId == p.payerMembershipId).firstOrNull?.photo;

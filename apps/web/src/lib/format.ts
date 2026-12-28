@@ -1,4 +1,4 @@
-import { labels, tr } from "./i18n";
+import { labels, language, tr } from "./i18n";
 export const STATUS = labels({ draft: "En préparation", active: "En cours", suspended: "Suspendu", closed: "Terminé" });
 export const FREQUENCY = labels({ daily: "Chaque jour", weekly: "Chaque semaine", monthly: "Chaque mois" });
 
@@ -18,6 +18,13 @@ export function parseAmount(text: string, currency: string): number | null {
 }
 
 export const date = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+const words = (iso: string, options: Intl.DateTimeFormatOptions) =>
+  // Anglais avec le jour avant le mois, comme partout ailleurs dans l'app
+  new Intl.DateTimeFormat([language() === "en" ? "en-GB" : language(), "fr"], { ...options, day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+/** « jeudi 31 décembre », dans la langue de l'app. */
+export const day = (iso: string) => words(iso, { weekday: "long" });
+/** « 31 décembre ». */
+export const shortDay = (iso: string) => words(iso, {});
 /** Date à Lubumbashi, comme le serveur ; `days` jours plus tard. */
 export const today = (days = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lubumbashi" }).format(new Date(Date.now() + days * 86_400_000));
 export const paydayLabel = (day: number, shift: string | null) =>

@@ -737,6 +737,8 @@ describe('Tours, cycles et cotisations (e2e)', () => {
       expect(mine.groups[0]).toMatchObject({
         groupId: g.groupId,
         myTurn: { cycleNumber: 2, status: 'upcoming' },
+        // Avancement du tour en cours, montré sur l'accueil
+        openTurn: { cycleNumber: 1, confirmedCount: 1, expectedCount: 2 },
         paidCount: 1,
         paidMinor: AMOUNT,
         receivedMinor: 0,
@@ -747,6 +749,10 @@ describe('Tours, cycles et cotisations (e2e)', () => {
         ['receive', 2, 2 * AMOUNT, null],
         ['pay', 3, AMOUNT, 'Mama Neema'],
       ]);
+
+      // La photo de qui reçoit, montrée avant de payer ; rien quand c'est moi qui reçois
+      expect(mine.upcoming[1].counterpartPhoto).toMatch(/^\/users\/.+\/photo\?v=/);
+      expect(mine.upcoming[0].counterpartPhoto).toBeNull();
 
       const hers = (await http().get('/me/carnet').set(auth(furaha.session)).expect(200)).body;
       expect(hers.totals).toEqual([{ currency: 'CDF', paidMinor: 0, receivedMinor: AMOUNT }]);

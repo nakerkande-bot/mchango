@@ -27,6 +27,8 @@ void main() {
         score('m-1', 92, 'excellent'), score('m-2', 40, 'low'), score('m-3', null, null),
       ]));
     await show(tester, server, const GroupScreen(groupId: 'g-1'));
+    await tester.tap(find.byKey(const Key('part_1')));
+    await tester.pumpAndSettle();
     // Toujours le nombre et son libellé
     for (final text in ['81', 'Régulier', '92', 'Très régulier', '40', 'À améliorer', 'Nouveau']) {
       expect(find.descendant(of: find.byKey(const Key('scores')), matching: find.text(text)), findsOneWidget, reason: text);
@@ -48,8 +50,12 @@ void main() {
     final server = backend(() => [], myRole: 'member')
       ..on('GET', '/groups/g-1/scores', (_, _) => scores([score('m-2', 92, 'excellent')], private: true));
     await show(tester, server, const GroupScreen(groupId: 'g-1'));
-    expect(find.text('Papa Kabila'), findsNothing);
-    expect(find.byType(MemberScoreCard), findsOneWidget);
+    await tester.tap(find.byKey(const Key('part_1')));
+    await tester.pumpAndSettle();
+    // Chaque membre est là une fois ; le score des autres n'y est pas
+    expect(find.byType(MemberScoreCard), findsNWidgets(3));
+    expect(find.text('Papa Kabila'), findsOneWidget);
+    expect(find.byType(ScorePill), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
     expect(find.textContaining('Seul le président voit'), findsOneWidget);
   });
@@ -57,6 +63,8 @@ void main() {
   testWidgets('serveur injoignable : « Réessayer » recharge les scores', (tester) async {
     final server = backend(() => []);
     await show(tester, server, const GroupScreen(groupId: 'g-1'));
+    await tester.tap(find.byKey(const Key('part_1')));
+    await tester.pumpAndSettle();
     server.on('GET', '/groups/g-1/scores', (_, _) => scores([]));
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
@@ -71,6 +79,8 @@ void main() {
         'tontine': {'score': null, 'level': null},
       });
     await show(tester, server, const GroupScreen(groupId: 'g-1'));
+    await tester.tap(find.byKey(const Key('part_1')));
+    await tester.pumpAndSettle();
     expect(find.text('Le score apparaît après 3 cotisations.'), findsOneWidget);
     expect(find.text('Nouveau'), findsNWidgets(2));
     expect(find.text('/ 100'), findsNothing);

@@ -90,6 +90,7 @@ export interface PaymentToVerify extends Omit<PaymentToConfirm, "waitingFor" | "
 export interface CycleDetail {
   myMembershipId: string;
   cycleNumber: number;
+  dueDate: string;
   status: string;
   beneficiaryMembershipId: string;
   presidentFee: {
@@ -155,4 +156,40 @@ export interface MyRecommendation {
   presidentFeeBps: number;
   memberCount: number;
   maxMembers: number;
+}
+
+/** La prochaine chose à faire : payer quelqu'un, ou recevoir. */
+export interface CarnetStep {
+  kind: "pay" | "receive";
+  groupId: string;
+  groupName: string;
+  cycleNumber: number;
+  dueDate: string;
+  amountMinor: number;
+  currency: string;
+  counterpart: string | null;
+  counterpartPhoto: string | null;
+  late: boolean;
+}
+
+export interface CarnetGroup {
+  groupId: string;
+  name: string;
+  status: string;
+  currency: string;
+  myTurn: { cycleNumber: number; dueDate: string; status: string } | null;
+  /** Le tour en cours, s'il y en a un. */
+  openTurn: { cycleNumber: number; confirmedCount: number; expectedCount: number } | null;
+  paidCount: number;
+  paidMinor: number;
+  receivedCount: number;
+  receivedMinor: number;
+  pendingCount: number;
+  goal: { label: string; progressPercent: number; reached: boolean } | null;
+}
+
+export interface Carnet {
+  totals: { currency: string; paidMinor: number; receivedMinor: number }[];
+  upcoming: CarnetStep[];
+  groups: CarnetGroup[];
 }

@@ -25,6 +25,16 @@ import { SpeakerHighIcon } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { StarIcon } from "@phosphor-icons/react/dist/csr/Star";
 import { StorefrontIcon } from "@phosphor-icons/react/dist/csr/Storefront";
 import { UserPlusIcon } from "@phosphor-icons/react/dist/csr/UserPlus";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { UsersThreeIcon } from "@phosphor-icons/react/dist/csr/UsersThree";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { DeviceMobileIcon } from "@phosphor-icons/react/dist/csr/DeviceMobile";
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
+import { BriefcaseIcon } from "@phosphor-icons/react/dist/csr/Briefcase";
+import { HandHeartIcon } from "@phosphor-icons/react/dist/csr/HandHeart";
+import { HandshakeIcon } from "@phosphor-icons/react/dist/csr/Handshake";
+import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 
@@ -66,6 +76,21 @@ const ICONS = {
   waiting: [HourglassIcon, "fill"],
   calendar: [CalendarBlankIcon, "regular"],
   receipt: [ReceiptIcon, "regular"],
+  receiptFill: [ReceiptIcon, "fill"],
+  home: [HouseIcon, "regular"],
+  homeFill: [HouseIcon, "fill"],
+  groups: [UsersThreeIcon, "regular"],
+  groupsFill: [UsersThreeIcon, "fill"],
+  user: [UserIcon, "regular"],
+  userFill: [UserIcon, "fill"],
+  copy: [CopyIcon, "regular"],
+  phone: [DeviceMobileIcon, "regular"],
+  cash: [MoneyIcon, "regular"],
+  other: [HandshakeIcon, "regular"],
+  buildings: [BuildingsIcon, "regular"],
+  briefcase: [BriefcaseIcon, "regular"],
+  faith: [HandHeartIcon, "regular"],
+  history: [ClockCounterClockwiseIcon, "regular"],
 } satisfies Record<string, [Phosphor, IconWeight]>;
 
 export type IconName = keyof typeof ICONS;

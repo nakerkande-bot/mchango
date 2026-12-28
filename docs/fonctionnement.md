@@ -152,6 +152,8 @@ Principe fixé par le fondateur : l'UX doit être simple à toutes les couches.
 - **Lisibilité** : texte de 14 px au minimum (16 px courant), zones à toucher d'au moins 48 px, une action principale par écran, un pictogramme sur les boutons, des couleurs qui disent l'état.
 - **Erreurs** : message simple qui dit quoi faire, en rouge avec une icône, affiché 8 secondes.
 - **Voix** : bouton « Écouter » (accueil, groupe, tour) qui lit l'essentiel lentement, avec les montants dits en mots.
+- **Une question par écran** : créer une tontine se fait en quatre étapes (quelle tontine, combien, combien de personnes, quelle part pour le président) ; « retour » revient à la question d'avant sans rien perdre.
+- **Toujours au même endroit** : un menu en bas de l'écran, Accueil, Tontines, À vérifier, Carnet et Moi.
 - **Des choix visibles** : la fréquence (par jour, par semaine, par mois) se choisit en trois gros boutons, pas dans un menu caché.
 
 ## 11. L'équipe Mchango : le back-office

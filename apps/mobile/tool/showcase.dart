@@ -22,7 +22,7 @@ import 'package:mchango/ui/cycles/declare_screen.dart';
 import 'package:mchango/ui/cycles/to_verify_screen.dart';
 import 'package:mchango/ui/groups/create_group_screen.dart';
 import 'package:mchango/ui/groups/group_screen.dart';
-import 'package:mchango/ui/home/home_screen.dart';
+import 'package:mchango/ui/home/main_shell.dart';
 import 'package:mchango/ui/receipts/receipt_screen.dart';
 import 'package:mchango/ui/theme.dart';
 import 'package:mchango/ui/wide_frame.dart';
@@ -122,13 +122,13 @@ final _routes = <String, Object>{
       'frequency': 'monthly', 'memberCount': 12, 'myRole': 'president'},
   ],
   '/groups/$_draftId': _draftGroup,
-  '/groups/$_groupId': {..._group, 'myRole': 'president'},
+  '/groups/$_groupId': _group,
   '/groups/$_groupId/swaps': <Object>[],
   '/groups/$_groupId/cycles': {
-    'myMembershipId': _furaha,
+    'myMembershipId': _jean,
     'cycles': [
-      _cycle(1, _furaha, 'Mama Furaha', 'completed', 3),
-      _cycle(2, _jean, 'Papa Jean', 'open', 1),
+      _cycle(1, _furaha, 'Mama Furaha', 'open', 1),
+      _cycle(2, _jean, 'Papa Jean', 'upcoming', 0),
       _cycle(3, _neema, 'Mama Neema', 'upcoming', 0),
     ],
   },
@@ -140,7 +140,7 @@ final _routes = <String, Object>{
       'txReference': 'AM2410219ZT4', 'status': 'declared', 'myAction': 'validate', 'waitingFor': <String>[],
     },
   ],
-  '/groups/$_draftId/scores': {
+  for (final id in [_groupId, _draftId]) '/groups/$id/scores': {
     'tontine': {'score': 81, 'level': 'good'},
     'privateScores': false,
     'members': [
@@ -181,6 +181,7 @@ final _routes = <String, Object>{
     'groups': [
       {'groupId': _groupId, 'name': 'Kwetu Marché Mzee', 'status': 'active', 'currency': 'CDF', 'contributionAmountMinor': 20000,
         'frequency': 'weekly', 'myTurn': {'cycleNumber': 2, 'dueDate': '2026-11-02', 'status': 'upcoming'},
+        'openTurn': {'cycleNumber': 1, 'confirmedCount': 1, 'expectedCount': 3},
         'paidCount': 3, 'paidMinor': 60000, 'receivedCount': 0, 'receivedMinor': 0, 'pendingCount': 0},
     ],
   },
@@ -263,7 +264,7 @@ Future<void> main() async {
       cycleNumber: 1,
       beneficiary: Group.fromJson(_group).members.first,
     ),
-    _ => const HomeScreen(),
+    _ => const MainShell(),
   };
   runApp(
     Services(
@@ -272,6 +273,7 @@ Future<void> main() async {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         builder: (_, child) => WideFrame(child: child!),
+        navigatorObservers: [MainShell.routes],
         home: screen,
       ),
     ),

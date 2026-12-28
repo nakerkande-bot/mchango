@@ -7,20 +7,25 @@ import type { Group, PaymentToConfirm } from "@/lib/types";
 import { PersonCard, Pill } from "@/components/person";
 import { Action, Status, useLoad } from "@/components/ui-extra";
 
-/** Rubrique du président : il valide après le « J'ai reçu » du bénéficiaire, jamais à sa place. */
-export function PaymentsToConfirm({ group, show, changed }: { group: Group; show: (n: number) => void; changed: () => Promise<void> }) {
+/**
+ * Rubrique du président : il valide après le « J'ai reçu » du bénéficiaire, jamais à sa place.
+ * `shown` : le tour affiché au-dessus, dont les paiements ont déjà leurs boutons ; on ne les répète pas.
+ */
+export function PaymentsToConfirm({ group, shown, show, changed }: { group: Group; shown?: number; show: (n: number) => void; changed: () => Promise<void> }) {
   const { data, error, reload } = useLoad<PaymentToConfirm[]>(`/groups/${group.id}/payments-to-confirm`);
   const photo = (id: string) => group.members.find((m) => m.membershipId === id)?.photo;
   const decide = async (p: PaymentToConfirm) => {
     await api(`/contributions/${p.contributionId}/decisions`, { decision: p.myAction });
     await changed();
   };
+  const others = data?.filter((p) => p.cycleNumber !== shown);
+  if (others?.length === 0 && shown && !error) return null;
   return (
     <>
       <h2>{tr("Paiements à confirmer")}</h2>
       {(!data || error) && <Status error={error} reload={reload} />}
-      {data?.length === 0 && <p>{tr("Rien à confirmer pour l'instant. Un paiement apparaît ici quand un membre touche « J'ai payé ».")}</p>}
-      {data?.map((p) => (
+      {others?.length === 0 && <p>{tr("Rien à confirmer pour l'instant. Un paiement apparaît ici quand un membre touche « J'ai payé ».")}</p>}
+      {others?.map((p) => (
         <PersonCard
           key={p.contributionId}
           name={p.payer.fullName}

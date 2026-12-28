@@ -63,8 +63,6 @@ const ln = <String, String>{
       'Mosangani nyonso afutaka mbala moko moto oyo azali na tango. {notice}',
   'Chaque membre signe ce règlement avant le démarrage. Si le président change le montant, la date ou l\'ordre des tours, il faut signer à nouveau.':
       'Mosangani nyonso atiaka nkombo na mibeko oyo liboso ya kobanda. Soki prezida abongoli motango, mokolo to molongo ya ba tango, esengeli kotia nkombo lisusu.',
-  'Chaque membre verse':
-      'Mosangani nyonso afutaka',
   'Chaque mois':
       'Sanza na sanza',
   'Chaque paiement est déclaré, confirmé par celui qui reçoit, et inscrit dans un journal que personne ne peut modifier.':
@@ -195,10 +193,6 @@ const ln = <String, String>{
       'Etindami na {phone}. Ekosila na miniti 5.',
   'Espèces':
       'Mbongo na loboko',
-  'Ex. : 20':
-      'Ndakisa: 20',
-  'Ex. : 20 000':
-      'Ndakisa: 20 000',
   'Ex. : Kwetu – achat véhicule':
       'Ndakisa: Kwetu – kosomba motuka',
   'Ex. : je n\'ai rien reçu, montant différent…':
@@ -329,8 +323,6 @@ const ln = <String, String>{
       'PIN ya sika (bitángo 6)',
   'Nouvelle tontine':
       'Likelemba ya sika',
-  'Numéro : {phone}':
-      'Nimero: {phone}',
   'Numéro de téléphone':
       'Nimero ya telefone',
   'OK':
@@ -411,8 +403,6 @@ const ln = <String, String>{
       'Boya',
   'Refuser la demande ?':
       'Koboya bosengi?',
-  'Rejoignez ou créez votre première tontine.':
-      'Kota to salá likelemba na yo ya liboso.',
   'Rejoindre':
       'Kota',
   'Rejoindre une tontine':
@@ -785,8 +775,6 @@ const ln = <String, String>{
       'Na tango nyonso, mosangani moko azwaka nyonso',
   'À venir':
       'Ekoya',
-  'à {name} · {phone}':
-      'na {name} · {phone}',
   'Donner mon avis':
       'Pesá likanisi na ngai',
   'Écrivez votre avis.':
@@ -1236,8 +1224,6 @@ const ln = <String, String>{
       "Tango {n} · {name}",
   "Membres : {n}":
       "Basangani: {n}",
-  "Tontines : {n} · en cours : {active}":
-      "Ba likelemba: {n} · ezali kokende: {active}",
   "Versé · paiements : {n}":
       "Nafuti · bafuti: {n}",
   "Reçu · paiements : {n}":
@@ -1469,10 +1455,6 @@ const ln = <String, String>{
       "Lifuti 1 ezali kozela eyano na yo",
   "{n} paiements attendent votre réponse":
       "Mafuti {n} ezali kozela eyano na yo",
-  "Voir les paiements qui attendent votre réponse":
-      "Tala mafuti oyo ezali kozela eyano na yo",
-  "Regardez d'abord votre compte Mobile Money, ou l'argent en main. Mchango ne voit pas votre argent.":
-      "Tala liboso compte na yo ya Mobile Money, to mbongo na maboko. Mchango emonaka mbongo na yo te.",
   "{receiver} a confirmé avoir reçu l'argent. Validez-vous ce paiement ?":
       "{receiver} andimi ete azwi mbongo. Ondimi lifuti oyo?",
   "Avez-vous vu {payer} remettre {amount} à {receiver} ?":
@@ -1481,8 +1463,6 @@ const ln = <String, String>{
       "Ozwi {amount} epai ya {payer}?",
   "{amount} de {payer} : est-ce bien arrivé dans votre compte Mobile Money ?":
       "{amount} ya {payer}: ekómi na compte na yo ya Mobile Money?",
-  "Ouvrir et répondre":
-      "Fungola mpe yanola",
   "Un paiement apparaît ici quand c'est à vous de répondre.":
       "Lifuti emonanaka awa soki esengeli na yo koyanola.",
   "Remplir tout seul avec le SMS du paiement ?": "Kotondisa yango moko na SMS ya lifuti?",
@@ -1513,10 +1493,41 @@ const ln = <String, String>{
   "{name} dira ensuite « J'ai reçu » quand l'argent lui sera remis.": "Na nsima {name} akoloba « Nazwi » ntango bakopesa ye mbongo.",
   "Oui, j'ai l'argent": "Iyo, nazali na mbongo",
   "Paiement marqué. {name} doit maintenant confirmer.": "Lifuti ekomami. Sikoyo {name} asengeli kondima.",
-  'À payer à {name}':
-      'Kofuta na {name}',
-  'Mon tour de recevoir':
-      'Tango na ngai ya kozwa',
   '{payer} à {receiver}':
       '{payer} epai ya {receiver}',
+  "J'ai payé {amount}": 'Nafuti {amount}',
+  'Choisissez comment vous avez payé': 'Pona ndenge ofuti',
+  'À {name}': 'Na {name}',
+  'Son numéro': 'Nimero na ye',
+  'Numéro copié.': 'Nimero ekopiami.',
+  "Regardez d'abord votre compte, ou l'argent en main.": 'Tala liboso compte na yo, to mbongo na maboko.',
+  "Oui, j'ai vu": 'Iyo, namoni',
+  "Oui, j'ai reçu": 'Iyo, nazwi',
+  'Tour {n} · reçoit le {date}': 'Tango {n} · azwaka mokolo {date}',
+  'Payé : {paid} · À vérifier : {check} · En attente : {wait}': 'Bafuti: {paid} · Ya kotala: {check} · Bazali kozela: {wait}',
+  '{done} sur {total}': '{done} na {total}',
+  'Quelle tontine créez-vous ?': 'Ozali kosala likelemba nini?',
+  'Combien paie chaque membre ?': 'Mosangani moko moko akofuta boni?',
+  'À chaque tour': 'Na tango moko moko',
+  'Nombre de membres': 'Motango ya basangani',
+  'Quand commence le premier tour ?': 'Tango ya liboso ekobanda ntango nini?',
+  'Le président reçoit-il une part ?': 'Président akozwa eteni?',
+  'Jour': 'Mokolo',
+  'Semaine': 'Poso',
+  'Mois': 'Sanza',
+  'Scores pas chargés.': 'Ba scores emonani te.',
+  'Préparation': 'Bobongisi',
+  'Infos': 'Ba infos',
+  'Mon tour : reçu': 'Tango na ngai: nazwi',
+  'Mon tour : {date}': 'Tango na ngai: {date}',
+  'ont payé': 'bafuti',
+  'Achats': 'Kosomba',
+  'Accueil': 'Ebandeli',
+  'Carnet': 'Buku',
+  'Moi': 'Ngai',
+  'Je reçois le {date}': 'Nakozwa mokolo {date}',
+  'En retard : à payer depuis le {date}': 'Retard: esengelaki kofuta mokolo {date}',
+  'À payer avant le {date}': 'Kofuta liboso ya {date}',
+  'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'Mpo na kozonga, ekosenga kode ya SMS mpe PIN na yo.',
+  'Se déconnecter': 'Kobima',
 };

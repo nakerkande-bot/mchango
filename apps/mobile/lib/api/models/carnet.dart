@@ -41,6 +41,7 @@ class CarnetStep {
     required this.currency,
     required this.counterpart,
     required this.late,
+    this.counterpartPhoto,
   });
 
   factory CarnetStep.fromJson(Json j) => CarnetStep(
@@ -53,6 +54,7 @@ class CarnetStep {
     currency: j['currency'] as String,
     counterpart: j['counterpart'] as String?,
     late: j['late'] as bool,
+    counterpartPhoto: j['counterpartPhoto'] as String?,
   );
 
   final String kind;
@@ -64,6 +66,9 @@ class CarnetStep {
   final String currency;
   final String? counterpart;
   final bool late;
+
+  /// Photo de la personne à payer : on la reconnaît avant d'envoyer l'argent.
+  final String? counterpartPhoto;
 
   bool get isPayment => kind == 'pay';
 }
@@ -84,10 +89,13 @@ class CarnetGroup {
     required this.receivedMinor,
     required this.pendingCount,
     this.goal,
+    this.openConfirmed = 0,
+    this.openExpected,
   });
 
   factory CarnetGroup.fromJson(Json j) {
     final turn = j['myTurn'] as Json?;
+    final open = j['openTurn'] as Json?;
     return CarnetGroup(
       groupId: j['groupId'] as String,
       name: j['name'] as String,
@@ -103,6 +111,8 @@ class CarnetGroup {
       receivedMinor: j['receivedMinor'] as int,
       pendingCount: j['pendingCount'] as int,
       goal: j['goal'] == null ? null : GoalProgress.fromJson(j['goal'] as Json),
+      openConfirmed: open?['confirmedCount'] as int? ?? 0,
+      openExpected: open?['expectedCount'] as int?,
     );
   }
 
@@ -122,6 +132,10 @@ class CarnetGroup {
 
   /// Mon objectif d'épargne dans cette tontine et sa progression.
   final GoalProgress? goal;
+
+  /// Tour en cours : paiements confirmés, sur combien (null : aucun tour en cours).
+  final int openConfirmed;
+  final int? openExpected;
 }
 
 /// Objectif montré au groupe par un bénéficiaire (tableau des tours).

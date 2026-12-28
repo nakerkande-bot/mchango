@@ -49,9 +49,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Les trois choix sont visibles d'un coup d'œil
-    expect(find.text('Chaque jour'), findsOneWidget);
-    expect(find.text('Chaque semaine'), findsOneWidget);
-    expect(find.text('Chaque mois'), findsOneWidget);
+    expect(find.text('Jour'), findsOneWidget);
+    expect(find.text('Semaine'), findsOneWidget);
+    expect(find.text('Mois'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('frequency_monthly')));
     await tester.enterText(find.byKey(const Key('edit_amount')), '30000');
