@@ -47,7 +47,11 @@ jobs:
             echo "::error::Le secret APK_KEYSTORE_PASSWORD manque."
             exit 1
           fi
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mchango-apk.p12"
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mchango-apk.p12" ||
+             ! openssl pkcs12 -in "$RUNNER_TEMP/mchango-apk.p12" -passin env:KEYSTORE_PASSWORD -nokeys -out /dev/null 2>/dev/null; then
+            echo "::error::Les deux secrets sont là, mais le mot de passe n'ouvre pas la clé : recollez-les (docs/cle-apk.md)."
+            exit 1
+          fi
           echo "MCHANGO_KEYSTORE=$RUNNER_TEMP/mchango-apk.p12" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v5
