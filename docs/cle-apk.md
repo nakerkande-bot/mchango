@@ -12,7 +12,7 @@ Gardez-en une copie en lieu sûr (clé USB, gestionnaire de mots de passe). **Pe
 
 ## Comment elle sert
 
-`.github/workflows/android-apk.yml` la lit dans les secrets, signe l'APK, puis compare l'empreinte publique du certificat avec celle attendue. Une autre clé bloque la publication. Sans secret, l'APK est fabriqué quand même, avec un avertissement.
+`.github/workflows/android-apk.yml` la lit dans les secrets, signe l'APK, puis compare l'empreinte publique du certificat avec celle attendue. Une autre clé bloque la publication. S'il manque un secret, la fabrication s'arrête dès le début et dit lequel.
 
 Changer de clé : remplacer les deux secrets et l'empreinte `EXPECTED` du workflow.
 
