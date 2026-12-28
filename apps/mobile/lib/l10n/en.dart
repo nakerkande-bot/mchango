@@ -1530,4 +1530,9 @@ const en = <String, String>{
   'À payer avant le {date}': 'Pay before {date}',
   'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'To come back, you will need an SMS code and your PIN.',
   'Se déconnecter': 'Sign out',
+  'Supprimer « {name} » ?': 'Delete “{name}”?',
+  'Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.': 'It will disappear for all members, and they will be told by SMS. This cannot be undone.',
+  'Supprimer': 'Delete',
+  'Supprimer la tontine': 'Delete the group',
+  'Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.': 'Payments have already been declared: this group can no longer be deleted.',
 };

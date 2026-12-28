@@ -33,6 +33,7 @@
 | `031_photo_removal.sql` | Retrait d'une photo de profil par l'équipe : image effacée, motif gardé pour le membre |
 | `032_president_validation.sql` | Le président valide chaque paiement entre deux autres membres, après le « J'ai reçu » du bénéficiaire |
 | `033_connected_tontines.sql` | Tontines crédibles connectées : visibilité choisie, connexions, achats proposés, membres recommandés. Rattachées à la première tontine d'une série de relances |
+| `034_group_deleted.sql` | Statut « supprimée » : le président retire sa tontine avant tout paiement, sans rien effacer (voir `spec/suppression.md`) |
 | `tests/001_checks.sql` | Double regard, anti-fraude, journal en ajout seul, détection de falsification |
 | `tests/002_cash_witness.sql` | Règles du témoin (à lancer **après** `001_checks.sql`, sur la même base) |
 | `tests/003_turns_cycles.sql` | Ordre figé, bénéficiaire unique, receveur imposé (après `002`) |

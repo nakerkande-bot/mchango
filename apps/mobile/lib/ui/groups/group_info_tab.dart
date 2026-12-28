@@ -9,6 +9,8 @@ import '../network/network_screen.dart';
 import '../purchases/group_proposals_screen.dart';
 import '../purchases/offers_screen.dart';
 import '../swaps/swap_sheet.dart';
+import '../theme.dart';
+import 'group_dialogs.dart';
 import 'group_widgets.dart';
 
 /// Onglet « Infos » : les règles de la tontine, et ce que j'y fais de temps en temps.
@@ -80,6 +82,25 @@ class GroupInfoTab extends StatelessWidget {
           onProposals: () => onOpen(GroupProposalsScreen(groupId: g.id, groupName: g.name)),
           onOffers: () => onOpen(const OffersScreen()),
         ),
+        if (g.canDelete) ...[
+          const SizedBox(height: 20),
+          TextButton.icon(
+            key: const Key('delete_group'),
+            style: TextButton.styleFrom(foregroundColor: Brand.danger, minimumSize: const Size.fromHeight(48)),
+            onPressed: () => deleteGroup(context, g),
+            icon: const Icon(AppIcons.trash),
+            label: Text(t('Supprimer la tontine')),
+          ),
+        ] else if (g.isPresident && g.status == 'active') ...[
+          const SizedBox(height: 20),
+          // Le président cherche le bouton : on lui dit pourquoi il n'y est plus
+          Text(
+            t('Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.'),
+            key: const Key('delete_blocked'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Brand.muted),
+          ),
+        ],
       ],
     );
   }

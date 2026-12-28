@@ -13,6 +13,7 @@ Tous les points d'accès exigent `Authorization: Bearer <accessToken>` (voir [`a
 - Taille maximale fixée à la création (2 à 100, 30 par défaut). Vérifiée sous verrou : deux arrivées simultanées ne la dépassent pas.
 - Un membre qui a quitté ou a été retiré ne revient pas par code : le président devra le réintégrer (pas encore implémenté).
 - Les numéros de téléphone ne sont visibles que des membres du même groupe.
+- Le président peut **supprimer** sa tontine avant tout paiement ([`suppression.md`](suppression.md)).
 - La génération des tours et l'ordre de passage arrivent en semaine 2.
 
 - Créer, rejoindre et signer exigent une **photo de profil** ([`photos.md`](photos.md)).

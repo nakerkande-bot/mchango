@@ -112,7 +112,7 @@ export class AttestationsService {
       `WITH mine AS (
          SELECT m.id, m.status AS m_status, g.status AS g_status
          FROM memberships m JOIN groups g ON g.id = m.group_id
-         WHERE m.user_id = $1 AND g.status <> 'draft'
+         WHERE m.user_id = $1 AND g.status NOT IN ('draft', 'deleted')
        ), paid AS (
          SELECT k.* FROM contributions k WHERE k.payer_membership_id IN (SELECT id FROM mine)
        )

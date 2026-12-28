@@ -32,6 +32,8 @@ export interface Group {
   paydayShift: string | null;
   relaunched?: boolean;
   nextGroupId?: string | null;
+  /** Le président peut encore supprimer sa tontine : aucun paiement déclaré. */
+  canDelete?: boolean;
   members: Member[];
   terms: Terms | null;
 }

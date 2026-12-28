@@ -1530,4 +1530,9 @@ const ln = <String, String>{
   'À payer avant le {date}': 'Kofuta liboso ya {date}',
   'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'Mpo na kozonga, ekosenga kode ya SMS mpe PIN na yo.',
   'Se déconnecter': 'Kobima',
+  'Supprimer « {name} » ?': 'Kolongola « {name} »?',
+  'Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.': 'Ekolimwa mpo na basangani nyonso, mpe bakoyebisama na SMS. Okoki kozonga sima te.',
+  'Supprimer': 'Kolongola',
+  'Supprimer la tontine': 'Kolongola likelemba',
+  'Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.': 'Bafuti deja: likelemba oyo ekoki kolongolama lisusu te.',
 };

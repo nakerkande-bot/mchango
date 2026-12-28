@@ -99,6 +99,35 @@ Future<void> leaveGroup(BuildContext context, Group g) async {
   }
 }
 
+/// Supprimer sa tontine avant tout paiement, après confirmation ; l'écran se ferme.
+Future<void> deleteGroup(BuildContext context, Group g) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(t('Supprimer « {name} » ?', {'name': g.name})),
+      content: Text(
+        t('Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t('Annuler'))),
+        FilledButton(
+          key: const Key('confirm_delete'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 44), backgroundColor: Brand.danger),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(t('Supprimer')),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  try {
+    await Services.of(context).api.deleteGroup(g.id);
+    if (context.mounted) Navigator.pop(context);
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}
+
 /// Crée une invitation, puis montre le code à partager.
 Future<void> inviteMembers(BuildContext context, Group g) async {
   try {

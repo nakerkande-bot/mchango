@@ -16,6 +16,7 @@ import { AccessGuard, CurrentAuth } from '../auth/access.guard.js';
 import type { AccessTokenClaims } from '../auth/auth.service.js';
 import { parseBody } from '../common/parse-body.js';
 import { CATEGORY_PROFILES, DEFAULT_CATEGORY, GROUP_CATEGORIES } from './categories.js';
+import { GroupDeletionService } from './deletion.service.js';
 import { GroupsService } from './groups.service.js';
 import { HistoryService } from './history.service.js';
 import { GroupLifecycleService } from './lifecycle.service.js';
@@ -119,6 +120,7 @@ export class GroupsController {
     private readonly groups: GroupsService,
     private readonly lifecycle: GroupLifecycleService,
     private readonly historyService: HistoryService,
+    private readonly deletion: GroupDeletionService,
   ) {}
 
   @Post()
@@ -213,6 +215,13 @@ export class GroupsController {
   @HttpCode(200)
   leave(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string) {
     return this.lifecycle.leave(actorOf(auth), id);
+  }
+
+  /** Le président supprime sa tontine avant tout paiement (spec/suppression.md). */
+  @Post(':id/delete')
+  @HttpCode(200)
+  remove(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string) {
+    return this.deletion.remove(actorOf(auth), id);
   }
 
   @Post(':id/invitations')

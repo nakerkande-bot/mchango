@@ -615,4 +615,8 @@ export const EN: Record<string, string> = {
   "À payer avant le {1}": "Pay before {1}",
   "Membres : {1}": "Members: {1}",
   "J'ai payé {1}": "I paid {1}",
+  "Supprimer « {1} » ?": "Delete “{1}”?",
+  "Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.": "It will disappear for all members, and they will be told by SMS. This cannot be undone.",
+  "Supprimer la tontine": "Delete the group",
+  "Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.": "Payments have already been declared: this group can no longer be deleted.",
 };

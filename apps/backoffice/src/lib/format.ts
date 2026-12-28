@@ -34,6 +34,7 @@ export const groupStatus: Record<string, string> = {
   active: "En cours",
   suspended: "Suspendue",
   closed: "Terminée",
+  deleted: "Supprimée",
 };
 
 /** Catégories de tontine, du plus simple au plus évolué (spec/categories.md). */
@@ -64,6 +65,7 @@ export const disputeStatus: Record<string, string> = {
 
 export const smsTemplate: Record<string, string> = {
   member_removed: "Retrait d'une tontine",
+  group_deleted: "Tontine supprimée",
   contribution_reminder: "Rappel de cotisation",
 };
 

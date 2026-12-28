@@ -198,6 +198,9 @@ class MchangoApi {
   /// Quitter une tontine qui n'a pas démarré.
   Future<void> leaveGroup(String groupId) => client.post('/groups/$groupId/leave');
 
+  /// Supprimer sa tontine avant tout paiement (président).
+  Future<void> deleteGroup(String groupId) => client.post('/groups/$groupId/delete');
+
   /// [decision] : accept, decline (le membre sollicité) ou cancel (le demandeur).
   Future<TurnSwap> decideSwap(String swapId, String decision) async =>
       TurnSwap.fromJson(await client.post('/swaps/$swapId/$decision') as Json);

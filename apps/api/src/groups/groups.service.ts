@@ -17,6 +17,7 @@ import { photoUrlSql } from '../common/photo-url.js';
 import { requirePhoto } from '../profile/photos.service.js';
 import { generateInviteCode, inviteCodeHash, normalizeInviteCode } from './invite-code.js';
 import { admitMember } from './admission.js';
+import { deletionBlocker } from './deletion.service.js';
 import { activeMembership } from './membership.js';
 import { dueDateSql } from './due-date.js';
 import { termsState } from './terms.js';
@@ -187,6 +188,7 @@ export class GroupsService {
       relaunched: relaunched.rowCount === 1,
       nextGroupId: next.rows[0]?.id ?? null,
       myRole: role,
+      canDelete: role === 'president' && (await deletionBlocker(this.db, groupId, g.status)) === null,
       memberCount: members.rowCount,
       // Signatures du règlement (avant le démarrage seulement : ensuite il est figé)
       terms: g.status === 'draft' ? await termsState(this.db, groupId) : null,

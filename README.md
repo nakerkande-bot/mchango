@@ -117,7 +117,7 @@ Tests de la base : voir [`db/README.md`](db/README.md).
 
 **Contrats des fonctionnalités**
 - Compte : [connexion](spec/auth.md), [PIN oublié](spec/pin-reset.md), [photos](spec/photos.md)
-- Tontine : [groupes et invitations](spec/groups.md), [catégories](spec/categories.md), [tirage de l'ordre](spec/draw.md), [part du président](spec/president-fee.md), [relance](spec/relance.md), [réseau de tontines](spec/reseau.md)
+- Tontine : [groupes et invitations](spec/groups.md), [catégories](spec/categories.md), [tirage de l'ordre](spec/draw.md), [part du président](spec/president-fee.md), [relance](spec/relance.md), [suppression](spec/suppression.md), [réseau de tontines](spec/reseau.md)
 - Paiements : [tours et cotisations](spec/cycles.md), [reçus](spec/receipts.md), [rappels](spec/reminders.md), [échanges de tour](spec/swaps.md)
 - Confiance : [journal](spec/audit-hash.md), [scores](spec/scores.md), [attestations](spec/attestations.md)
 - Autres : [objectifs d'épargne](spec/goals.md), [achats groupés](spec/achats.md), [administration](spec/backoffice.md)

@@ -89,6 +89,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .primary, .secondary { width: 100%; padding: 8px 20px; border-radius: 999px; transition: transform 0.12s, background 0.15s, box-shadow 0.15s; }
 .primary { min-height: 54px; margin-top: 12px; border: 0; background: var(--green); color: #fff; box-shadow: 0 12px 22px -14px rgb(0 122 75 / 0.9); }
 .secondary { min-height: 50px; margin-top: 10px; border: 1.5px solid var(--green); background: #fff; color: var(--green); }
+.secondary.danger { border-color: var(--danger); color: var(--danger); }
 .secondary.listen { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .secondary.gold { background: var(--gold-light); border-color: var(--gold-dark); color: var(--gold-dark); }
 a.primary { display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none; }

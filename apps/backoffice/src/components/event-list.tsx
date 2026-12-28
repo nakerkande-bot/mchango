@@ -14,6 +14,7 @@ export interface AuditEventRow {
 const labels: Record<string, string> = {
   "groups.insert": "Tontine créée",
   "groups.update": "Tontine modifiée",
+  "group.deleted": "Supprimée par le président",
   "memberships.insert": "Adhésion",
   "memberships.update": "Adhésion modifiée (ordre des tours…)",
   "group.invitation_created": "Code d'invitation créé",

@@ -54,6 +54,7 @@ class Group {
     this.presidentFeeBps = 0,
     this.relaunched = false,
     this.nextGroupId,
+    this.canDelete = false,
   });
 
   factory Group.fromJson(Json j) => Group(
@@ -78,6 +79,7 @@ class Group {
     presidentFeeBps: j['presidentFeeBps'] as int? ?? 0,
     relaunched: j['relaunched'] as bool? ?? false,
     nextGroupId: j['nextGroupId'] as String?,
+    canDelete: j['canDelete'] as bool? ?? false,
   );
 
   final String id;
@@ -110,6 +112,9 @@ class Group {
   /// Tontine terminée dont le cycle suivant existe ; [nextGroupId] seulement si j'en fais partie.
   final bool relaunched;
   final String? nextGroupId;
+
+  /// Le président peut encore supprimer sa tontine : aucun paiement déclaré.
+  final bool canDelete;
 
   bool get isPresident => myRole == 'president';
 

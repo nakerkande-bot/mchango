@@ -616,4 +616,8 @@ export const LN: Record<string, string> = {
   "À payer avant le {1}": "Kofuta liboso ya {1}",
   "Membres : {1}": "Basangani: {1}",
   "J'ai payé {1}": "Nafuti {1}",
+  "Supprimer « {1} » ?": "Kolongola « {1} »?",
+  "Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.": "Ekolimwa mpo na basangani nyonso, mpe bakoyebisama na SMS. Okoki kozonga sima te.",
+  "Supprimer la tontine": "Kolongola likelemba",
+  "Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.": "Bafuti deja: likelemba oyo ekoki kolongolama lisusu te.",
 };

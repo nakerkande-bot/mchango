@@ -38,7 +38,7 @@ export function Status({ error, reload }: { error: string | null; reload: () => 
 }
 
 /** Bouton d'action : bloque le double envoi et affiche l'erreur du serveur. */
-export function Action({ label, name, run, secondary }: { label: ReactNode; /** Nom lu à voix haute, si le bouton n'a qu'une icône */ name?: string; run: () => Promise<unknown>; secondary?: boolean }) {
+export function Action({ label, name, run, secondary, danger }: { label: ReactNode; /** Nom lu à voix haute, si le bouton n'a qu'une icône */ name?: string; run: () => Promise<unknown>; secondary?: boolean; /** Action définitive, en rouge */ danger?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -46,7 +46,7 @@ export function Action({ label, name, run, secondary }: { label: ReactNode; /** 
       <button
         type="button"
         aria-label={name}
-        className={secondary ? "secondary" : "primary"}
+        className={danger ? "secondary danger" : secondary ? "secondary" : "primary"}
         disabled={busy}
         onClick={async () => {
           setBusy(true);

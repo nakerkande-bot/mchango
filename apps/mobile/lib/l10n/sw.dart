@@ -1530,4 +1530,9 @@ const sw = <String, String>{
   'À payer avant le {date}': 'Lipa kabla ya {date}',
   'Pour revenir, il faudra un code reçu par SMS et votre PIN.': 'Ili kurudi, utahitaji kodi ya SMS na PIN yako.',
   'Se déconnecter': 'Toka',
+  'Supprimer « {name} » ?': 'Futa « {name} »?',
+  'Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.': 'Itatoweka kwa wanachama wote, na watajulishwa kwa SMS. Huwezi kurudi nyuma.',
+  'Supprimer': 'Futa',
+  'Supprimer la tontine': 'Futa likelemba',
+  'Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.': 'Malipo tayari yametangazwa: likelemba hii haiwezi kufutwa tena.',
 };

@@ -616,4 +616,8 @@ export const SW: Record<string, string> = {
   "À payer avant le {1}": "Lipa kabla ya {1}",
   "Membres : {1}": "Wanachama: {1}",
   "J'ai payé {1}": "Nimelipa {1}",
+  "Supprimer « {1} » ?": "Futa « {1} »?",
+  "Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.": "Itatoweka kwa wanachama wote, na watajulishwa kwa SMS. Huwezi kurudi nyuma.",
+  "Supprimer la tontine": "Futa likelemba",
+  "Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.": "Malipo tayari yametangazwa: likelemba hii haiwezi kufutwa tena.",
 };
