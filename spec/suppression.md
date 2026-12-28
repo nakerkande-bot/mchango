@@ -41,4 +41,4 @@ Erreurs : `403` membre qui n'est pas président ; `404` non-membre, ou tontine d
 
 ## Dans l'app
 
-Onglet « Infos » : « Supprimer la tontine », avec une confirmation qui dit que c'est définitif. Quand un paiement l'empêche, le président lit pourquoi à la place du bouton.
+« Supprimer la tontine » est dans l'onglet « Infos », et aussi dans « Préparation », sous « Modifier la tontine », tant qu'elle n'a pas démarré. Le bouton ouvre une confirmation qui dit que c'est définitif. Quand un paiement l'empêche, le président lit pourquoi à la place du bouton.

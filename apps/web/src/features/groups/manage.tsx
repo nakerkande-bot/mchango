@@ -7,7 +7,7 @@ import { amount, FREQUENCY, parseAmount, today } from "@/lib/format";
 import type { Group } from "@/lib/types";
 import { FeeSelect, Payday } from "./fields";
 import { Field, Form } from "@/components/ui";
-import { Select } from "@/components/ui-extra";
+import { Action, Select } from "@/components/ui-extra";
 
 /** Changer les règles avant le démarrage : les signatures déjà données sont effacées par l'API. */
 export function EditGroup({ g, done }: { g: Group; done: () => Promise<void> }) {
@@ -95,5 +95,21 @@ export function Closed({ g }: { g: Group }) {
       <Field label={tr("Premier tour")} type="date" min={today()} required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       <p>{tr("Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau.")}</p>
     </Form>
+  );
+}
+
+/** Le président supprime sa tontine avant tout paiement (spec/suppression.md). */
+export function DeleteGroup({ g }: { g: Group }) {
+  return (
+    <Action
+      danger
+      label={tr("Supprimer la tontine")}
+      run={async () => {
+        const sure = [tr("Supprimer « {1} » ?", g.name), tr("Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.")];
+        if (!window.confirm(sure.join("\n\n"))) return;
+        await api(`/groups/${g.id}/delete`, {});
+        window.location.hash = "";
+      }}
+    />
   );
 }

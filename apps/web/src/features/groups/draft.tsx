@@ -12,7 +12,7 @@ import { PersonCard, Pill } from "@/components/person";
 import { Form, PinField } from "@/components/ui";
 import { Action } from "@/components/ui-extra";
 import { Invite } from "./invite";
-import { EditGroup } from "./manage";
+import { DeleteGroup, EditGroup } from "./manage";
 
 /** Onglet « Préparation » : les membres, l'ordre des tours, le règlement à signer, puis le démarrage. */
 export function Draft({ g, userId, reload }: { g: Group; userId: string; reload: () => Promise<void> }) {
@@ -106,6 +106,7 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
             {tr("Modifier la tontine")}
           </button>
         ))}
+      {g.canDelete && !editing && <DeleteGroup g={g} />}
 
       {!ordered && <p>{tr("Le règlement pourra être signé quand l'ordre des tours sera fixé (au moins 2 membres).")}</p>}
       {ordered && g.terms && me && !signed(me.membershipId) && (

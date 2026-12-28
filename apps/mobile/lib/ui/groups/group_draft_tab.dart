@@ -61,6 +61,14 @@ class GroupDraftTab extends StatelessWidget {
                         if (edited == true) onChanged();
                       },
                     ),
+                    if (g.canDelete)
+                      ActionTile(
+                        key: const Key('delete_draft'),
+                        icon: AppIcons.trash,
+                        label: t('Supprimer la tontine'),
+                        danger: true,
+                        onTap: () => deleteGroup(context, g),
+                      ),
                   ]),
                 ],
                 const SizedBox(height: 16),

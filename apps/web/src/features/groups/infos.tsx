@@ -1,7 +1,6 @@
 "use client";
 
 import { tr } from "@/lib/i18n";
-import { api } from "@/lib/api";
 import { amount, date, FREQUENCY, paydayLabel, percent, STATUS } from "@/lib/format";
 import type { Group } from "@/lib/types";
 import type { Board } from "@/features/cycles/cycles";
@@ -9,7 +8,8 @@ import { GoalSection } from "@/features/goals/goal";
 import { Proposals } from "@/features/purchases/offers";
 import { Swaps } from "@/features/swaps/swaps";
 import { Icon } from "@/components/icons";
-import { Action, useLoad } from "@/components/ui-extra";
+import { useLoad } from "@/components/ui-extra";
+import { DeleteGroup } from "./manage";
 
 /** Onglet « Infos » : les règles de la tontine, et ce que j'y fais de temps en temps. */
 export function Infos({ group: g }: { group: Group }) {
@@ -46,27 +46,11 @@ export function Infos({ group: g }: { group: Group }) {
       <Proposals groupId={g.id} />
       {g.status !== "closed" && <GoalSection groupId={g.id} currency={g.currency} />}
       {g.canDelete ? (
-        <Delete group={g} />
+        <DeleteGroup g={g} />
       ) : (
         g.myRole === "president" && g.status === "active" && <p>{tr("Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.")}</p>
       )}
     </>
-  );
-}
-
-/** Le président supprime sa tontine avant tout paiement (spec/suppression.md). */
-function Delete({ group: g }: { group: Group }) {
-  return (
-    <Action
-      danger
-      label={tr("Supprimer la tontine")}
-      run={async () => {
-        const sure = [tr("Supprimer « {1} » ?", g.name), tr("Elle disparaîtra pour tous les membres, et ils seront prévenus par SMS. On ne peut pas revenir en arrière.")];
-        if (!window.confirm(sure.join("\n\n"))) return;
-        await api(`/groups/${g.id}/delete`, {});
-        window.location.hash = "";
-      }}
-    />
   );
 }
 
