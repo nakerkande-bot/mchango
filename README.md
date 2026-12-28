@@ -1,19 +1,55 @@
-# Mchango
+<p align="center">
+  <img src="marketing/logo/officiel/mchango-document.png" alt="Mchango" width="420">
+</p>
 
-Tontine digitale (likelemba / muziki) pour la RDC. Chaque cotisation est déclarée par le payeur, confirmée par le receveur et inscrite dans un journal infalsifiable. **Mchango ne détient, ne transfère et ne garantit jamais d'argent.**
+<p align="center"><b>La tontine de confiance : chaque cotisation, vérifiable.</b></p>
+
+Mchango (« contribution » en swahili) aide les membres d'une tontine à s'organiser et à garder la preuve de chaque paiement. Le payeur déclare, le bénéficiaire confirme, et chaque étape est inscrite dans un journal qu'on ne peut pas modifier sans que cela se voie.
+
+> **Mchango ne détient, ne transfère et ne garantit jamais d'argent.** Les membres se paient entre eux ; l'app garde la preuve.
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/accueil.jpg" width="190" alt="Accueil"><br>Accueil</td>
+<td align="center"><img src="docs/images/tour.jpg" width="190" alt="Le tour en cours"><br>Le tour en cours</td>
+<td align="center"><img src="docs/images/payer.jpg" width="190" alt="Déclarer un paiement"><br>Déclarer un paiement</td>
+<td align="center"><img src="docs/images/a-verifier.jpg" width="190" alt="À vérifier"><br>À vérifier</td>
+</tr>
+</table>
+
+<sub>Noms et numéros fictifs.</sub>
+
+## Ce que fait l'app
+
+- **Tours et cotisations** : qui reçoit, qui a payé, qui reste à payer.
+- **Double confirmation** : le bénéficiaire confirme avoir reçu, puis le président valide.
+- **Règlement signé** par chaque membre avec son PIN, et ordre des tours tiré au sort de façon vérifiable.
+- **Reçus et attestations** avec code de vérification et QR code.
+- **Score de régularité** des membres et des tontines.
+- **Échanges de tour, relance d'une tontine, achats groupés, objectifs d'épargne.**
+- **Quatre langues** : français, swahili, lingala et anglais.
+
+**Où en est le projet** : en test. Mchango est pensé pour tous les pays ; la version actuelle commence par la RDC (numéros +243, francs congolais et dollars).
+
+## Essayer
+
+- **Android** : [télécharger l'app de test](https://github.com/nakerkande-bot/mchango/releases/tag/apk-test). Elle a besoin d'un serveur Mchango : voir « Démarrer en local ».
+- **Navigateur** : la même app, dans `apps/web`.
 
 ## Organisation du dépôt
 
 | Dossier | Contenu | Outils |
 |---------|---------|--------|
-| `apps/mobile` | App Android des membres | Flutter 3.47 |
-| `apps/api` | Backend, monolithe modulaire REST | NestJS 12, Node 22 |
-| `apps/web` | La même app pour les membres, dans le navigateur | Next.js 16 |
-| `apps/backoffice` | Back-office web de l'équipe (tableau de bord, utilisateurs, tontines, litiges, audit, équipe) | Next.js 16 |
-| `packages/mchango_audit` | Vérification du journal chaîné côté téléphone | Dart pur |
-| `db` | Schéma PostgreSQL 16 et tests | Docker |
-| `spec` | Format du hash du journal et vecteurs de test communs | |
-| `docs` | Cadrage, architecture, revue du schéma | |
+| [`apps/mobile`](apps/mobile) | App Android des membres | Flutter 3.50 |
+| [`apps/web`](apps/web) | La même app, dans le navigateur | Next.js 16 |
+| [`apps/api`](apps/api) | Serveur | NestJS 12, Node 22 |
+| [`apps/backoffice`](apps/backoffice) | Administration, pour l'équipe seulement | Next.js 16 |
+| [`packages/mchango_audit`](packages/mchango_audit) | Vérification du journal sur le téléphone | Dart |
+| [`db`](db) | Base de données et migrations | PostgreSQL 16 |
+| [`spec`](spec) | Contrat de chaque fonctionnalité | |
+| [`docs`](docs) | Fonctionnement, architecture, mise en ligne | |
+| [`infra`](infra) | Installation sur un serveur | Docker, Caddy |
+| [`marketing`](marketing) | Logo officiel, affiches, publications | |
 
 ## Démarrer en local
 
@@ -67,24 +103,25 @@ Tests de la base : voir [`db/README.md`](db/README.md).
 
 ## Documentation
 
-- [Comment fonctionne le logiciel (description complète)](docs/fonctionnement.md)
-- [Document de cadrage](Tontine%20digitale%20RDC%20-%20Document%20de%20cadrage.docx)
-- [Règles pour modifier le code](AGENTS.md) — [pourquoi : génie logiciel augmenté](docs/genie-logiciel.md)
+**Comprendre**
+- [Comment fonctionne le logiciel](docs/fonctionnement.md)
 - [Architecture et arbitrages](docs/architecture.md)
+- [Modèle économique](docs/modele-economique.md)
+- Documents Word : [cadrage](docs/word/document-de-cadrage.docx), [fonctionnalités](docs/word/fonctionnalites.docx), [fonctionnement](docs/word/fonctionnement.docx)
+
+**Modifier et mettre en ligne**
+- [Règles pour modifier le code](AGENTS.md) et [leurs raisons](docs/genie-logiciel.md)
+- [Mise en ligne](docs/mise-en-ligne.md)
+- [Clé de signature de l'app Android](docs/cle-apk.md)
 - [Revue du schéma de base de données](docs/revue-schema.md)
-- [Format du hash du journal](spec/audit-hash.md)
-- [Authentification : contrat de l'API](spec/auth.md)
-- [Groupes et invitations : contrat de l'API](spec/groups.md)
-- [Tours, cycles et cotisations : contrat de l'API](spec/cycles.md)
-- [Tirage vérifiable de l'ordre des tours](spec/draw.md)
-- [Catégories de tontine : communautaire, organisation, travailleurs, religion (spécification)](spec/categories.md)
-- [Reçus, historique et aperçu d'un groupe : contrat de l'API](spec/receipts.md)
-- [Rappels SMS avant échéance](spec/reminders.md)
-- [« PIN oublié » avec confirmation d'un garant](spec/pin-reset.md)
-- [Échange de tour entre deux membres](spec/swaps.md)
-- [Part du président (0 à 10 %)](spec/president-fee.md)
-- [Objectifs d'épargne](spec/goals.md)
-- [Attestation de régularité (relevé vérifiable pour une IMF ou une coopec)](spec/attestations.md)
-- [Achats groupés : règles et contrat de l'API](spec/achats.md) — [plan et décisions](docs/plan-achats-groupes.md)
-- [Back-office : modules, rôles, sécurité, mise en route](spec/backoffice.md)
-- [App mobile : écrans, sécurité sur le téléphone, tests](apps/mobile/README.md)
+
+**Contrats des fonctionnalités**
+- Compte : [connexion](spec/auth.md), [PIN oublié](spec/pin-reset.md), [photos](spec/photos.md)
+- Tontine : [groupes et invitations](spec/groups.md), [catégories](spec/categories.md), [tirage de l'ordre](spec/draw.md), [part du président](spec/president-fee.md), [relance](spec/relance.md), [réseau de tontines](spec/reseau.md)
+- Paiements : [tours et cotisations](spec/cycles.md), [reçus](spec/receipts.md), [rappels](spec/reminders.md), [échanges de tour](spec/swaps.md)
+- Confiance : [journal](spec/audit-hash.md), [scores](spec/scores.md), [attestations](spec/attestations.md)
+- Autres : [objectifs d'épargne](spec/goals.md), [achats groupés](spec/achats.md), [administration](spec/backoffice.md)
+
+## Auteur
+
+Fils Kernel Mulumba Kande
