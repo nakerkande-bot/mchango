@@ -33,27 +33,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Même clé à chaque fabrication : Android accepte alors la mise à jour (docs/cle-apk.md)
-      - name: Clé de signature
-        env:
-          KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Le secret APK_KEYSTORE_BASE64 manque (docs/cle-apk.md)."
-            exit 1
-          fi
-          if [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::Le secret APK_KEYSTORE_PASSWORD manque."
-            exit 1
-          fi
-          if ! printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mchango-apk.p12" ||
-             ! openssl pkcs12 -in "$RUNNER_TEMP/mchango-apk.p12" -passin env:KEYSTORE_PASSWORD -nokeys -out /dev/null 2>/dev/null; then
-            echo "::error::Les deux secrets sont là, mais le mot de passe n'ouvre pas la clé : recollez-les (docs/cle-apk.md)."
-            exit 1
-          fi
-          echo "MCHANGO_KEYSTORE=$RUNNER_TEMP/mchango-apk.p12" >> "$GITHUB_ENV"
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -82,8 +61,6 @@ jobs:
       # Plus lourd et plus lent qu'un APK de production ; suffisant pour tester.
       - name: Compilation de l'APK
         working-directory: apps/mobile
-        env:
-          MCHANGO_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         # En cas d'échec, les lignes d'erreur sont affichées sur la page de la fabrication
         run: |
           set -o pipefail
@@ -91,16 +68,6 @@ jobs:
             grep -E "^e: |error:|What went wrong|Error:|minimum supported" -A3 build.log | head -8 | sed 's/^/::error::/'
             exit 1
           }
-
-      # L'empreinte est publique : elle dit quelle clé a signé, sans rien révéler de la clé
-      - name: Contrôle de la signature
-        if: env.MCHANGO_KEYSTORE != ''
-        env:
-          EXPECTED: 9f5ab4d8fec3c897393f968f9e723305ee83a3906bb2dab7c947bf7e155c797e
-        run: |
-          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs apps/mobile/build/app/outputs/flutter-apk/app-debug.apk | tee certs.txt
-          grep -q "SHA-256 digest: $EXPECTED" certs.txt || { echo "::error::APK signé avec une autre clé."; exit 1; }
 
       - name: Nommer l'APK
         run: |

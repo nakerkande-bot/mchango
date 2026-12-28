@@ -112,7 +112,6 @@ Tests de la base : voir [`db/README.md`](db/README.md).
 **Modifier et mettre en ligne**
 - [Règles pour modifier le code](AGENTS.md) et [leurs raisons](docs/genie-logiciel.md)
 - [Mise en ligne](docs/mise-en-ligne.md)
-- [Clé de signature de l'app Android](docs/cle-apk.md)
 - [Revue du schéma de base de données](docs/revue-schema.md)
 
 **Contrats des fonctionnalités**

@@ -29,19 +29,6 @@ android {
         versionName = flutter.versionName
     }
 
-    // Clé fixe des APK de test : elle ne vient que de l'environnement, jamais du dépôt (docs/cle-apk.md).
-    // Sans elle, la clé « debug » de la machine sert, comme d'habitude.
-    val keystore = System.getenv("MCHANGO_KEYSTORE")
-    if (!keystore.isNullOrBlank()) {
-        signingConfigs.getByName("debug") {
-            storeFile = file(keystore)
-            storeType = "pkcs12"
-            storePassword = System.getenv("MCHANGO_KEYSTORE_PASSWORD")
-            keyAlias = "mchango"
-            keyPassword = System.getenv("MCHANGO_KEYSTORE_PASSWORD")
-        }
-    }
-
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
