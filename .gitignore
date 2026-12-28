@@ -28,3 +28,8 @@ Thumbs.db
 
 # Outils locaux (configuration de prévisualisation)
 .claude/
+
+# Clés de signature : jamais dans le dépôt
+*.p12
+cle-base64.txt
+mot-de-passe.txt

@@ -57,10 +57,24 @@ jobs:
           flutter analyze
           flutter test
 
+      # Même clé à chaque fabrication : Android accepte alors la mise à jour (docs/cle-apk.md)
+      - name: Clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Pas de clé fixe (secret APK_KEYSTORE_BASE64) : cet APK ne pourra pas remplacer le précédent."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mchango-apk.p12"
+          echo "MCHANGO_KEYSTORE=$RUNNER_TEMP/mchango-apk.p12" >> "$GITHUB_ENV"
+
       # APK « debug » : il autorise le HTTP non chiffré, nécessaire tant que l'API n'est pas en HTTPS.
       # Plus lourd et plus lent qu'un APK de production ; suffisant pour tester.
       - name: Compilation de l'APK
         working-directory: apps/mobile
+        env:
+          MCHANGO_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         # En cas d'échec, les lignes d'erreur sont affichées sur la page de la fabrication
         run: |
           set -o pipefail
@@ -68,6 +82,16 @@ jobs:
             grep -E "^e: |error:|What went wrong|Error:|minimum supported" -A3 build.log | head -8 | sed 's/^/::error::/'
             exit 1
           }
+
+      # L'empreinte est publique : elle dit quelle clé a signé, sans rien révéler de la clé
+      - name: Contrôle de la signature
+        if: env.MCHANGO_KEYSTORE != ''
+        env:
+          EXPECTED: 9f5ab4d8fec3c897393f968f9e723305ee83a3906bb2dab7c947bf7e155c797e
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs apps/mobile/build/app/outputs/flutter-apk/app-debug.apk | tee certs.txt
+          grep -q "SHA-256 digest: $EXPECTED" certs.txt || { echo "::error::APK signé avec une autre clé."; exit 1; }
 
       - name: Nommer l'APK
         run: |
