@@ -61,10 +61,15 @@ jobs:
       - name: Clé de signature
         env:
           KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::Pas de clé fixe (secret APK_KEYSTORE_BASE64) : cet APK ne pourra pas remplacer le précédent."
             exit 0
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Le secret APK_KEYSTORE_PASSWORD manque."
+            exit 1
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mchango-apk.p12"
           echo "MCHANGO_KEYSTORE=$RUNNER_TEMP/mchango-apk.p12" >> "$GITHUB_ENV"
