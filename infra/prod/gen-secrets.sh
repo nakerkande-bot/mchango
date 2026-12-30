@@ -1,9 +1,10 @@
 #!/bin/sh
-# Crée infra/prod/.env avec des secrets neufs et des adresses gratuites en sslip.io
-# (api.<ip>.sslip.io et admin.<ip>.sslip.io pointent vers l'IP du serveur, HTTPS compris).
+# Crée infra/prod/.env avec des secrets neufs et les adresses api., app. et admin. du domaine donné.
+# Sans domaine : adresses gratuites <ip>.sslip.io, qui pointent vers l'IP du serveur.
 # Ne remplace jamais un .env existant : les secrets perdus rendraient la base illisible.
-#   ./gen-secrets.sh            (détecte l'IP publique)
-#   ./gen-secrets.sh 1.2.3.4    (IP donnée)
+#   ./gen-secrets.sh mchango.tech    (domaine : son DNS doit déjà pointer vers le serveur)
+#   ./gen-secrets.sh                 (sslip.io, IP publique détectée)
+#   ./gen-secrets.sh 1.2.3.4         (sslip.io, IP donnée)
 set -eu
 cd "$(dirname "$0")"
 
@@ -12,15 +13,19 @@ if [ -f .env ]; then
     exit 1
 fi
 
-ip=${1:-$(curl -fsS https://api.ipify.org)}
-dashed=$(echo "$ip" | tr . -)
+cible=${1:-$(curl -fsS https://api.ipify.org)}
+case "$cible" in
+    *[!0-9.]*) domaine=$cible ;;
+    *) domaine=$(echo "$cible" | tr . -).sslip.io ;;
+esac
 rand() { openssl rand -base64 48 | tr -d '\n/+=' | cut -c1-48; }
 
 umask 077
 cat > .env <<EOF
 # Généré le $(date -u +%Y-%m-%d) par gen-secrets.sh. À SAUVEGARDER hors du serveur (gestionnaire de mots de passe).
-API_DOMAIN=api.$dashed.sslip.io
-ADMIN_DOMAIN=admin.$dashed.sslip.io
+API_DOMAIN=api.$domaine
+WEB_DOMAIN=app.$domaine
+ADMIN_DOMAIN=admin.$domaine
 
 POSTGRES_PASSWORD=$(rand)
 MCHANGO_API_DB_PASSWORD=$(rand)
@@ -40,6 +45,7 @@ AI_REVIEWS_PER_DAY=30
 EOF
 
 echo "Fichier .env créé (droits 600)."
-echo "  API         : https://api.$dashed.sslip.io"
-echo "  Back-office : https://admin.$dashed.sslip.io"
+echo "  API         : https://api.$domaine"
+echo "  App web     : https://app.$domaine"
+echo "  Back-office : https://admin.$domaine"
 echo "Copiez .env dans votre gestionnaire de mots de passe : sans lui, impossible de relire la base."

@@ -100,7 +100,8 @@ services:
       # Agent IA du back-office (facultatif) : vide = règles automatiques seules
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_REVIEWS_PER_DAY: ${AI_REVIEWS_PER_DAY:-30}
-      CORS_ORIGINS: ""
+      # Seule l'app web des membres appelle l'API depuis un navigateur
+      CORS_ORIGINS: https://${WEB_DOMAIN:?à définir dans .env}
 
   backoffice:
     build: ../../apps/backoffice
@@ -108,7 +109,7 @@ services:
     logging: *logging
     init: true
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -T 5 -O /dev/null http://127.0.0.1:3001/login || (pkill -9 -x node; exit 1)"]
+      test: ["CMD-SHELL", "wget -q -T 5 -O /dev/null http://127.0.0.1:3001/login || (pkill -9 next-server; exit 1)"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -119,6 +120,26 @@ services:
       # Le serveur du back-office parle à l'API à l'intérieur du serveur, jamais par Internet
       MCHANGO_API_URL: http://api:3000
 
+  # App des membres dans le navigateur. L'adresse de l'API est fixée à la compilation :
+  # si API_DOMAIN change, relancer avec --build.
+  # Next.js renomme son processus « next-server » : c'est lui que le contrôle de santé arrête.
+  web:
+    build:
+      context: ../../apps/web
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN:?à définir dans .env}
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 5 -O /dev/null http://127.0.0.1:3002/ || (pkill -9 next-server; exit 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      - api
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -126,12 +147,14 @@ services:
     depends_on:
       - api
       - backoffice
+      - web
     ports:
       - "80:80"
       - "443:443"
     environment:
       API_DOMAIN: ${API_DOMAIN:?à définir dans .env}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:?à définir dans .env}
+      WEB_DOMAIN: ${WEB_DOMAIN:?à définir dans .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data

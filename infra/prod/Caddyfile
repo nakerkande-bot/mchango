@@ -1,4 +1,4 @@
-# HTTPS automatique (Let's Encrypt) pour l'API et le back-office.
+# HTTPS automatique (Let's Encrypt) pour l'API, l'app web et le back-office.
 (securite) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -9,10 +9,17 @@
 	encode gzip
 }
 
-# API : appelée par l'app mobile
+# API : appelée par l'app mobile et l'app web
 {$API_DOMAIN} {
 	import securite
 	reverse_proxy api:3000
+}
+
+# App web des membres
+{$WEB_DOMAIN} {
+	import securite
+	header X-Frame-Options DENY
+	reverse_proxy web:3002
 }
 
 # Back-office de l'équipe
