@@ -53,7 +53,7 @@ Puis, sur le serveur :
 ```bash
 apt update && apt -y upgrade && apt -y install git curl openssl cron unattended-upgrades
 curl -fsSL https://get.docker.com | sh
-git clone https://github.com/kandefilskernel/mchango.git && cd mchango
+git clone https://github.com/nakerkande-bot/mchango.git && cd mchango
 git checkout mise-en-ligne     # branche à envoyer d'abord sur GitHub, tant que main n'est pas à jour
 cd infra/prod
 sh gen-secrets.sh mchango.tech # crée .env : secrets neufs et adresses du domaine
