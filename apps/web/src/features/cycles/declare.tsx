@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { tr } from "@/lib/i18n";
 import { api } from "@/lib/api";
+import { accountPaid } from "@/lib/collection";
 import { amount, METHODS } from "@/lib/format";
-import type { Group, Member } from "@/lib/types";
+import type { CollectionAccount, Group, Member } from "@/lib/types";
 import { Choices } from "@/components/choices";
 import { Icon } from "@/components/icons";
 import { PersonCard } from "@/components/person";
@@ -17,6 +18,7 @@ export interface Declaration {
   offlineId: string;
   txReference?: string;
   witnessMembershipId?: string;
+  collectionAccountId?: string;
   smsCheck?: { pasted: boolean; format: string; amountMatches?: boolean };
 }
 
@@ -31,18 +33,30 @@ type Props = {
   to: string;
   /** Espèces : le président chez qui payer, ou à défaut les membres qui peuvent être témoins. */
   cash?: { president?: Member; witnesses: Member[] };
+  /** Le président collecte : ses numéros remplacent le choix de l'opérateur. */
+  accounts?: CollectionAccount[];
   send: (d: Declaration) => Promise<void>;
 };
 
 /** « J'ai payé » : le SMS collé suffit ; sinon, moyen de paiement et ID à la main. */
-export function Declare({ title, submit, dock, amountMinor, currency, to, cash: cashAt, send }: Props) {
+export function Declare({ title, submit, dock, amountMinor, currency, to, cash: cashAt, accounts, send }: Props) {
   const [method, setMethod] = useState("");
   const [tx, setTx] = useState("");
   const [witness, setWitness] = useState("");
   // Le même identifiant tant que le formulaire est ouvert : un renvoi ne crée pas de doublon
   const [offlineId] = useState(() => crypto.randomUUID());
   const cash = method === "cash";
-  const methods = Object.entries(METHODS).filter(([m]) => cashAt || m !== "other");
+  const methods = accounts
+    ? [...accounts.map((a) => ({ value: a.id, label: METHODS[a.operator], detail: a.phone, icon: "phone" as const })), { value: "cash", label: METHODS.cash, detail: undefined, icon: "cash" as const }]
+    : Object.entries(METHODS)
+        .filter(([m]) => cashAt || m !== "other")
+        .map(([value, label]) => ({ value, label, detail: undefined, icon: value === "cash" ? ("cash" as const) : value === "other" ? ("other" as const) : ("phone" as const) }));
+  /** Le numéro du président sur lequel on a payé ; `operator` : celui lu dans le SMS. */
+  const onAccount = (all: CollectionAccount[], operator: string | null) => {
+    const a = accountPaid(all, method, operator);
+    if (!a) throw new Error(tr("Choisissez d'abord, plus bas, le numéro sur lequel vous avez payé."));
+    return { method: a.operator, collectionAccountId: a.id };
+  };
   const president = cashAt?.president;
 
   const sms = (
@@ -50,9 +64,9 @@ export function Declare({ title, submit, dock, amountMinor, currency, to, cash: 
         amountMinor={amountMinor}
         currency={currency}
         to={to}
-        onYes={(sms) =>
+        onYes={async (sms) =>
           send({
-            method: sms.method ?? "other",
+            ...(accounts ? onAccount(accounts, sms.method) : { method: sms.method ?? "other" }),
             offlineId,
             txReference: sms.id,
             smsCheck: {
@@ -73,7 +87,7 @@ export function Declare({ title, submit, dock, amountMinor, currency, to, cash: 
         action={async () => {
           if (!cash && tx.trim().length < 5) throw new Error(tr("Entrez le numéro de la transaction reçu par SMS."));
           if (cash && cashAt && !president && !witness) throw new Error(tr("Choisissez un témoin."));
-          await send({ method, offlineId, ...(cash ? { witnessMembershipId: president?.membershipId ?? (witness || undefined) } : { txReference: tx.trim() }) });
+          await send({ ...(accounts && !cash ? onAccount(accounts, null) : { method }), offlineId, ...(cash ? { witnessMembershipId: president?.membershipId ?? (witness || undefined) } : { txReference: tx.trim() }) });
         }}
       >
         {title && (
@@ -81,12 +95,13 @@ export function Declare({ title, submit, dock, amountMinor, currency, to, cash: 
             <b>{title}</b>
           </p>
         )}
-        {sms}
+        {/* Aucun numéro valable : rien à retrouver dans un SMS */}
+        {accounts?.length !== 0 && sms}
         <Choices
-          title={tr("Comment avez-vous payé ?")}
+          title={accounts?.length ? tr("Sur quel numéro avez-vous payé ?") : tr("Comment avez-vous payé ?")}
           value={method}
           onChange={setMethod}
-          options={methods.map(([value, label]) => ({ value, label, icon: value === "cash" ? "cash" : value === "other" ? "other" : "phone" }))}
+          options={methods}
         />
         {method && !cash && <Field label={tr("ID de la transaction")} value={tx} onChange={(e) => setTx(e.target.value)} />}
         {cash && president && (

@@ -9,9 +9,10 @@ import { Icon } from "@/components/icons";
 import { PersonCard, Pill } from "@/components/person";
 import { Avatar } from "@/components/ui";
 import { Action, Status, useLoad } from "@/components/ui-extra";
-import { Decisions, Dispute } from "./decisions";
+import { Decisions, Dispute, Report } from "./decisions";
 import { Declare, MarkCash } from "./declare";
 import { PAYER, PAYER_LOOK } from "./looks";
+import { RemittanceCard } from "./remittance";
 import { TurnSummary } from "./turn-summary";
 
 type Props = { group: Group; number: number; next?: Cycle; changed: () => Promise<void>; /** La suite de la page : le bouton « J'ai payé » reste en bas. */ children: ReactNode };
@@ -29,12 +30,14 @@ export function Turn({ group, number, next, changed, children }: Props) {
   const photo = (id: string) => group.members.find((m) => m.membershipId === id)?.photo;
   const name = (id: string) => group.members.find((m) => m.membershipId === id)?.fullName ?? "";
   const beneficiary = c.beneficiaryMembershipId;
+  // Celui que l'on paie et qui dit « J'ai reçu » : le bénéficiaire, ou le président s'il collecte
+  const receiver = c.receiverMembershipId;
   const mine = c.payers.find((p) => p.membershipId === me);
   const mustPay = c.status === "open" && mine && !mine.contribution;
   const fee = c.presidentFee;
-  // Ni moi ni le bénéficiaire : le président chez qui payer en espèces, ou les témoins possibles
-  const others = group.members.filter((m) => m.membershipId !== me && m.membershipId !== beneficiary);
-  const canMark = group.myRole === "president" && me !== beneficiary && (c.status === "open" || c.status === "upcoming");
+  // Ni moi ni celui qui reçoit : le président chez qui payer en espèces, ou les témoins possibles
+  const others = group.members.filter((m) => m.membershipId !== me && m.membershipId !== receiver);
+  const canMark = group.myRole === "president" && me !== receiver && (c.status === "open" || c.status === "upcoming");
   if (c.status === "cancelled") return (
       <>
         <TurnSummary group={group} cycle={c} />
@@ -57,10 +60,11 @@ export function Turn({ group, number, next, changed, children }: Props) {
       )}
       <TurnSummary group={group} cycle={c} />
       {error && <Status error={error} reload={reload} />}
-      {me === beneficiary && c.status === "open" && c.payers.some((p) => p.status === "expected" || p.status === "late") && (
+      {c.remittance && <RemittanceCard group={group} cycle={c} remittance={c.remittance} done={refresh} />}
+      {me === receiver && c.status === "open" && c.payers.some((p) => p.status === "expected" || p.status === "late") && (
         <p>{tr("Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé ».")}</p>
       )}
-      {me === beneficiary && c.status === "upcoming" && <p>{tr("Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.")}</p>}
+      {me === receiver && me === beneficiary && c.status === "upcoming" && <p>{tr("Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé.")}</p>}
       <h2>{tr("Paiements")}</h2>
       {c.payers.map((p) => (
         <PersonCard
@@ -88,19 +92,23 @@ export function Turn({ group, number, next, changed, children }: Props) {
         >
           {canMark &&
             (p.status === "expected" || p.status === "late") &&
-            others.filter((m) => m.membershipId === p.membershipId).map((m) => <MarkCash key={m.membershipId} group={group} base={base} payer={m} beneficiary={name(beneficiary)} done={refresh} />)}
+            others.filter((m) => m.membershipId === p.membershipId).map((m) => <MarkCash key={m.membershipId} group={group} base={base} payer={m} beneficiary={name(receiver)} done={refresh} />)}
           {p.awaitingPresident && <p>{tr("Le bénéficiaire a confirmé avoir reçu. Le président doit encore valider.")}</p>}
           {p.contribution && (
             <Decisions
               x={p.contribution}
               me={me}
               payer={p.membershipId}
-              beneficiary={beneficiary}
-              started={c.status !== "upcoming"}
+              receiver={receiver}
+              // Le président qui collecte confirme dès qu'il reçoit, même en avance
+              started={c.status !== "upcoming" || receiver !== beneficiary}
               validates={group.myRole === "president" && p.awaitingPresident === true}
               answered={p.decisions.filter((d) => d.membershipId === me).map((d) => d.decision)}
               done={refresh}
             />
+          )}
+          {group.payoutMode === "president" && p.membershipId === me && p.contribution?.status === "declared" && !p.decisions.some((d) => d.membershipId === receiver && d.decision === "confirm") && (
+            <Report x={p.contribution} done={refresh} />
           )}
         </PersonCard>
       ))}

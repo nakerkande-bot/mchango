@@ -41,6 +41,7 @@ export class CarnetService {
   /**
    * Carnet personnel, toutes tontines confondues : ce que j'ai versé et reçu (paiements confirmés),
    * mes prochains paiements et mon tour. Des montants constatés, pas un solde : Mchango ne détient rien.
+   * Le président qui collecte n'a pas « reçu » l'argent des autres : seule compte la remise, où sa propre part est versée.
    */
   async carnet(userId: string) {
     const groups = await this.db.query<{
@@ -67,18 +68,22 @@ export class CarnetService {
       goal_shared: boolean | null;
       open_cycle: number | null;
       open_confirmed: number;
+      open_expected: number | null;
     }>(
       `SELECT g.id AS group_id, g.name, g.status, g.currency, g.contribution_amount_minor AS amount, g.frequency,
               m.id AS membership_id,
               mc.cycle_number AS my_cycle, mc.due_date::text AS my_due, mc.status AS my_cycle_status,
               (SELECT count(*)::int - 1 FROM memberships x WHERE x.group_id = g.id AND x.status = 'active') AS expected,
-              (SELECT count(*)::int FROM contributions k WHERE k.payer_membership_id = m.id AND k.status = 'confirmed') AS paid_count,
+              expected_payers(oc) AS open_expected,
+              (SELECT count(*)::int FROM contributions k WHERE k.payer_membership_id = m.id AND k.status = 'confirmed')
+                + given.n AS paid_count,
               (SELECT coalesce(sum(k.amount_minor), 0) FROM contributions k
-                WHERE k.payer_membership_id = m.id AND k.status = 'confirmed') AS paid,
+                WHERE k.payer_membership_id = m.id AND k.status = 'confirmed')
+                + given.n * g.contribution_amount_minor AS paid,
               (SELECT coalesce(sum(k.amount_minor), 0) FROM contributions k
-                WHERE k.receiver_membership_id = m.id AND k.status = 'confirmed') AS received,
+                WHERE k.receiver_membership_id = m.id AND k.cycle_id = mc.id AND k.status = 'confirmed') + got.amount AS received,
               (SELECT count(*)::int FROM contributions k
-                WHERE k.receiver_membership_id = m.id AND k.status = 'confirmed') AS received_count,
+                WHERE k.receiver_membership_id = m.id AND k.cycle_id = mc.id AND k.status = 'confirmed') + got.n AS received_count,
               (SELECT count(*)::int FROM contributions k
                 WHERE k.payer_membership_id = m.id AND k.status IN ('declared', 'disputed')) AS pending,
               s.kind AS goal_kind, s.label AS goal_label, s.target_amount_minor AS goal_target,
@@ -89,9 +94,14 @@ export class CarnetService {
        JOIN groups g ON g.id = m.group_id
        LEFT JOIN cycles mc ON mc.group_id = g.id AND mc.beneficiary_membership_id = m.id
        -- Tour en cours : les mêmes chiffres que le tableau des tours
-       LEFT JOIN LATERAL (SELECT c.id, c.cycle_number FROM cycles c
-                          WHERE c.group_id = g.id AND c.status = 'open'
-                          ORDER BY c.cycle_number LIMIT 1) oc ON true
+       LEFT JOIN cycles oc ON oc.id = (SELECT c.id FROM cycles c
+                                       WHERE c.group_id = g.id AND c.status = 'open'
+                                       ORDER BY c.cycle_number LIMIT 1)
+       -- Sommes remises (j'étais président) et reçues (c'était mon tour), une fois confirmées
+       CROSS JOIN LATERAL (SELECT count(*)::int AS n FROM remittances r
+                           WHERE r.payer_membership_id = m.id AND r.status = 'confirmed') given
+       CROSS JOIN LATERAL (SELECT count(*)::int AS n, coalesce(sum(r.amount_minor), 0) AS amount FROM remittances r
+                           WHERE r.receiver_membership_id = m.id AND r.status = 'confirmed') got
        LEFT JOIN savings_goals s ON s.membership_id = m.id AND s.archived_at IS NULL
        WHERE m.user_id = $1 AND m.status = 'active'
        ORDER BY g.created_at DESC`,
@@ -115,8 +125,9 @@ export class CarnetService {
               c.due_date < ${TODAY_DRC_SQL} AS late
        FROM memberships m
        JOIN groups g ON g.id = m.group_id AND g.status = 'active'
-       JOIN cycles c ON c.group_id = g.id AND c.status IN ('open', 'upcoming') AND c.beneficiary_membership_id <> m.id
-       JOIN memberships bm ON bm.id = c.beneficiary_membership_id JOIN users bu ON bu.id = bm.user_id
+       JOIN cycles c ON c.group_id = g.id AND c.status IN ('open', 'upcoming') AND owes_contribution(m, c)
+       -- Celui que je paie : le bénéficiaire du tour, ou le président s'il collecte
+       JOIN memberships bm ON bm.id = turn_receiver(c) JOIN users bu ON bu.id = bm.user_id
        WHERE m.user_id = $1 AND m.status = 'active'
          AND NOT EXISTS (SELECT 1 FROM contributions k
                          WHERE k.cycle_id = c.id AND k.payer_membership_id = m.id AND k.status <> 'rejected')
@@ -174,7 +185,7 @@ export class CarnetService {
         openTurn:
           g.open_cycle === null
             ? null
-            : { cycleNumber: g.open_cycle, confirmedCount: g.open_confirmed, expectedCount: g.expected },
+            : { cycleNumber: g.open_cycle, confirmedCount: g.open_confirmed, expectedCount: g.open_expected ?? g.expected },
         paidCount: g.paid_count,
         paidMinor: Number(g.paid),
         receivedCount: g.received_count,

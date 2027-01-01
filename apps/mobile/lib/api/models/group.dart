@@ -1,3 +1,4 @@
+import 'collection.dart';
 import 'json.dart';
 
 class Member {
@@ -15,7 +16,7 @@ class Member {
     membershipId: j['membershipId'] as String,
     userId: j['userId'] as String,
     fullName: j['fullName'] as String,
-    phone: j['phone'] as String,
+    phone: j['phone'] as String?,
     role: j['role'] as String,
     turnOrder: j['turnOrder'] as int?,
     photo: j['photo'] as String?,
@@ -24,7 +25,9 @@ class Member {
   final String membershipId;
   final String userId;
   final String fullName;
-  final String phone;
+
+  /// null : caché par le serveur, quand le président collecte.
+  final String? phone;
   final String role;
   final int? turnOrder;
 
@@ -33,6 +36,10 @@ class Member {
 }
 
 class Group {
+  /// [payoutMode] : chacun paie la personne dont c'est le tour, ou le président qui lui remet la somme.
+  static const direct = 'direct_to_beneficiary';
+  static const president = 'president';
+
   Group({
     required this.id,
     required this.name,
@@ -52,6 +59,11 @@ class Group {
     this.payday,
     this.paydayShift,
     this.presidentFeeBps = 0,
+    this.payoutMode = direct,
+    this.collectionAccounts = const [],
+    this.lostAccounts = const [],
+    this.numbersMissing = 0,
+    this.proposal,
     this.relaunched = false,
     this.nextGroupId,
     this.canDelete = false,
@@ -77,6 +89,11 @@ class Group {
     payday: j['payday'] as int?,
     paydayShift: j['paydayShift'] as String?,
     presidentFeeBps: j['presidentFeeBps'] as int? ?? 0,
+    payoutMode: j['payoutMode'] as String? ?? direct,
+    collectionAccounts: CollectionAccount.listFrom(j['collectionAccounts']),
+    lostAccounts: CollectionAccount.listFrom(j['lostCollectionAccounts']),
+    numbersMissing: j['collectionNumbersMissing'] as int? ?? 0,
+    proposal: j['collectionProposal'] == null ? null : CollectionProposal.fromJson(j['collectionProposal'] as Json),
     relaunched: j['relaunched'] as bool? ?? false,
     nextGroupId: j['nextGroupId'] as String?,
     canDelete: j['canDelete'] as bool? ?? false,
@@ -109,6 +126,14 @@ class Group {
   /// chaque tour, sauf au tour du président.
   final int presidentFeeBps;
 
+  final String payoutMode;
+  final List<CollectionAccount> collectionAccounts;
+
+  /// Numéros déclarés perdus (masqués) ; [numbersMissing] : combien restent à remplacer.
+  final List<CollectionAccount> lostAccounts;
+  final int numbersMissing;
+  final CollectionProposal? proposal;
+
   /// Tontine terminée dont le cycle suivant existe ; [nextGroupId] seulement si j'en fais partie.
   final bool relaunched;
   final String? nextGroupId;
@@ -117,6 +142,11 @@ class Group {
   final bool canDelete;
 
   bool get isPresident => myRole == 'president';
+  bool get presidentCollects => payoutMode == president;
+
+  /// Une tontine relancée repart sans numéro : le président le redonne avant les signatures.
+  bool get numberMissing => presidentCollects && collectionAccounts.isEmpty;
+  String? get presidentName => members.where((m) => m.role == 'president').firstOrNull?.fullName;
 
   Member? member(String membershipId) => members.where((m) => m.membershipId == membershipId).firstOrNull;
   bool get isDraft => status == 'draft';
@@ -134,6 +164,8 @@ class GroupPreview {
       maxMembers = j['maxMembers'] as int,
       presidentName = j['presidentName'] as String?,
       presidentFeeBps = j['presidentFeeBps'] as int? ?? 0,
+      presidentCollects = j['payoutMode'] == Group.president,
+      collectionAccounts = CollectionAccount.listFrom(j['collectionAccounts']),
       firstDueDate = j['firstDueDate'] as String?,
       lastDueDate = j['lastDueDate'] as String?;
 
@@ -148,6 +180,10 @@ class GroupPreview {
 
   /// Part du président : vue avant d'accepter de rejoindre.
   final int presidentFeeBps;
+
+  /// Le président collecte : ses numéros, masqués.
+  final bool presidentCollects;
+  final List<CollectionAccount> collectionAccounts;
 
   /// Dates du premier et du dernier tour si le groupe est complet.
   final String? firstDueDate;

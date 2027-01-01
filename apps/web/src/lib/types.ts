@@ -2,7 +2,8 @@ export interface Member {
   membershipId: string;
   userId: string;
   fullName: string;
-  phone: string;
+  /** null : caché par le serveur, quand le président collecte. */
+  phone: string | null;
   role: string;
   turnOrder: number | null;
   photo?: string | null;
@@ -13,6 +14,27 @@ export interface Terms {
   ready: boolean;
   signedBy: string[];
   allSigned: boolean;
+}
+
+/** Numéro Mobile Money du président, où les membres paient quand c'est lui qui collecte. */
+export interface CollectionAccount {
+  id: string;
+  operator: string;
+  phone: string;
+  holderName: string;
+  /** false : numéro de remplacement que je n'ai pas accepté. null : numéro d'origine. */
+  acceptedByMe?: boolean | null;
+}
+
+/** Nouveau numéro proposé par le président, en attente d'accords. */
+export interface CollectionProposal {
+  id: string;
+  operator: string;
+  phone: string;
+  holderName: string;
+  accepted: number;
+  needed: number;
+  myDecision: "accept" | "refuse" | null;
 }
 
 export interface Group {
@@ -27,6 +49,13 @@ export interface Group {
   myRole: string;
   memberCount: number;
   presidentFeeBps: number;
+  /** À qui les membres paient : `direct_to_beneficiary` ou `president`. */
+  payoutMode: string;
+  collectionAccounts: CollectionAccount[];
+  /** Absents d'une réponse de création ou de modification. Numéros perdus : masqués. */
+  lostCollectionAccounts?: { operator: string; phone: string; lostAt: string }[];
+  collectionNumbersMissing?: number;
+  collectionProposal?: CollectionProposal | null;
   category: string;
   payday: number | null;
   paydayShift: string | null;
@@ -38,8 +67,10 @@ export interface Group {
   terms: Terms | null;
 }
 
-export interface Preview extends Omit<Group, "id" | "myRole" | "members" | "terms"> {
+export interface Preview extends Omit<Group, "id" | "myRole" | "members" | "terms" | "collectionAccounts"> {
   presidentName: string | null;
+  /** Seulement si le président collecte ; numéros masqués. */
+  collectionAccounts?: Pick<CollectionAccount, "operator" | "phone">[];
   firstDueDate: string;
   lastDueDate: string;
 }
@@ -61,6 +92,7 @@ export interface Contribution {
   txReference: string | null;
   status: string;
   isLate: boolean;
+  declaredAt: string;
   risk?: { level: string; reasons: string[] } | null;
 }
 
@@ -81,12 +113,31 @@ export interface PaymentToConfirm {
 
 /** Un paiement qui attend ma réponse, dans l'une de mes tontines. */
 export interface PaymentToVerify extends Omit<PaymentToConfirm, "waitingFor" | "payer"> {
-  /** `presidentFee` : la part du président, qu'il confirme avoir reçue. */
-  kind: "contribution" | "presidentFee";
+  /** `presidentFee` : la part du président, qu'il confirme avoir reçue. `remittance` : la somme que le président qui collecte m'a remise. */
+  kind: "contribution" | "presidentFee" | "remittance";
   groupId: string;
   groupName: string;
   currency: string;
   payer: { membershipId: string; fullName: string; photo: string | null };
+}
+
+/** La somme que le président qui collecte remet à la personne dont c'est le tour (spec/president-collecteur.md). */
+export interface Remittance {
+  presidentMembershipId: string;
+  amountMinor: number;
+  /** Tous les paiements sont confirmés et le tour a commencé. */
+  ready: boolean;
+  readySince: string | null;
+  late: boolean;
+  payment: {
+    id: string;
+    method: string;
+    txReference: string | null;
+    status: "declared" | "disputed" | "confirmed";
+    note: string | null;
+    declaredAt: string;
+    decidedAt: string | null;
+  } | null;
 }
 
 export interface CycleDetail {
@@ -95,6 +146,10 @@ export interface CycleDetail {
   dueDate: string;
   status: string;
   beneficiaryMembershipId: string;
+  /** Celui que les membres paient : le bénéficiaire, ou le président s'il collecte. */
+  receiverMembershipId: string;
+  /** null : paiement direct, ou tour du président. */
+  remittance: Remittance | null;
   presidentFee: {
     amountMinor: number;
     presidentMembershipId: string;

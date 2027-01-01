@@ -45,7 +45,7 @@ Future<void> openDeclare(WidgetTester tester) async {
   await tester.pumpWidget(
     Services(
       services: FakeBackend().services(),
-      child: MaterialApp(home: DeclareScreen(group: group, cycleNumber: 1, beneficiary: group.members.first)),
+      child: MaterialApp(home: DeclareScreen(group: group, cycleNumber: 1, receiver: group.members.first)),
     ),
   );
   await tester.tap(find.byKey(const Key('method_airtel')));

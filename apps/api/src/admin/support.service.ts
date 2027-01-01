@@ -167,9 +167,12 @@ export class SupportService {
     if (n.is_blocked) throw new ConflictException('Ce compte est bloqué.');
     const still = await this.db.query(
       `SELECT 1 FROM cycles c WHERE c.id = $1 AND c.status IN ('open', 'upcoming')
+         -- Ne jamais renvoyer un numéro de collecte déclaré perdu
+         AND NOT EXISTS (SELECT 1 FROM collection_accounts a
+                         WHERE a.group_id = c.group_id AND a.status = 'lost' AND position(a.phone IN $3) > 0)
          AND NOT EXISTS (SELECT 1 FROM contributions k
                          WHERE k.cycle_id = c.id AND k.payer_membership_id = $2 AND k.status <> 'rejected')`,
-      [n.payload.cycle_id, n.payload.membership_id],
+      [n.payload.cycle_id, n.payload.membership_id, n.payload.message],
     );
     if (still.rowCount !== 1) throw new ConflictException('Ce rappel ne sert plus : le paiement est déclaré ou le tour est clos.');
     const today = await this.db.query<{ n: number }>(

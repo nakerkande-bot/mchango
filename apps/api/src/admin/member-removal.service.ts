@@ -71,6 +71,12 @@ export class MemberRemovalService {
            WHERE group_id = $1 AND status = 'pending' AND $2 IN (requester_membership_id, target_membership_id)`,
           [groupId, m.id],
         );
+        // Numéro de collecte proposé : la majorité change avec le nombre de membres, le président le proposera de nouveau
+        await q.query(
+          `UPDATE collection_account_proposals SET status = 'cancelled', decided_at = now()
+           WHERE group_id = $1 AND status = 'pending'`,
+          [groupId],
+        );
         await q.query('SELECT 1 FROM cycles WHERE group_id = $1 ORDER BY cycle_number FOR UPDATE', [groupId]);
         const state = await q.query<{ paid: boolean; members: number }>(
           `SELECT EXISTS (SELECT 1 FROM contributions WHERE group_id = $1 AND status <> 'rejected')

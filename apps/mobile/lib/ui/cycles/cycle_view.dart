@@ -16,6 +16,7 @@ import 'next_turn_card.dart';
 import 'payee_number.dart';
 import 'payer_card.dart';
 import 'president_fee_card.dart';
+import 'remittance_card.dart';
 import 'turn_summary.dart';
 
 /// Un tour, de haut en bas : qui reçoit, où en sont les paiements, chaque payeur ; « J'ai payé » fixe en bas.
@@ -100,7 +101,8 @@ class _CycleViewState extends State<CycleView> with Refreshed {
     future: _cycle,
     builder: (context, snapshot) {
       final cycle = snapshot.data;
-      final beneficiary = cycle == null ? null : g.member(cycle.beneficiaryMembershipId);
+      // Celui que l'on paie : le bénéficiaire, ou le président s'il collecte
+      final receiver = cycle == null ? null : g.member(cycle.receiverMembershipId);
       return Column(
         children: [
           Expanded(
@@ -115,13 +117,13 @@ class _CycleViewState extends State<CycleView> with Refreshed {
                   else if (cycle == null)
                     const Padding(padding: EdgeInsets.symmetric(vertical: 60), child: Waiting())
                   else
-                    ..._content(cycle, beneficiary),
+                    ..._content(cycle, receiver),
                   ...widget.after,
                 ],
               ),
             ),
           ),
-          if (cycle != null && !snapshot.hasError && cycle.iMustPay && beneficiary != null)
+          if (cycle != null && !snapshot.hasError && cycle.iMustPay && receiver != null)
             BottomAction(
               child: FilledButton.icon(
                 key: const Key('pay'),
@@ -131,7 +133,7 @@ class _CycleViewState extends State<CycleView> with Refreshed {
                   textAlign: TextAlign.center,
                 ),
                 onPressed: () =>
-                    _push(DeclareScreen(group: g, cycleNumber: cycle.cycleNumber, beneficiary: beneficiary)),
+                    _push(DeclareScreen(group: g, cycleNumber: cycle.cycleNumber, receiver: receiver)),
               ),
             ),
         ],
@@ -139,7 +141,7 @@ class _CycleViewState extends State<CycleView> with Refreshed {
     },
   );
 
-  List<Widget> _content(CycleDetail cycle, Member? beneficiary) {
+  List<Widget> _content(CycleDetail cycle, Member? receiver) {
     final myRow = cycle.myRow;
     final cancelled = cycle.status == 'cancelled';
     Widget hint(String key, String text) => Padding(
@@ -156,15 +158,25 @@ class _CycleViewState extends State<CycleView> with Refreshed {
             MaterialPageRoute<void>(builder: (_) => CycleScreen(group: g, cycleNumber: n)),
           ),
         ),
-      TurnSummary(group: g, cycle: cycle, beneficiary: beneficiary),
-      if (myRow != null && beneficiary != null) ...[
+      TurnSummary(group: g, cycle: cycle, beneficiary: g.member(cycle.beneficiaryMembershipId)),
+      if (myRow != null && receiver != null) ...[
         const SizedBox(height: 18),
         _MyPart(
           group: g,
           cycle: cycle,
           me: myRow,
-          beneficiary: beneficiary,
+          receiver: receiver,
           onReceipt: () => _push(ReceiptScreen(contributionId: myRow.contribution!.id)),
+        ),
+      ],
+      if (cycle.remittance != null) ...[
+        const SizedBox(height: 14),
+        RemittanceCard(
+          group: g,
+          cycle: cycle,
+          remittance: cycle.remittance!,
+          onChanged: _changed,
+          onReceipt: (id) => _push(ReceiptScreen.remittance(remittanceId: id)),
         ),
       ],
       if (cycle.presidentFee != null)
@@ -188,14 +200,14 @@ class _CycleViewState extends State<CycleView> with Refreshed {
           ),
         ),
       // Sans déclaration, rien à confirmer : on le dit, au lieu de laisser chercher le bouton
-      if (cycle.iAmBeneficiary &&
+      if (cycle.iReceivePayments &&
           cycle.status == 'open' &&
           cycle.payers.any((p) => p.status == 'expected' || p.status == 'late'))
         hint(
           'confirm_hint',
           t("Le bouton « J'ai reçu » apparaît ici quand un membre déclare son paiement avec « J'ai payé »."),
         ),
-      if (cycle.iAmBeneficiary && cycle.status == 'upcoming')
+      if (cycle.iReceivePayments && !cycle.canConfirmPayments)
         hint(
           'not_started',
           t("Ce tour n'a pas encore commencé. « J'ai reçu » apparaîtra quand le tour précédent sera terminé."),
@@ -219,14 +231,14 @@ class _MyPart extends StatelessWidget {
     required this.group,
     required this.cycle,
     required this.me,
-    required this.beneficiary,
+    required this.receiver,
     required this.onReceipt,
   });
 
   final Group group;
   final CycleDetail cycle;
   final PayerRow me;
-  final Member beneficiary;
+  final Member receiver;
   final VoidCallback onReceipt;
 
   @override
@@ -244,17 +256,26 @@ class _MyPart extends StatelessWidget {
           Text(
             t('Payez {amount} à {name}', {
               'amount': formatAmount(group.contributionAmountMinor, group.currency),
-              'name': beneficiary.fullName,
+              'name': receiver.fullName,
             }),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (me.status == 'late')
             Text(t("⚠ La date est passée"), style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
-          PayeeNumber(beneficiary.phone),
+          if (group.presidentCollects)
+            PresidentNumbers(group.collectionAccounts)
+          else if (receiver.phone case final phone?)
+            PayeeNumber(phone),
         ],
         'declared' => [Text(t('Votre paiement est déclaré. En attente de confirmation.'))],
-        'disputed' => [Text(t('Votre paiement est contesté. Parlez-en avec le bénéficiaire.'))],
+        'disputed' => [
+          Text(
+            group.presidentCollects
+                ? t('Votre paiement est contesté. Parlez-en avec le président.')
+                : t('Votre paiement est contesté. Parlez-en avec le bénéficiaire.'),
+          ),
+        ],
         'confirmed' => [
           Row(
             children: [

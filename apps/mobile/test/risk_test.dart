@@ -100,7 +100,7 @@ void groupDeclare() {
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => DeclareScreen(group: paste.group, cycleNumber: 1, beneficiary: paste.group.members.first),
+                    builder: (_) => DeclareScreen(group: paste.group, cycleNumber: 1, receiver: paste.group.members.first),
                   ),
                 ),
                 child: const Text('ouvrir'),

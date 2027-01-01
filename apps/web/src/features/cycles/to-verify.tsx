@@ -48,6 +48,7 @@ export function ToVerify({ list: { data, error, reload }, go }: { list: List; go
               tr("{1} · tour {2}", p.groupName, p.cycleNumber),
               `${METHODS[p.method] ?? p.method}${p.txReference ? ` · ${p.txReference}` : ""}`,
               p.kind === "presidentFee" && tr("Part du président"),
+              p.kind === "remittance" && tr("Toute la somme de votre tour, remise par le président"),
             ]}
             pill={
               <Pill icon={p.status === "disputed" ? "warningFill" : "clockFill"} tone={p.status === "disputed" ? "low" : ""}>
@@ -62,12 +63,15 @@ export function ToVerify({ list: { data, error, reload }, go }: { list: List; go
   );
 }
 
+/** La part du président et sa remise ont leur propre réponse, sans les vérifications d'un paiement de membre. */
+const OTHER = { presidentFee: "president-fees", remittance: "remittances" };
+
 /** « Non » ou « Oui » : la même réponse que sur la page du tour, avec les mêmes vérifications avant. */
 function Answers({ p, reload, go }: { p: PaymentToVerify; reload: () => Promise<void>; go: (to: string) => void }) {
   const [refusing, setRefusing] = useState(false);
-  const fee = p.kind === "presidentFee";
+  const other = p.kind === "contribution" ? null : OTHER[p.kind];
   const answer = async (body: object) => {
-    await (fee ? api(`/president-fees/${p.contributionId}/decisions`, body) : decide(p.contributionId, body));
+    await (other ? api(`/${other}/${p.contributionId}/decisions`, body) : decide(p.contributionId, body));
     await reload();
   };
   const find = async () => {
@@ -91,7 +95,7 @@ function Answers({ p, reload, go }: { p: PaymentToVerify; reload: () => Promise<
               <Action label={tr("Je valide")} run={() => answer({ decision: "validate" })} />
             ) : p.myAction === "witness" ? (
               <Action label={tr("Oui, j'ai vu")} run={() => answer({ decision: "witness" })} />
-            ) : fee ? (
+            ) : other ? (
               <Action label={tr("Oui, j'ai reçu")} run={() => answer({ decision: "confirm" })} />
             ) : (
               <Received find={find} label={tr("Oui, j'ai reçu")} done={reload} />

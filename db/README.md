@@ -34,6 +34,9 @@
 | `032_president_validation.sql` | Le président valide chaque paiement entre deux autres membres, après le « J'ai reçu » du bénéficiaire |
 | `033_connected_tontines.sql` | Tontines crédibles connectées : visibilité choisie, connexions, achats proposés, membres recommandés. Rattachées à la première tontine d'une série de relances |
 | `034_group_deleted.sql` | Statut « supprimée » : le président retire sa tontine avant tout paiement, sans rien effacer (voir `spec/suppression.md`) |
+| `035_president_payout_mode.sql` | Façon de payer `president` (le président collecte), seule dans son fichier : PostgreSQL ne laisse pas utiliser une valeur d'énumération dans la transaction qui l'ajoute |
+| `036_president_collects.sql` | Le président collecte : numéros figés au démarrage, remplacement accepté par la majorité, remise exacte et confirmée par le seul bénéficiaire, ID de transaction unique, numéros masqués dans le journal (voir `spec/president-collecteur.md`) |
+| `037_remittance_receipts_disputes.sql` | Remise du président : numéro de reçu (même suite que les cotisations) et litige, que l'équipe voit sans pouvoir le rejeter |
 | `tests/001_checks.sql` | Double regard, anti-fraude, journal en ajout seul, détection de falsification |
 | `tests/002_cash_witness.sql` | Règles du témoin (à lancer **après** `001_checks.sql`, sur la même base) |
 | `tests/003_turns_cycles.sql` | Ordre figé, bénéficiaire unique, receveur imposé (après `002`) |

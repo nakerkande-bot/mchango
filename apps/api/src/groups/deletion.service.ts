@@ -24,7 +24,8 @@ export async function deletionBlocker(q: Queryable, groupId: string, status: str
   if (status !== 'draft' && status !== 'active') return 'Tontine terminée : son historique sert de preuve, elle ne peut pas être supprimée.';
   const { rows } = await q.query<{ paid: boolean }>(
     `SELECT EXISTS (SELECT 1 FROM contributions WHERE group_id = $1 AND status <> 'rejected')
-         OR EXISTS (SELECT 1 FROM president_fees WHERE group_id = $1 AND status <> 'rejected') AS paid`,
+         OR EXISTS (SELECT 1 FROM president_fees WHERE group_id = $1 AND status <> 'rejected')
+         OR EXISTS (SELECT 1 FROM remittances WHERE group_id = $1) AS paid`,
     [groupId],
   );
   return rows[0].paid ? 'Des paiements sont déjà déclarés : cette tontine ne peut plus être supprimée.' : null;

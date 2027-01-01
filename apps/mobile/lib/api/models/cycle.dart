@@ -1,5 +1,6 @@
 import 'json.dart';
 import 'carnet.dart';
+import 'remittance.dart';
 
 class CycleSummary {
   CycleSummary.fromJson(Json j)
@@ -54,6 +55,7 @@ class Contribution {
       txReference = j['txReference'] as String?,
       status = j['status'] as String,
       isLate = j['isLate'] as bool,
+      declaredAt = DateTime.tryParse(j['declaredAt'] as String? ?? ''),
       cycleStatus = j['cycleStatus'] as String?,
       risk = j['risk'] == null ? null : ContributionRisk.fromJson(j['risk'] as Json);
 
@@ -66,6 +68,13 @@ class Contribution {
   final String? txReference;
   final String status;
   final bool isLate;
+  final DateTime? declaredAt;
+
+  /// Le payeur peut signaler : 48 h sans réponse, comme le serveur.
+  bool get canReport =>
+      status == 'declared' &&
+      declaredAt != null &&
+      DateTime.now().difference(declaredAt!) >= const Duration(hours: 48);
 
   /// Renseigné après une confirmation : `completed` si le tour vient de se clore.
   final String? cycleStatus;
@@ -158,7 +167,8 @@ class PaymentToVerify {
       groupName = j['groupName'] as String,
       currency = j['currency'] as String,
       payerPhoto = (j['payer'] as Json)['photo'] as String?,
-      isPresidentFee = j['kind'] == 'presidentFee';
+      isPresidentFee = j['kind'] == 'presidentFee',
+      isRemittance = j['kind'] == 'remittance';
 
   final PaymentToConfirm payment;
   final String groupId;
@@ -166,6 +176,9 @@ class PaymentToVerify {
   final String currency;
   final String? payerPhoto;
   final bool isPresidentFee;
+
+  /// La somme que le président qui collecte dit m'avoir remise.
+  final bool isRemittance;
 }
 
 class CycleDetail {
@@ -175,6 +188,8 @@ class CycleDetail {
       dueDate = j['dueDate'] as String,
       status = j['status'] as String,
       beneficiaryMembershipId = j['beneficiaryMembershipId'] as String,
+      receiverMembershipId = j['receiverMembershipId'] as String? ?? j['beneficiaryMembershipId'] as String,
+      remittance = j['remittance'] == null ? null : Remittance.fromJson(j['remittance'] as Json),
       privateStatuses = j['privateStatuses'] as bool? ?? false,
       presidentFee = j['presidentFee'] == null ? null : CycleFee.fromJson(j['presidentFee'] as Json),
       payers = [for (final p in j['payers'] as List) PayerRow.fromJson(p as Json)];
@@ -185,6 +200,12 @@ class CycleDetail {
   final String status;
   final String beneficiaryMembershipId;
 
+  /// Celui que les membres paient et qui dit « J'ai reçu » : le bénéficiaire, ou le président s'il collecte.
+  final String receiverMembershipId;
+
+  /// null : paiement direct, ou tour du président.
+  final Remittance? remittance;
+
   /// Travailleurs : l'état des cotisations des collègues est masqué (statut « private »).
   final bool privateStatuses;
 
@@ -193,6 +214,12 @@ class CycleDetail {
   final List<PayerRow> payers;
 
   bool get iAmBeneficiary => myMembershipId == beneficiaryMembershipId;
+
+  bool get iReceivePayments => myMembershipId == receiverMembershipId;
+
+  /// « J'ai reçu » est possible : le tour a commencé. Le président qui collecte répond même avant.
+  bool get canConfirmPayments =>
+      iReceivePayments && (status != 'upcoming' || receiverMembershipId != beneficiaryMembershipId);
 
   bool get isClosed => status == 'completed' || status == 'cancelled';
 
@@ -240,15 +267,17 @@ class FeePayment {
 class Receipt {
   Receipt.fromJson(Json j)
     : receiptNumber = j['receiptNumber'] as String,
+      isRemittance = j['remittanceId'] != null,
       groupName = j['groupName'] as String,
       cycleNumber = j['cycleNumber'] as int,
       currency = j['currency'] as String,
       amountMinor = j['amountMinor'] as int,
       method = j['method'] as String,
       txReference = j['txReference'] as String?,
-      isLate = j['isLate'] as bool,
+      isLate = j['isLate'] as bool? ?? false,
       payerName = (j['payer'] as Json)['fullName'] as String,
       beneficiaryName = (j['beneficiary'] as Json)['fullName'] as String,
+      receivedByName = ((j['receivedBy'] ?? j['beneficiary']) as Json)['fullName'] as String,
       witnessName = (j['witness'] as Json?)?['fullName'] as String?,
       declaredAt = DateTime.parse(j['declaredAt'] as String),
       confirmedAt = DateTime.parse(j['confirmedAt'] as String),
@@ -257,6 +286,9 @@ class Receipt {
       qrPayload = j['qrPayload'] as String;
 
   final String receiptNumber;
+
+  /// Somme remise par le président au bénéficiaire ; sinon, cotisation d'un membre.
+  final bool isRemittance;
   final String groupName;
   final int cycleNumber;
   final String currency;
@@ -266,6 +298,9 @@ class Receipt {
   final bool isLate;
   final String payerName;
   final String beneficiaryName;
+
+  /// Le président s'il collecte, sinon le bénéficiaire.
+  final String receivedByName;
   final String? witnessName;
   final DateTime declaredAt;
   final DateTime confirmedAt;

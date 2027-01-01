@@ -31,7 +31,8 @@ export function reminderMessage(
     amountMinor: number;
     currency: string;
     beneficiaryName: string;
-    beneficiaryPhone: string;
+    /** Numéros où payer : celui du bénéficiaire, ou ceux du président s'il collecte. Aucun : en espèces. */
+    phones: string[];
     dueDate: string;
     dueToday: boolean;
   },
@@ -39,9 +40,11 @@ export function reminderMessage(
 ): string {
   const [y, m, d] = r.dueDate.split('-');
   const date = `${d}/${m}/${y}`;
-  const group = clip(r.groupName, 20);
+  const group = clip(r.groupName, r.phones.length > 1 ? 12 : 20);
   const amount = smsAmount(r.amountMinor, r.currency);
-  const to = `${clip(r.beneficiaryName, 18)} (${r.beneficiaryPhone})`;
+  // Deux numéros prennent la place d'un nom long : toujours un seul SMS
+  const name = clip(r.beneficiaryName, r.phones.length > 1 ? 10 : 18);
+  const to = r.phones.length > 0 ? `${name} (${r.phones.join('/')})` : name;
   const text = {
     fr: `Mchango : ${group}, tour ${r.cycleNumber}. Payez ${amount} à ${to} ${r.dueToday ? "aujourd'hui" : `d'ici le ${date}`}, puis touchez J'ai payé dans l'app.`,
     sw: `Mchango: ${group}, zamu ${r.cycleNumber}. Lipa ${amount} kwa ${to} ${r.dueToday ? 'leo' : `kabla ya ${date}`}, kisha bonyeza Nimelipa kwenye app.`,
@@ -94,18 +97,24 @@ export class RemindersService {
       phone: string;
       language: string;
       beneficiary_name: string;
-      beneficiary_phone: string;
+      phones: string[];
     }>(
       `SELECT c.id AS cycle_id, c.cycle_number, c.due_date::text AS due_date, c.due_date = $1::date AS due_today,
               g.name AS group_name, g.currency, g.contribution_amount_minor AS amount,
               m.id AS membership_id, u.id AS user_id, u.phone, u.language,
-              bu.full_name AS beneficiary_name, bu.phone AS beneficiary_phone
+              bu.full_name AS beneficiary_name,
+              -- Le président collecte : ses numéros en service, jamais celui d'un membre (spec/president-collecteur.md)
+              CASE WHEN g.payout_mode <> 'president' THEN ARRAY[bu.phone::text]
+                   WHEN bu.is_blocked THEN ARRAY[]::text[]
+                   ELSE ARRAY(SELECT a.phone::text FROM collection_accounts a
+                              WHERE a.group_id = g.id AND a.status = 'active' ORDER BY a.operator) END AS phones
        FROM cycles c
        JOIN groups g ON g.id = c.group_id
-       JOIN memberships bm ON bm.id = c.beneficiary_membership_id
+       -- Celui que les membres paient : le bénéficiaire du tour, ou le président s'il collecte
+       JOIN memberships bm ON bm.id = turn_receiver(c)
        JOIN users bu ON bu.id = bm.user_id
        JOIN memberships m ON m.group_id = c.group_id AND m.status = 'active'
-                         AND m.id <> c.beneficiary_membership_id
+                         AND owes_contribution(m, c)
        JOIN users u ON u.id = m.user_id AND NOT u.is_blocked
        WHERE g.status = 'active'
          AND c.status IN ('open', 'upcoming')
@@ -128,7 +137,7 @@ export class RemindersService {
         amountMinor: Number(r.amount),
         currency: r.currency,
         beneficiaryName: r.beneficiary_name,
-        beneficiaryPhone: r.beneficiary_phone,
+        phones: r.phones,
         dueDate: r.due_date,
         dueToday: r.due_today,
       }, asLanguage(r.language));

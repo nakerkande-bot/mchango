@@ -262,7 +262,7 @@ Future<void> main() async {
     'declare' => DeclareScreen(
       group: Group.fromJson(_group),
       cycleNumber: 1,
-      beneficiary: Group.fromJson(_group).members.first,
+      receiver: Group.fromJson(_group).members.first,
     ),
     _ => const MainShell(),
   };

@@ -160,7 +160,7 @@ void main() {
           {'membershipId': 'm-2', 'userId': 'u-2', 'fullName': name, 'phone': '+243990000002', 'role': 'member', 'turnOrder': 1, 'photo': photo},
         ],
       });
-      await showOnSmallPhone(tester, DeclareScreen(group: group, cycleNumber: 1, beneficiary: group.members.single));
+      await showOnSmallPhone(tester, DeclareScreen(group: group, cycleNumber: 1, receiver: group.members.single));
       expectPhoto(tester);
     });
   });

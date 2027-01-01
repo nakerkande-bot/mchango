@@ -8,14 +8,19 @@ import 'payment_checks.dart';
 
 /// Répond à un paiement (« J'ai reçu », « Je valide », « J'ai vu », « Il y a un problème »), avec les
 /// vérifications à faire avant. Le même chemin depuis le tour et depuis « À vérifier ».
-/// Renvoie false si la personne renonce.
+/// Renvoie false si la personne renonce. `report` : le payeur signale que le président ne répond pas.
 Future<bool> decidePayment(BuildContext context, Contribution c, String decision) async {
   String? note;
   bool? riskAcknowledged;
   String? receivedTxReference;
-  if (decision == 'dispute') {
+  if (decision == 'dispute' || decision == 'report') {
     note = await askReason(context);
     if (note == null || !context.mounted) return false;
+  }
+  if (decision == 'report') {
+    await Services.of(context).api.reportPayment(c.id, note!);
+    if (context.mounted) showInfo(context, t('Contestation enregistrée. Le groupe la voit.'));
+    return true;
   }
   // Score orange ou rouge : vérification avant « J'ai reçu » (le serveur l'exige aussi)
   final level = c.risk?.level;

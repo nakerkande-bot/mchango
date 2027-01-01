@@ -32,8 +32,9 @@ export class TontinesService {
               (SELECT count(*)::int FROM memberships m WHERE m.group_id = g.id AND m.status = 'active') AS members,
               (SELECT u.full_name FROM memberships m JOIN users u ON u.id = m.user_id
                WHERE m.group_id = g.id AND m.role = 'president' LIMIT 1) AS president,
-              (SELECT count(*)::int FROM disputes d JOIN contributions k ON k.id = d.contribution_id
-               WHERE k.group_id = g.id AND d.status = 'open') AS open_disputes
+              (SELECT count(*)::int FROM disputes d
+               LEFT JOIN contributions k ON k.id = d.contribution_id LEFT JOIN remittances r ON r.id = d.remittance_id
+               WHERE coalesce(k.group_id, r.group_id) = g.id AND d.status = 'open') AS open_disputes
        FROM groups g
        WHERE ($1 = '' OR g.name ILIKE '%' || $1 || '%') AND ($2 = '' OR g.status::text = $2)
          AND ($3 = '' OR g.category::text = $3)
@@ -73,7 +74,8 @@ export class TontinesService {
     }>(
       `SELECT id, name, category, status, currency, contribution_amount_minor AS amount, frequency, start_date::text AS start_date,
               turn_order_mode, draw_seed, suspended_reason, created_at,
-              EXISTS (SELECT 1 FROM contributions k WHERE k.group_id = groups.id AND k.status <> 'rejected') AS has_payments
+              EXISTS (SELECT 1 FROM contributions k WHERE k.group_id = groups.id AND k.status <> 'rejected')
+                OR EXISTS (SELECT 1 FROM remittances r WHERE r.group_id = groups.id) AS has_payments
        FROM groups WHERE id = $1`,
       [groupId],
     );
@@ -89,7 +91,7 @@ export class TontinesService {
       this.db.query<{ cycle_number: number; due_date: string; status: string; beneficiary: string; confirmed: number; expected: number }>(
         `SELECT c.cycle_number, c.due_date::text AS due_date, c.status, u.full_name AS beneficiary,
                 (SELECT count(*)::int FROM contributions k WHERE k.cycle_id = c.id AND k.status = 'confirmed') AS confirmed,
-                (SELECT count(*)::int - 1 FROM memberships x WHERE x.group_id = c.group_id AND x.status = 'active') AS expected
+                expected_payers(c) AS expected
          FROM cycles c JOIN memberships m ON m.id = c.beneficiary_membership_id JOIN users u ON u.id = m.user_id
          WHERE c.group_id = $1 ORDER BY c.cycle_number`,
         [groupId],

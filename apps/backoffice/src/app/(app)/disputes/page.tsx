@@ -12,7 +12,9 @@ interface Dispute {
   openedAt: string;
   resolvedAt: string | null;
   openedBy: string;
-  contribution: {
+  /** Cotisation d'un membre, ou somme remise par le président au bénéficiaire. */
+  kind: "contribution" | "remittance";
+  payment: {
     id: string;
     status: string;
     amountMinor: number;
@@ -38,7 +40,7 @@ export default async function DisputesPage({ searchParams }: PageProps<"/dispute
       <div className="page-head">
         <div>
           <h1>Litiges</h1>
-          <div className="muted">Contestations de paiements déclarés</div>
+          <div className="muted">Contestations de paiements et de remises déclarés</div>
         </div>
         <form className="form-inline" method="get">
           <select name="status" defaultValue={status} aria-label="Statut">
@@ -59,7 +61,8 @@ export default async function DisputesPage({ searchParams }: PageProps<"/dispute
       <p className="notice">
         L&apos;équipe ne voit pas l&apos;argent : elle ne peut <strong>jamais confirmer</strong> un paiement à la place du
         bénéficiaire. Elle peut <strong>rejeter</strong> une déclaration (le payeur devra en refaire une avec un vrai ID de
-        transaction) ou <strong>ajouter un avis</strong>. Chaque décision est visible des membres dans le journal de la
+        transaction) ou <strong>ajouter un avis</strong>. Une <strong>remise du président</strong> ne se rejette pas : seul
+        le bénéficiaire du tour dit s&apos;il a reçu la somme. Chaque décision est visible des membres dans le journal de la
         tontine.
       </p>
 
@@ -69,11 +72,13 @@ export default async function DisputesPage({ searchParams }: PageProps<"/dispute
           <div className="page-head" style={{ marginBottom: 10 }}>
             <div>
               <h2 style={{ marginBottom: 2 }}>
-                {d.payer.fullName} → {d.receiver.fullName} · {amount(d.contribution.amountMinor, d.contribution.currency)}
+                {d.payer.fullName} → {d.receiver.fullName} · {amount(d.payment.amountMinor, d.payment.currency)}
               </h2>
               <div className="muted">
-                <Link href={`/groups/${d.group.id}`}>{d.group.name}</Link> · tour {d.group.cycleNumber} · déclaré le{" "}
-                {dateTime(d.contribution.declaredAt)}
+                {d.kind === "remittance" && <strong>Remise du président · </strong>}
+                <Link href={`/groups/${d.group.id}`}>{d.group.name}</Link> · tour {d.group.cycleNumber} ·{" "}
+                {d.kind === "remittance" ? "déclarée" : "déclaré"} le{" "}
+                {dateTime(d.payment.declaredAt)}
               </div>
             </div>
             <span className={`badge ${d.status === "open" ? "badge-danger" : "badge-ok"}`}>
@@ -91,19 +96,19 @@ export default async function DisputesPage({ searchParams }: PageProps<"/dispute
                     </td>
                   </tr>
                   <tr>
-                    <th>Paiement</th>
+                    <th>{d.kind === "remittance" ? "Remise" : "Paiement"}</th>
                     <td>
-                      {methodLabels[d.contribution.method] ?? d.contribution.method}
-                      {d.contribution.txReference && (
+                      {methodLabels[d.payment.method] ?? d.payment.method}
+                      {d.payment.txReference && (
                         <>
                           {" "}
-                          · ID <span className="mono">{d.contribution.txReference}</span>
+                          · ID <span className="mono">{d.payment.txReference}</span>
                         </>
                       )}
                     </td>
                   </tr>
                   <tr>
-                    <th>Payeur</th>
+                    <th>{d.kind === "remittance" ? "Président" : "Payeur"}</th>
                     <td>
                       {d.payer.fullName} · <span className="mono">{d.payer.phone}</span>
                     </td>
@@ -126,19 +131,25 @@ export default async function DisputesPage({ searchParams }: PageProps<"/dispute
             <div>
               {d.status === "open" && canDecide && (
                 <ActionForm
-                  submitLabel="Enregistrer la décision"
-                  confirm="Enregistrer cette décision ? Elle sera visible des membres de la tontine."
+                  submitLabel={d.kind === "remittance" ? "Ajouter cet avis" : "Enregistrer la décision"}
+                  confirm={
+                    d.kind === "remittance"
+                      ? "Ajouter cet avis ? Il sera visible des membres de la tontine."
+                      : "Enregistrer cette décision ? Elle sera visible des membres de la tontine."
+                  }
                   action={decideDispute.bind(null, d.id)}
                 >
+                  {d.kind === "contribution" && (
+                    <label>
+                      Décision
+                      <select name="decision" defaultValue="note">
+                        <option value="note">Ajouter un avis (le litige reste ouvert)</option>
+                        <option value="reject">Rejeter la déclaration</option>
+                      </select>
+                    </label>
+                  )}
                   <label>
-                    Décision
-                    <select name="decision" defaultValue="note">
-                      <option value="note">Ajouter un avis (le litige reste ouvert)</option>
-                      <option value="reject">Rejeter la déclaration</option>
-                    </select>
-                  </label>
-                  <label>
-                    Explication (obligatoire, visible des membres)
+                    {d.kind === "remittance" ? "Avis" : "Explication"} (obligatoire, visible des membres)
                     <textarea name="note" required minLength={5} />
                   </label>
                 </ActionForm>

@@ -88,6 +88,7 @@ class StartChecklist extends StatelessWidget {
     final g = group;
     final terms = g.terms;
     final items = [
+      if (g.presidentCollects) (!g.numberMissing, t('Numéro Mobile Money du président donné')),
       (g.members.length >= 2, t('Au moins 2 membres')),
       (g.hasCompleteOrder, t('Ordre des tours fixé')),
       (terms?.allSigned ?? false, t('Règlement signé par tous')),

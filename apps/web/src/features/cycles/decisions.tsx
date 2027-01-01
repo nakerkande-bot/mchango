@@ -3,6 +3,7 @@
 import { labels, tr } from "@/lib/i18n";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { canReport } from "@/lib/collection";
 import { parseSms } from "@/lib/sms";
 import type { Contribution } from "@/lib/types";
 import { Field, Form } from "@/components/ui";
@@ -98,10 +99,26 @@ export function Dispute({ send }: { send: (note: string) => Promise<void> }) {
   );
 }
 
-type Props = { started: boolean; validates: boolean; x: Contribution; me: string; payer: string; beneficiary: string; answered: string[]; done: () => Promise<void> };
+/** Payeur : le président qui collecte ne répond pas depuis 48 h. Le groupe voit le problème ; lui seul peut encore confirmer. */
+export function Report({ x, done }: { x: Contribution; done: () => Promise<void> }) {
+  if (!canReport(x.declaredAt)) return null;
+  return (
+    <>
+      <p>{tr("Le président n'a pas répondu depuis plus de 48 heures.")}</p>
+      <Dispute
+        send={async (note) => {
+          await api(`/contributions/${x.id}/report`, { note });
+          await done();
+        }}
+      />
+    </>
+  );
+}
+
+type Props = { started: boolean; validates: boolean; x: Contribution; me: string; payer: string; /** Celui qui dit « J'ai reçu ». */ receiver: string; answered: string[]; done: () => Promise<void> };
 
 /** Ce que je peux répondre à un paiement, selon mon rôle dans ce tour. */
-export function Decisions({ x, me, payer, beneficiary, started, validates, answered, done }: Props) {
+export function Decisions({ x, me, payer, receiver, started, validates, answered, done }: Props) {
   const answer = async (body: object) => {
     await decide(x.id, body);
     await done();
@@ -109,13 +126,13 @@ export function Decisions({ x, me, payer, beneficiary, started, validates, answe
   const open = x.status !== "confirmed" && x.status !== "rejected";
   return (
     <>
-      {open && started && me === beneficiary && !answered.includes("confirm") && <Received known={x} label={tr("J'ai reçu")} done={done} />}
+      {open && started && me === receiver && !answered.includes("confirm") && <Received known={x} label={tr("J'ai reçu")} done={done} />}
       {open && me === x.witnessMembershipId && !answered.includes("witness") && (
         <Action label={tr("J'ai vu le paiement (témoin)")} run={() => answer({ decision: "witness" })} />
       )}
       {validates && <Action label={tr("Je valide")} run={() => answer({ decision: "validate" })} />}
-      {/* Après « J'ai reçu », le bénéficiaire ne conteste plus */}
-      {x.status === "declared" && me !== payer && !answered.includes("dispute") && !(me === beneficiary && answered.includes("confirm")) && <Dispute send={(note) => answer({ decision: "dispute", note })} />}
+      {/* Après « J'ai reçu », on ne conteste plus */}
+      {x.status === "declared" && me !== payer && !answered.includes("dispute") && !(me === receiver && answered.includes("confirm")) && <Dispute send={(note) => answer({ decision: "dispute", note })} />}
     </>
   );
 }

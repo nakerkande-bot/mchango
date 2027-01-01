@@ -7,12 +7,13 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { appendAudit, Db, isUniqueViolation, type Actor, type Queryable } from '../infra/database.js';
+import { accountsToWrite, activeAccounts, requireAccount, writeAccounts, type CollectionAccountInput } from './collection-accounts.js';
 import { dueDateSql } from './due-date.js';
 import { DRAW_ALGORITHM, drawTurnOrder, membersHash } from './draw.js';
 import { GROUP_COLUMNS, toGroup, type GroupRow } from './groups.service.js';
 import { requirePhoto } from '../profile/photos.service.js';
 import { activeMembership, TODAY_DRC_SQL } from './membership.js';
-import { termsState, TERMS_VERSION } from './terms.js';
+import { termsState, termsVersion } from './terms.js';
 
 type UserActor = Actor & { id: string };
 
@@ -25,6 +26,8 @@ export interface UpdateGroupInput {
   payday?: number | null;
   paydayShift?: 'before' | 'after';
   presidentFeeBps?: number;
+  payoutMode?: 'direct_to_beneficiary' | 'president';
+  collectionAccounts?: CollectionAccountInput[];
 }
 
 /** Violation d'une contrainte CHECK de PostgreSQL. */
@@ -43,6 +46,12 @@ export class GroupLifecycleService {
       }
       // payday : absent = inchangé ; null = retiré ; nombre = fixé (avec la règle de report)
       const paydayGiven = input.payday !== undefined;
+      const now = await q.query<{ payout_mode: string }>('SELECT payout_mode FROM groups WHERE id = $1', [groupId]);
+      const accounts = accountsToWrite(
+        input.payoutMode ?? now.rows[0].payout_mode,
+        input.collectionAccounts,
+        (await activeAccounts(q, groupId)).length > 0,
+      );
       const { rows } = await q
         .query<GroupRow>(
           `UPDATE groups AS g SET
@@ -52,6 +61,7 @@ export class GroupLifecycleService {
              start_date = coalesce($5::date, start_date),
              max_members = coalesce($6::int, max_members),
              president_fee_bps = coalesce($10::smallint, president_fee_bps),
+             payout_mode = coalesce($11::payout_mode_type, payout_mode),
              payday = CASE WHEN $7::boolean THEN $8::smallint ELSE payday END,
              -- La règle de report n'existe qu'avec un jour de paie (contrainte groups_payday_rules)
              payday_shift = CASE
@@ -70,6 +80,7 @@ export class GroupLifecycleService {
             input.payday ?? null,
             input.paydayShift ?? null,
             input.presidentFeeBps ?? null,
+            input.payoutMode ?? null,
           ],
         )
         .catch((e: { code?: string; constraint?: string }) => {
@@ -81,7 +92,8 @@ export class GroupLifecycleService {
           }
           throw e;
         });
-      return toGroup(rows[0]);
+      if (accounts) await writeAccounts(q, groupId, accounts);
+      return { ...toGroup(rows[0]), collectionAccounts: await activeAccounts(q, groupId) };
     });
   }
 
@@ -182,6 +194,7 @@ export class GroupLifecycleService {
       if (!date_ok) {
         throw new ConflictException('La date de début est passée : modifiez-la avant de démarrer.');
       }
+      await requireAccount(q, groupId);
       // Chaque membre a signé le règlement actuel (montant, date, ordre des tours)
       const terms = await termsState(q, groupId);
       if (!terms.allSigned) {
@@ -221,9 +234,13 @@ export class GroupLifecycleService {
     return this.db.transaction(actor, async (q) => {
       const membership = await activeMembership(q, actor.id, groupId);
       if (!membership) throw new NotFoundException('Groupe introuvable.');
-      const { rows } = await q.query<{ status: string }>('SELECT status FROM groups WHERE id = $1 FOR UPDATE', [groupId]);
+      const { rows } = await q.query<{ status: string; payout_mode: string }>(
+        'SELECT status, payout_mode FROM groups WHERE id = $1 FOR UPDATE',
+        [groupId],
+      );
       if (rows[0].status !== 'draft') throw new ConflictException('Le groupe a déjà démarré : le règlement est figé.');
       await requirePhoto(q, actor.id);
+      await requireAccount(q, groupId);
       const terms = await termsState(q, groupId);
       if (!terms.ready) {
         throw new ConflictException("Le règlement n'est pas encore complet : le président doit fixer l'ordre des tours.");
@@ -241,7 +258,7 @@ export class GroupLifecycleService {
           groupId,
           actor,
           action: 'group.terms_signed',
-          payload: { membership_id: membership.id, terms_hash: terms.hash, version: TERMS_VERSION },
+          payload: { membership_id: membership.id, terms_hash: terms.hash, version: termsVersion(rows[0].payout_mode) },
         });
       }
       return termsState(q, groupId);

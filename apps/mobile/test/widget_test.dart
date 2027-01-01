@@ -238,7 +238,7 @@ void main() {
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => DeclareScreen(group: group, cycleNumber: 1, beneficiary: group.members.first),
+                    builder: (_) => DeclareScreen(group: group, cycleNumber: 1, receiver: group.members.first),
                   ),
                 ),
                 child: const Text('ouvrir'),

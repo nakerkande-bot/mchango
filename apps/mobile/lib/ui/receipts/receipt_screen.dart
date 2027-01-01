@@ -13,11 +13,13 @@ import '../common.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
 
-/// Reçu d'une cotisation confirmée, partageable en image (WhatsApp…).
+/// Reçu d'une cotisation confirmée, ou de la somme remise par le président, partageable en image (WhatsApp…).
 class ReceiptScreen extends StatefulWidget {
-  const ReceiptScreen({super.key, required this.contributionId});
+  const ReceiptScreen({super.key, required String contributionId}) : id = contributionId, isRemittance = false;
+  const ReceiptScreen.remittance({super.key, required String remittanceId}) : id = remittanceId, isRemittance = true;
 
-  final String contributionId;
+  final String id;
+  final bool isRemittance;
 
   @override
   State<ReceiptScreen> createState() => _ReceiptScreenState();
@@ -26,18 +28,20 @@ class ReceiptScreen extends StatefulWidget {
 class _ReceiptScreenState extends State<ReceiptScreen> {
   final _receiptKey = GlobalKey();
 
-  static String shareText(Receipt r) => t(
-    'Reçu Mchango {number} : {payer} a payé {amount} à {beneficiary} ({group}, tour {n}), confirmé le {date}.',
-    {
+  static String shareText(Receipt r) {
+    final values = {
       'number': r.receiptNumber,
       'payer': r.payerName,
       'amount': formatAmount(r.amountMinor, r.currency),
-      'beneficiary': r.beneficiaryName,
+      'beneficiary': r.receivedByName,
       'group': r.groupName,
       'n': r.cycleNumber,
       'date': formatDateTime(r.confirmedAt),
-    },
-  );
+    };
+    return r.isRemittance
+        ? t('Reçu Mchango {number} : {payer} a remis {amount} à {beneficiary} ({group}, tour {n}), confirmé le {date}.', values)
+        : t('Reçu Mchango {number} : {payer} a payé {amount} à {beneficiary} ({group}, tour {n}), confirmé le {date}.', values);
+  }
 
   Future<void> _share(Receipt r) async {
     final boundary = _receiptKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -63,7 +67,10 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t('Reçu'))),
       body: Loader<Receipt>(
-        load: () => Services.of(context).api.receipt(widget.contributionId),
+        load: () {
+          final api = Services.of(context).api;
+          return widget.isRemittance ? api.remittanceReceipt(widget.id) : api.receipt(widget.id);
+        },
         builder: (context, r, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -121,10 +128,16 @@ class ReceiptCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: text.headlineMedium?.copyWith(color: Colors.black87),
               ),
-              Text(t('{payer} à {receiver}', {'payer': r.payerName, 'receiver': r.beneficiaryName}), textAlign: TextAlign.center),
+              if (r.isRemittance)
+                Text(
+                  t("Somme du tour, remise par le président à la personne dont c'est le tour."),
+                  textAlign: TextAlign.center,
+                ),
+              Text(t('{payer} à {receiver}', {'payer': r.payerName, 'receiver': r.receivedByName}), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               InfoRow(t('Tontine'), r.groupName),
               InfoRow(t('Tour'), '${r.cycleNumber}'),
+              if (r.receivedByName != r.beneficiaryName) InfoRow(t('Pour le tour de'), r.beneficiaryName),
               InfoRow(t('Moyen'), methodLabels[r.method] ?? r.method),
               if (r.txReference != null) InfoRow(t('Numéro de la transaction'), r.txReference!, oneLine: true),
               if (r.witnessName != null) InfoRow(t('Témoin'), r.witnessName!),
@@ -147,10 +160,20 @@ class ReceiptCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                t(
-                  'Ce reçu atteste que le paiement a été déclaré par le payeur et confirmé par le bénéficiaire. {notice}',
-                  {'notice': noCustodyNotice},
-                ),
+                r.isRemittance
+                    ? t(
+                        'Ce reçu atteste que la remise a été déclarée par le président et confirmée par le bénéficiaire. {notice}',
+                        {'notice': noCustodyNotice},
+                      )
+                    : r.receivedByName != r.beneficiaryName
+                    ? t(
+                        'Ce reçu atteste que le paiement a été déclaré par le payeur et confirmé par le président, qui remet ensuite la somme au bénéficiaire. {notice}',
+                        {'notice': noCustodyNotice},
+                      )
+                    : t(
+                        'Ce reçu atteste que le paiement a été déclaré par le payeur et confirmé par le bénéficiaire. {notice}',
+                        {'notice': noCustodyNotice},
+                      ),
                 textAlign: TextAlign.center,
                 style: text.bodySmall?.copyWith(color: Colors.black54),
               ),

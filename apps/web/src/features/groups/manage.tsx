@@ -3,9 +3,11 @@
 import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { emptyNumber, type NumberDraft, payoutBody } from "@/lib/collection";
 import { amount, FREQUENCY, parseAmount, today } from "@/lib/format";
 import type { Group } from "@/lib/types";
 import { FeeSelect, Payday } from "./fields";
+import { checkPayout, PayoutFields } from "./payout";
 import { Field, Form } from "@/components/ui";
 import { Action, Select } from "@/components/ui-extra";
 
@@ -18,6 +20,8 @@ export function EditGroup({ g, done }: { g: Group; done: () => Promise<void> }) 
   const [startDate, setStartDate] = useState(g.startDate.slice(0, 10));
   const [max, setMax] = useState(String(g.maxMembers));
   const [fee, setFee] = useState(String(g.presidentFeeBps));
+  const [mode, setMode] = useState(g.payoutMode);
+  const [numbers, setNumbers] = useState<NumberDraft[]>(g.collectionAccounts.length ? g.collectionAccounts : [emptyNumber()]);
   const [payday, setPayday] = useState(g.payday ? String(g.payday) : "");
   const [shift, setShift] = useState(g.paydayShift ?? "before");
   const paydayAllowed = g.category === "workers" && frequency === "monthly";
@@ -27,9 +31,10 @@ export function EditGroup({ g, done }: { g: Group; done: () => Promise<void> }) 
       action={async () => {
         const minor = parseAmount(value, g.currency);
         if (!minor) throw new Error(tr("Montant invalide."));
+        checkPayout(mode, numbers);
         if (g.terms?.signedBy.length && !window.confirm(tr("Changer les règles ? Chacun devra signer de nouveau."))) return;
         const paydayChange = paydayAllowed && payday ? { payday: Number(payday), paydayShift: shift } : g.payday ? { payday: null } : {};
-        await api(`/groups/${g.id}`, { name: name.trim(), contributionAmountMinor: minor, frequency, startDate, maxMembers: Number(max), presidentFeeBps: Number(fee), ...paydayChange }, "PATCH");
+        await api(`/groups/${g.id}`, { name: name.trim(), contributionAmountMinor: minor, frequency, startDate, maxMembers: Number(max), presidentFeeBps: Number(fee), ...payoutBody(mode, numbers), ...paydayChange }, "PATCH");
         await done();
       }}
     >
@@ -42,6 +47,7 @@ export function EditGroup({ g, done }: { g: Group; done: () => Promise<void> }) 
       <Field label={tr("Premier tour")} type="date" min={today()} required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       <Field label={tr("Nombre maximum de membres")} type="number" min={Math.max(2, g.members.length)} max={100} required value={max} onChange={(e) => setMax(e.target.value)} />
       <FeeSelect value={fee} onChange={setFee} />
+      <PayoutFields mode={mode} setMode={setMode} numbers={numbers} setNumbers={setNumbers} />
     </Form>
   );
 }
@@ -94,6 +100,7 @@ export function Closed({ g }: { g: Group }) {
       </p>
       <Field label={tr("Premier tour")} type="date" min={today()} required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       <p>{tr("Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau.")}</p>
+      {g.payoutMode === "president" && <p>{tr("Vous devrez redonner votre numéro Mobile Money avant les signatures.")}</p>}
     </Form>
   );
 }

@@ -7,8 +7,8 @@ import '../../util/format.dart';
 import '../app_icons.dart';
 import '../common.dart';
 import '../sms/received_sms.dart';
-import '../sms/sent_sms.dart';
 import '../theme.dart';
+import 'transfer_sheet.dart';
 
 /// Part du président pour ce tour : le bénéficiaire la paie (hors de Mchango) puis la déclare ;
 /// le président confirme. Tout le groupe voit où elle en est.
@@ -37,7 +37,13 @@ class PresidentFeeCard extends StatelessWidget {
     final result = await showModalBottomSheet<(String, String?)>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _DeclareFeeSheet(fee: fee, currency: currency),
+      builder: (context) => TransferSheet(
+        title: t('Part du président : {amount}', {'amount': formatAmount(fee.amountMinor, currency)}),
+        to: t('le président'),
+        amountMinor: fee.amountMinor,
+        currency: currency,
+        submit: t("J'ai payé le président"),
+      ),
     );
     if (result == null || !context.mounted) return;
     try {
@@ -144,80 +150,4 @@ class PresidentFeeCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Comment la part a été payée : mobile money (avec le numéro du SMS) ou en main.
-class _DeclareFeeSheet extends StatefulWidget {
-  const _DeclareFeeSheet({required this.fee, required this.currency});
-
-  final CycleFee fee;
-  final String currency;
-
-  @override
-  State<_DeclareFeeSheet> createState() => _DeclareFeeSheetState();
-}
-
-class _DeclareFeeSheetState extends State<_DeclareFeeSheet> {
-  String _method = 'mpesa';
-  final _tx = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _tx.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(t('Part du président : {amount}', {'amount': formatAmount(widget.fee.amountMinor, widget.currency)}), style: Theme.of(context).textTheme.titleMedium),
-        SentSms(
-          amountMinor: widget.fee.amountMinor,
-          currency: widget.currency,
-          to: t('le président'),
-          onYes: (f) async => Navigator.pop(context, (f.method ?? 'other', f.sms.txId)),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final m in ['mpesa', 'airtel', 'orange', 'cash'])
-              ChoiceChip(
-                key: Key('fee_method_$m'),
-                label: Text(methodLabels[m] ?? m),
-                selected: _method == m,
-                onSelected: (_) => setState(() => _method = m),
-              ),
-          ],
-        ),
-        if (_method != 'cash') ...[
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('fee_tx'),
-            controller: _tx,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(labelText: t('Numéro de la transaction'), errorText: _error),
-          ),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(
-          key: const Key('send_president_fee'),
-          onPressed: () {
-            if (_method != 'cash' && _tx.text.trim().length < 5) {
-              setState(() => _error = t("Entrez le numéro de la transaction reçu par SMS."));
-              return;
-            }
-            Navigator.pop(context, (_method, _method == 'cash' ? null : _tx.text.trim()));
-          },
-          child: Text(t("J'ai payé le président")),
-        ),
-      ],
-    ),
-  );
 }

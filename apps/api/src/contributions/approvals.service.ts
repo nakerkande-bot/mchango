@@ -40,7 +40,7 @@ function actionOf(r: PendingRow) {
 const toPending = (r: PendingRow) => ({
   contributionId: r.id,
   cycleNumber: r.cycle_number,
-  // « J'ai reçu » attend que le tour ait commencé
+  // « J'ai reçu » attend que le tour ait commencé (sauf pour le président qui collecte)
   started: r.started,
   payer: { membershipId: r.payer_id, fullName: r.payer_name, photo: r.payer_photo },
   receiver: { membershipId: r.receiver_id, fullName: r.receiver_name },
@@ -72,7 +72,8 @@ export class ApprovalsService {
 
   /**
    * Menu « À vérifier » : ce qui attend la réponse de cette personne, toutes tontines confondues.
-   * La part du président (`kind: 'presidentFee'`) y est aussi : c'est lui qui dit l'avoir reçue.
+   * La part du président (`kind: 'presidentFee'`) y est aussi : c'est lui qui dit l'avoir reçue ;
+   * et la somme remise par le président qui collecte (`kind: 'remittance'`), pour le bénéficiaire.
    */
   async mine(userId: string) {
     const payments = (await this.rows(userId, null))
@@ -84,11 +85,15 @@ export class ApprovalsService {
         currency: r.currency,
         ...toPending(r),
       }));
-    const fees = await this.db.query<PendingRow>(
-      `SELECT f.id, f.group_id, g.name AS group_name, g.currency, c.cycle_number, f.payer_membership_id AS payer_id,
+    const fees = await this.db.query<PendingRow & { kind: 'presidentFee' | 'remittance' }>(
+      `SELECT f.kind, f.id, f.group_id, g.name AS group_name, g.currency, c.cycle_number, f.payer_membership_id AS payer_id,
               pu.full_name AS payer_name, ${photoUrlSql('pu.id')} AS payer_photo, me.id AS receiver_id, mu.full_name AS receiver_name,
               f.amount_minor AS amount, f.method, f.tx_reference, f.status
-       FROM president_fees f
+       FROM (SELECT 'presidentFee' AS kind, id, group_id, cycle_id, payer_membership_id, receiver_membership_id,
+                    amount_minor, method, tx_reference, status::text AS status, declared_at FROM president_fees
+             UNION ALL
+             SELECT 'remittance', id, group_id, cycle_id, payer_membership_id, receiver_membership_id,
+                    amount_minor, method, tx_reference, status::text, declared_at FROM remittances) f
        JOIN memberships me ON me.id = f.receiver_membership_id AND me.user_id = $1 AND me.status = 'active'
        JOIN users mu ON mu.id = me.user_id
        JOIN groups g ON g.id = f.group_id JOIN cycles c ON c.id = f.cycle_id
@@ -100,7 +105,7 @@ export class ApprovalsService {
     return [
       ...payments,
       ...fees.rows.map((r) => ({
-        kind: 'presidentFee' as const,
+        kind: r.kind,
         groupId: r.group_id,
         groupName: r.group_name,
         currency: r.currency,
@@ -114,7 +119,8 @@ export class ApprovalsService {
   private async rows(userId: string, groupId: string | null) {
     const { rows } = await this.db.query<PendingRow>(
       `SELECT k.id, k.group_id, g.name AS group_name, g.currency, me.id AS my_id, me.role::text AS my_role,
-              c.cycle_number, c.status <> 'upcoming' AS started, k.payer_membership_id AS payer_id, pu.full_name AS payer_name, ${photoUrlSql('pu.id')} AS payer_photo,
+              c.cycle_number,
+              c.status <> 'upcoming' OR k.receiver_membership_id <> c.beneficiary_membership_id AS started, k.payer_membership_id AS payer_id, pu.full_name AS payer_name, ${photoUrlSql('pu.id')} AS payer_photo,
               k.receiver_membership_id AS receiver_id, ru.full_name AS receiver_name,
               k.witness_membership_id AS witness_id, wu.full_name AS witness_name,
               k.amount_minor AS amount, k.method, k.tx_reference, k.status,

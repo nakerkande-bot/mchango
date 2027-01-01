@@ -108,9 +108,9 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('declare_president_fee')), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('declare_president_fee')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('fee_method_cash')));
+    await tester.tap(find.byKey(const Key('transfer_method_cash')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('send_president_fee')));
+    await tester.tap(find.byKey(const Key('send_transfer')));
     await tester.pumpAndSettle();
 
     final sent = backend.bodiesOf('POST', '/groups/$groupId/cycles/2/president-fee').single;

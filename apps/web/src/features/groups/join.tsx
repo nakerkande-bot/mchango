@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { amount, date, FREQUENCY, paydayLabel, percent } from "@/lib/format";
 import type { Preview } from "@/lib/types";
 import { Field, Form } from "@/components/ui";
+import { CollectionNumbers, CollectionWarning } from "./collection";
 
 export function JoinGroup({ open }: { open: (id: string) => void }) {
   const [code, setCode] = useState("");
@@ -41,7 +42,14 @@ export function JoinGroup({ open }: { open: (id: string) => void }) {
           {tr("Membres : {1} sur {2}", preview.memberCount, preview.maxMembers)}
         </li>
         <li>{tr("Part du président : {1}", preview.presidentFeeBps ? tr("{1} de la mise", percent(preview.presidentFeeBps)) : tr("aucune"))}</li>
+        {preview.payoutMode === "president" && <li>{tr("Chaque membre paie le président, qui remet la somme au bénéficiaire du tour.")}</li>}
       </ul>
+      {preview.payoutMode === "president" && (
+        <>
+          <CollectionNumbers accounts={preview.collectionAccounts ?? []} />
+          <CollectionWarning president={preview.presidentName} />
+        </>
+      )}
       <label className="check">
         <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />{" "}{tr("J'accepte ce règlement.")}
       </label>

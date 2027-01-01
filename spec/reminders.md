@@ -8,7 +8,7 @@ Périmètre du document de cadrage pour l'itération 1 : **un seul canal, un rap
 
 | Règle | Valeur |
 |-------|--------|
-| Qui | Les membres actifs qui doivent payer ce tour et **n'ont pas encore déclaré** (déclaration non rejetée). Jamais le bénéficiaire du tour. |
+| Qui | Les membres actifs qui doivent payer ce tour et **n'ont pas encore déclaré** (déclaration non rejetée). Jamais le bénéficiaire du tour, ni le président qui collecte. |
 | Quand | Hebdomadaire et mensuelle : **la veille** de l'échéance. Quotidienne : **le matin même**. |
 | Heures d'envoi | De 8 h à 20 h, heure de Lubumbashi. Pas de SMS la nuit : un tour qui tombe la nuit attend 8 h. |
 | Combien | **Un rappel par membre et par tour**, garanti par la base (`notifications.dedupe_key` unique, réservée avant l'envoi). Vrai même avec plusieurs serveurs. |
@@ -18,6 +18,8 @@ Périmètre du document de cadrage pour l'itération 1 : **un seul canal, un rap
 ## Texte
 
 > Mchango : Kwetu, tour 3. Payez 20 000 FC à Mama Furaha (+243991234567) d'ici le 02/11/2026, puis déclarez-le dans l'app.
+
+Quand le président collecte ([`president-collecteur.md`](president-collecteur.md)), le SMS donne son nom et son ou ses numéros en service, jamais le numéro du bénéficiaire. Sans numéro en service, il donne le nom seul.
 
 Le texte dit **qui payer, combien, à quel numéro et quand**, puis rappelle de déclarer.
 

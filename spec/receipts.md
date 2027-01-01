@@ -4,6 +4,8 @@ Tests : [`apps/api/test/cycles.e2e-spec.ts`](../apps/api/test/cycles.e2e-spec.ts
 
 ## `GET /contributions/:id/receipt` → 200
 
+`receivedBy` : celui qui a reçu l'argent, c'est-à-dire le bénéficiaire, ou le président s'il collecte ([`president-collecteur.md`](president-collecteur.md)). Dans ce cas, `phone` vaut `null` sauf pour son propre numéro.
+
 Réservé aux membres du groupe (`404` sinon). `409` tant que la cotisation n'est pas confirmée.
 
 ```json
@@ -21,6 +23,7 @@ Réservé aux membres du groupe (`404` sinon). `409` tant que la cotisation n'es
   "isLate": false,
   "payer": { "fullName": "Papa Jean", "phone": "+243…" },
   "beneficiary": { "fullName": "Mama Furaha", "phone": "+243…" },
+  "receivedBy": { "fullName": "Mama Furaha" },
   "witness": null,
   "declaredAt": "2026-10-21T09:00:00.000Z",
   "confirmedAt": "2026-10-21T09:05:00.000Z",
@@ -33,6 +36,12 @@ Réservé aux membres du groupe (`404` sinon). `409` tant que la cotisation n'es
 - **`audit`** : l'événement du journal qui a confirmé la cotisation.
 - **Contenu du QR**, séparé par `|` : version `MCHANGO1`, numéro du reçu, identifiant de la cotisation, identifiant du groupe, `seq` et `hash` de l'événement de confirmation. Vérifier un reçu en V2 = retrouver cet événement dans la chaîne du groupe et vérifier la chaîne.
 - Le reçu atteste un **accord enregistré** (déclaration + confirmation), pas un transfert garanti par Mchango.
+
+## `GET /remittances/:id/receipt` → 200
+
+Reçu de la somme que le président remet au bénéficiaire ([`president-collecteur.md`](president-collecteur.md)). Réservé aux membres (`404` sinon) ; `409` tant que le bénéficiaire n'a pas dit « J'ai reçu ».
+
+Même forme, avec `remittanceId` à la place de `contributionId`, et sans `isLate`. `payer` est le président, `receivedBy` et `beneficiary` la personne dont c'est le tour ; `phone` vaut `null` sauf pour son propre numéro. Le numéro vient de la même suite que les cotisations ; `audit` et le QR renvoient à l'événement `remittances.update` qui a confirmé la remise.
 
 ## `GET /groups/:id/history?afterSeq=0&limit=500` → 200
 

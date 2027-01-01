@@ -83,14 +83,54 @@ String describeEvent(String action, String payloadJson, String actor) {
         'dispute' => t('{actor} a contesté : « {note} »', {...a, 'note': s('note')}),
         _ => t('{actor} a répondu à une déclaration', a),
       };
+    case 'collection_accounts.insert':
+      return t('Numéro du président pour recevoir les paiements : {method}, {phone}', _number(s));
+    case 'collection_accounts.update':
+      return s('status') == 'lost'
+          ? t('Numéro du président déclaré perdu : {method}, {phone}', _number(s))
+          : t('Numéro du président retiré : {method}, {phone}', _number(s));
+    case 'collection_account_proposals.insert':
+      return t('{actor} a proposé un nouveau numéro : {method}, {phone}', {...a, ..._number(s)});
+    case 'collection_account_proposals.update':
+      return s('status') == 'accepted'
+          ? t('Nouveau numéro accepté par la majorité')
+          : t('Nouveau numéro refusé : la proposition est annulée');
+    case 'collection_account_votes.insert':
+      return p['accepted'] == true
+          ? t('{actor} a accepté le nouveau numéro', a)
+          : t('{actor} a refusé le nouveau numéro', a);
+    case 'remittances.insert':
+      return t('{actor} a déclaré avoir remis la somme au bénéficiaire ({method})', {
+        ...a,
+        'method': [methodLabels[s('method')] ?? s('method'), if (s('tx_reference') != null) 'ID ${s('tx_reference')}'].join(', '),
+      });
+    case 'remittances.update':
+      if (s('status') == 'confirmed' && s('receipt_number') != null) {
+        return t('{actor} a confirmé avoir reçu la somme de son tour (reçu MCH-{number})', {
+          ...a,
+          'number': s('receipt_number')!.padLeft(8, '0'),
+        });
+      }
+      return s('status') == 'confirmed'
+          ? t('{actor} a confirmé avoir reçu la somme de son tour', a)
+          : t('{actor} a contesté la remise : « {note} »', {...a, 'note': s('note')});
     case 'disputes.insert':
       return t('Litige ouvert');
     case 'disputes.update':
-      return t('Litige clos');
+      // Un avis de l'équipe ne ferme pas le litige
+      return s('status') == 'open' ? t('Litige mis à jour') : t('Litige clos');
+    case 'staff.dispute_note':
+      return t("Avis de l'équipe Mchango sur le litige : « {note} »", {'note': s('note')});
     default:
       return '$actor : $action';
   }
 }
+
+/// Un numéro du président ; le serveur le masque dans le journal.
+Map<String, Object?> _number(String? Function(String) s) => {
+  'method': methodLabels[s('operator')] ?? s('operator'),
+  'phone': s('phone'),
+};
 
 String _amount(Map<String, dynamic> p) {
   final minor = int.tryParse(p['amount_minor']?.toString() ?? '');

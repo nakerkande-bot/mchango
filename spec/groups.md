@@ -12,7 +12,7 @@ Tous les points d'accès exigent `Authorization: Bearer <accessToken>` (voir [`a
 - Rejoindre exige d'**accepter le règlement** (`rules_accepted_at` enregistré).
 - Taille maximale fixée à la création (2 à 100, 30 par défaut). Vérifiée sous verrou : deux arrivées simultanées ne la dépassent pas.
 - Un membre qui a quitté ou a été retiré ne revient pas par code : le président devra le réintégrer (pas encore implémenté).
-- Les numéros de téléphone ne sont visibles que des membres du même groupe.
+- Les numéros de téléphone ne sont visibles que des membres du même groupe. Quand **le président collecte**, chacun ne voit que le sien ([`president-collecteur.md`](president-collecteur.md)).
 - Le président peut **supprimer** sa tontine avant tout paiement ([`suppression.md`](suppression.md)).
 - La génération des tours et l'ordre de passage arrivent en semaine 2.
 
@@ -103,7 +103,7 @@ Erreurs :
 
 Chaque membre **signe le règlement** avant que le président puisse démarrer. Ainsi personne ne peut dire ensuite qu'il n'était pas d'accord avec le montant, la date ou son tour.
 
-- **Le règlement signé** est résumé par une empreinte SHA-256 (`terms_hash`) d'un texte canonique : JSON aux clés triées, avec `amount_minor`, `currency`, `frequency`, `group_id`, `order` (liste `[tour, membership_id]` dans l'ordre des tours), `payout_mode`, `start_date` et `version: "mchango-terms-v1"` (`apps/api/src/groups/terms.ts`).
+- **Le règlement signé** est résumé par une empreinte SHA-256 (`terms_hash`) d'un texte canonique : JSON aux clés triées, avec `amount_minor`, `currency`, `frequency`, `group_id`, `order` (liste `[tour, membership_id]` dans l'ordre des tours), `payout_mode`, `start_date` et `version: "mchango-terms-v1"` (`apps/api/src/groups/terms.ts`). Quand le président collecte : `collection_accounts` en plus, et `version: "mchango-terms-v2"`.
 - **Rien à signer** tant que l'ordre des tours n'est pas fixé pour tous (au moins 2 membres).
 - **`GET /groups/:id`** renvoie `terms: { hash, ready, signedBy, missing, allSigned }` tant que le groupe est en préparation, puis `null`.
 - **`POST /groups/:id/sign`** `{ "termsHash": "…" }` : le membre signe le règlement qu'il a lu. Signer deux fois ne change rien. Erreurs `409` : règlement changé entre-temps (« relisez-le »), pas encore complet, ou groupe déjà démarré. `404` pour un non-membre.

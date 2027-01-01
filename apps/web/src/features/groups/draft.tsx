@@ -11,6 +11,7 @@ import { Icon } from "@/components/icons";
 import { PersonCard, Pill } from "@/components/person";
 import { Form, PinField } from "@/components/ui";
 import { Action } from "@/components/ui-extra";
+import { CollectionNumbers, CollectionWarning } from "./collection";
 import { Invite } from "./invite";
 import { DeleteGroup, EditGroup } from "./manage";
 
@@ -19,6 +20,9 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
   const president = g.myRole === "president";
   const me = g.members.find((m) => m.userId === userId);
   const ordered = g.members.length >= 2 && g.members.every((m) => m.turnOrder !== null);
+  const collects = g.payoutMode === "president";
+  // Une tontine relancée repart sans numéro : le président le redonne avant les signatures
+  const numberMissing = collects && g.collectionAccounts.length === 0;
   const members = [...g.members].sort((a, b) => (a.turnOrder ?? 999) - (b.turnOrder ?? 999));
   const signed = (id: string) => g.terms?.signedBy.includes(id) ?? false;
   const [pin, setPin] = useState("");
@@ -32,6 +36,8 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
     }
   };
   const [editing, setEditing] = useState(false);
+
+  const rules = [amount(g.contributionAmountMinor, g.currency), FREQUENCY[g.frequency].toLowerCase(), date(g.startDate), g.presidentFeeBps ? tr("{1} de la mise", percent(g.presidentFeeBps)) : tr("aucune")];
 
   async function move(index: number, step: number) {
     const ids = members.map((m) => m.membershipId);
@@ -108,8 +114,13 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
         ))}
       {g.canDelete && !editing && <DeleteGroup g={g} />}
 
+      {numberMissing && (
+        <p className="warning">
+          {president ? tr("Touchez « Modifier la tontine » et donnez votre numéro Mobile Money : sans lui, personne ne peut signer.") : tr("Le règlement pourra être signé quand le président aura donné son numéro Mobile Money.")}
+        </p>
+      )}
       {!ordered && <p>{tr("Le règlement pourra être signé quand l'ordre des tours sera fixé (au moins 2 membres).")}</p>}
-      {ordered && g.terms && me && !signed(me.membershipId) && (
+      {ordered && !numberMissing && g.terms && me && !signed(me.membershipId) && (
         <Form
           submit={tr("Signer le règlement")}
           action={async () => {
@@ -119,9 +130,17 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
         >
           <h2>{tr("Règlement à signer")}</h2>
           <p>
-            {tr("{1}, {2}, à partir du {3}, payé directement au bénéficiaire du tour, dans l'ordre ci-dessus. Part du président : {4}.", amount(g.contributionAmountMinor, g.currency), FREQUENCY[g.frequency].toLowerCase(), date(g.startDate), g.presidentFeeBps ? tr("{1} de la mise", percent(g.presidentFeeBps)) : tr("aucune"))}
+            {collects
+              ? tr("{1}, {2}, à partir du {3}, payé au président, qui remet la somme au bénéficiaire du tour, dans l'ordre ci-dessus. Part du président : {4}.", ...rules)
+              : tr("{1}, {2}, à partir du {3}, payé directement au bénéficiaire du tour, dans l'ordre ci-dessus. Part du président : {4}.", ...rules)}
             {g.payday && <>{" "}{tr("Jour de paie : {1}.", paydayLabel(g.payday, g.paydayShift))}</>}
           </p>
+          {collects && (
+            <>
+              <CollectionNumbers accounts={g.collectionAccounts} />
+              <CollectionWarning president={g.members.find((m) => m.role === "president")?.fullName} mine={president} />
+            </>
+          )}
           <PinField label={tr("Confirmez avec votre PIN")} value={pin} onChange={setPin} />
           {biometric.enabled && (
             <Action
@@ -136,7 +155,7 @@ export function Draft({ g, userId, reload }: { g: Group; userId: string; reload:
         </Form>
       )}
 
-      {president && ordered && (
+      {president && ordered && !numberMissing && (
         <Action
           label={tr("Démarrer la tontine")}
           run={async () => {

@@ -13,7 +13,7 @@ Périmètre : les modules **MVP** de la section 8.3 du document de cadrage.
 | Tableau de bord | Inscrits, nouveaux, bloqués ; tontines par statut ; paiements déclarés et confirmés du jour ; taux de retard sur 30 jours ; litiges ouverts ; « PIN oublié » en attente ; SMS en échec. **Pas de revenus** : la facturation est prévue en V2. |
 | Utilisateurs | Recherche par nom ou numéro ; fiche (tontines, téléphones liés, historique du compte) ; blocage avec motif, déblocage ; révocation d'un téléphone. |
 | Tontines | Recherche, filtre par statut ; fiche (tours, membres, ordre des tours, journal, vérification de la chaîne) ; suspension avec motif, réactivation. |
-| Litiges | File (ouverts, clos) ; rejet d'une déclaration ou avis consultatif. |
+| Litiges | File (ouverts, clos), cotisations et remises du président ; rejet d'une cotisation déclarée ou avis consultatif. |
 | Audit | Journal par chaîne (`global` ou une tontine) ; vérification d'intégrité ; actions de l'équipe. |
 | Équipe | Comptes, rôles, désactivation (super admin). Création avec mot de passe provisoire et QR code 2FA affichés une seule fois. |
 | Achats groupés : vue d'ensemble | Offres ouvertes, réservations, retraits du jour, non-retraits, part des offres qui atteignent leur seuil, ventes retirées et commission du mois, alertes du commerce. |
@@ -52,6 +52,7 @@ Les droits sont contrôlés **par l'API**. L'interface ne fait que masquer les b
 
 - Toute action est inscrite dans le **journal**, avec l'acteur « staff ». Celles qui concernent une tontine (suspension, décision de litige) vont dans **la chaîne de cette tontine** et sont donc **visibles des membres** dans leur historique.
 - **Litige, rejet** : la déclaration passe `rejected` et le litige `resolved_rejected` ; le payeur peut déclarer de nouveau, avec un vrai ID de transaction.
+- **Litige sur une remise du président** ([`president-collecteur.md`](president-collecteur.md)) : avis seulement. Un rejet est refusé (`409`) ; le litige se ferme quand le bénéficiaire dit « J'ai reçu ».
 - **Litige, avis** : la note est ajoutée, le litige reste ouvert ; les parties s'accordent.
 - L'équipe **ne peut jamais confirmer un paiement** à la place du bénéficiaire : elle ne voit pas l'argent. Elle ne peut pas rejeter un paiement déjà confirmé par le bénéficiaire.
 - **Suspension** : plus de déclarations ni de rappels ; la réactivation rend le statut d'avant (préparation ou en cours).

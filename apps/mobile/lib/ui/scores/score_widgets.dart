@@ -114,7 +114,7 @@ class MemberScoreCard extends StatelessWidget {
       ring: score?.value,
       color: look?.color ?? Brand.green,
       track: look?.background ?? Brand.mint,
-      details: [if (role.isNotEmpty) role, if (showPhone) member.phone],
+      details: [if (role.isNotEmpty) role, if (showPhone) ?member.phone],
       pill: score == null ? null : ScorePill(score, withValue: false),
       trailing: score?.value == null
           ? null

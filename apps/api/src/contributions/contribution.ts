@@ -8,6 +8,7 @@ export interface ContributionRow {
   payer_membership_id: string;
   receiver_membership_id: string;
   witness_membership_id: string | null;
+  collection_account_id: string | null;
   amount_minor: string;
   method: PayMethod;
   tx_reference: string | null;
@@ -18,7 +19,7 @@ export interface ContributionRow {
 }
 
 export const CONTRIBUTION_COLUMNS = `id, cycle_id, group_id, payer_membership_id, receiver_membership_id,
-  witness_membership_id, amount_minor, method, tx_reference, status, is_late, offline_id, declared_at`;
+  witness_membership_id, collection_account_id, amount_minor, method, tx_reference, status, is_late, offline_id, declared_at`;
 
 /** La même, telle que l'API la rend. */
 export function toContribution(row: ContributionRow) {
@@ -27,6 +28,8 @@ export function toContribution(row: ContributionRow) {
     payerMembershipId: row.payer_membership_id,
     receiverMembershipId: row.receiver_membership_id,
     witnessMembershipId: row.witness_membership_id,
+    // Numéro du président sur lequel le membre a payé (null : espèces, ou paiement direct)
+    collectionAccountId: row.collection_account_id,
     amountMinor: Number(row.amount_minor),
     method: row.method,
     txReference: row.tx_reference,

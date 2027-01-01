@@ -105,6 +105,10 @@ class _RelaunchScreenState extends State<RelaunchScreen> {
             t("Les règles et l'ordre des tours sont repris. Vous pourrez les modifier. Chacun devra signer de nouveau."),
             style: TextStyle(color: Brand.muted),
           ),
+          if (g.presidentCollects) ...[
+            const SizedBox(height: 8),
+            Text(t('Vous devrez redonner votre numéro Mobile Money avant les signatures.')),
+          ],
           const SizedBox(height: 16),
           BusyButton(
             key: const Key('confirm_relaunch'),

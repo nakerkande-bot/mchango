@@ -9,13 +9,13 @@ import 'declare_screen.dart';
 Future<void> openPayment(BuildContext context, {required String groupId, required int cycleNumber}) async {
   final api = Services.of(context).api;
   final (group, cycle) = await (api.group(groupId), api.cycle(groupId, cycleNumber)).wait;
-  final beneficiary = group.members.where((m) => m.membershipId == cycle.beneficiaryMembershipId).firstOrNull;
+  final receiver = group.member(cycle.receiverMembershipId);
   if (!context.mounted) return;
   await Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) => cycle.iMustPay && beneficiary != null
-          ? DeclareScreen(group: group, cycleNumber: cycleNumber, beneficiary: beneficiary)
+      builder: (_) => cycle.iMustPay && receiver != null
+          ? DeclareScreen(group: group, cycleNumber: cycleNumber, receiver: receiver)
           : CycleScreen(group: group, cycleNumber: cycleNumber),
     ),
   );

@@ -77,7 +77,7 @@ void main() {
     ...group.members,
     Member.fromJson({'membershipId': 'm-3', 'userId': 'u-3', 'fullName': 'Maman Neema', 'phone': '+243990000003', 'role': 'member', 'turnOrder': 3}),
   ];
-  Widget declare() => DeclareScreen(group: group, cycleNumber: 1, beneficiary: group.members.first);
+  Widget declare() => DeclareScreen(group: group, cycleNumber: 1, receiver: group.members.first);
 
   test('ne propose que le bon paiement : montant, destinataire, sens, date', () {
     FoundSms f(String text) => FoundSms(sms: parseOperatorSms(text)!, method: null, receivedAt: DateTime.now());
@@ -207,7 +207,7 @@ void main() {
           {'membershipId': m.membershipId, 'userId': m.userId, 'fullName': m.fullName, 'phone': m.phone, 'role': m.role, 'turnOrder': m.turnOrder},
       ],
     });
-    await show(tester, backend, DeclareScreen(group: g, cycleNumber: 1, beneficiary: members[2]));
+    await show(tester, backend, DeclareScreen(group: g, cycleNumber: 1, receiver: members[2]));
     await tester.tap(find.byKey(const Key('method_cash')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('cash_president')), findsOneWidget);

@@ -10,6 +10,7 @@ import { Status, useLoad } from "@/components/ui-extra";
 import { Draft } from "./draft";
 import { Infos } from "./infos";
 import { Closed } from "./manage";
+import { ReplacementAlert } from "./replacement";
 
 type Props = { id: string; userId: string; /** Le tour à montrer ; sinon, celui en cours. */ turn?: number; back: () => void; go: (to: string) => void };
 
@@ -27,12 +28,13 @@ export function GroupScreen({ id, userId, turn, back, go }: Props) {
           {tab === 1 ? (
             <Members group={g} />
           ) : tab === 2 ? (
-            <Infos group={g} />
+            <Infos group={g} reload={reload} />
           ) : g.status === "draft" ? (
             <Draft g={g} userId={userId} reload={reload} />
           ) : (
             <>
               {g.status === "closed" && <Closed g={g} />}
+              <ReplacementAlert group={g} changed={reload} />
               <Cycles group={g} turn={turn} go={go} />
             </>
           )}

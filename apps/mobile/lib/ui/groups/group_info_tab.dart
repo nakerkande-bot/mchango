@@ -12,6 +12,7 @@ import '../swaps/swap_sheet.dart';
 import '../theme.dart';
 import 'group_dialogs.dart';
 import 'group_widgets.dart';
+import 'number_replacement.dart';
 
 /// Onglet « Infos » : les règles de la tontine, et ce que j'y fais de temps en temps.
 class GroupInfoTab extends StatelessWidget {
@@ -51,6 +52,11 @@ class GroupInfoTab extends StatelessWidget {
       children: [
         GroupHeader(group: g),
         TurnOrderInfo(group: g),
+        if (g.presidentCollects) ...[
+          const SizedBox(height: 14),
+          Text(t('Chaque membre paie le président, qui remet la somme au bénéficiaire du tour.')),
+          PresidentAccounts(group: g, onChanged: onChanged),
+        ],
         const SizedBox(height: 14),
         ActionList([
           if (board != null)

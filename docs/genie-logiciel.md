@@ -32,7 +32,7 @@ Le même nom partout, pour trouver vite :
 |---|---|---|---|---|
 | Connexion, PIN | `auth` | `auth` | `auth` | `auth.md`, `pin-reset.md` |
 | Accueil | — | `home` | `home` | — |
-| Tontines | `groups` | `groups` | `groups` | `groups.md`, `draw.md`, `relance.md` |
+| Tontines | `groups` | `groups` | `groups` | `groups.md`, `draw.md`, `relance.md`, `president-collecteur.md` |
 | Tours et paiements | `contributions` | `cycles` | `cycles` | `cycles.md`, `president-fee.md` |
 | Reçus | `contributions` | `receipts` | `receipts` | `receipts.md` |
 | Carnet | `contributions` | `carnet` | `carnet` | `cycles.md` |

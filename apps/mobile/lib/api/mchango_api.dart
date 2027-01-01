@@ -38,9 +38,13 @@ class MchangoApi {
     int? payday,
     String? paydayShift,
     int presidentFeeBps = 0,
+    String payoutMode = Group.direct,
+    List<CollectionAccount>? collectionAccounts,
   }) async => Group.fromJson(
     await client.post('/groups', {
       'presidentFeeBps': presidentFeeBps,
+      'payoutMode': payoutMode,
+      'collectionAccounts': ?collectionAccounts?.map((a) => a.toJson()).toList(),
       'name': name,
       'category': category,
       'payday': ?payday,
@@ -62,10 +66,14 @@ class MchangoApi {
     String? startDate,
     int? maxMembers,
     int? presidentFeeBps,
+    String? payoutMode,
+    List<CollectionAccount>? collectionAccounts,
     bool removePayday = false,
   }) async => Group.fromJson(
     await client.patch('/groups/$groupId', {
       'presidentFeeBps': ?presidentFeeBps,
+      'payoutMode': ?payoutMode,
+      'collectionAccounts': ?collectionAccounts?.map((a) => a.toJson()).toList(),
       'name': ?name,
       'contributionAmountMinor': ?contributionAmountMinor,
       'frequency': ?frequency,
@@ -127,6 +135,8 @@ class MchangoApi {
     String? witnessMembershipId,
     // Le président marque les espèces payées chez lui par ce membre
     String? payerMembershipId,
+    // Le président collecte : celui de ses numéros sur lequel on a payé
+    String? collectionAccountId,
     Map<String, Object>? smsCheck,
   }) async => Contribution.fromJson(
     await client.post('/groups/$groupId/cycles/$cycleNumber/contributions', {
@@ -136,6 +146,7 @@ class MchangoApi {
       'txReference': ?txReference,
       'witnessMembershipId': ?witnessMembershipId,
       'payerMembershipId': ?payerMembershipId,
+      'collectionAccountId': ?collectionAccountId,
       'smsCheck': ?smsCheck,
     }) as Json,
   );
@@ -157,8 +168,45 @@ class MchangoApi {
     }) as Json,
   );
 
+  /// Président : ce numéro est perdu, plus personne ne paie dessus.
+  Future<void> loseCollectionAccount(String groupId, String accountId) =>
+      client.post('/groups/$groupId/collection-accounts/$accountId/lost');
+
+  /// Président, après une perte : un nouveau numéro, soumis aux autres membres.
+  Future<void> proposeCollectionAccount(String groupId, CollectionAccount account) =>
+      client.post('/groups/$groupId/collection-account-proposals', account.toJson());
+
+  /// Un autre membre accepte (accept) ou refuse (refuse) le nouveau numéro, une seule fois.
+  Future<void> decideCollectionProposal(String proposalId, String decision) =>
+      client.post('/collection-account-proposals/$proposalId/decisions', {'decision': decision});
+
+  /// Payeur : le président qui collecte ne répond pas depuis 48 h.
+  Future<void> reportPayment(String contributionId, String note) =>
+      client.post('/contributions/$contributionId/report', {'note': note});
+
+  /// Le président qui collecte déclare avoir remis toute la somme du tour.
+  Future<void> declareRemittance(
+    String groupId,
+    int cycleNumber, {
+    required String method,
+    String? txReference,
+    required String offlineId,
+  }) => client.post('/groups/$groupId/cycles/$cycleNumber/remittance', {
+    'method': method,
+    'txReference': ?txReference,
+    'offlineId': offlineId,
+  });
+
+  /// Le bénéficiaire confirme avoir reçu la somme (confirm), ou signale un problème (dispute).
+  Future<void> decideRemittance(String remittanceId, String decision, {String? note}) =>
+      client.post('/remittances/$remittanceId/decisions', {'decision': decision, 'note': ?note});
+
   Future<Receipt> receipt(String contributionId) async =>
       Receipt.fromJson(await client.get('/contributions/$contributionId/receipt') as Json);
+
+  /// Reçu de la somme remise par le président.
+  Future<Receipt> remittanceReceipt(String remittanceId) async =>
+      Receipt.fromJson(await client.get('/remittances/$remittanceId/receipt') as Json);
 
   /// Demandes de nouveau PIN que je peux confirmer en tant que garant.
   Future<List<PinResetRequest>> pendingPinResets() async => [

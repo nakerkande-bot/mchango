@@ -99,10 +99,12 @@ class GroupDraftTab extends StatelessWidget {
 
   Widget _start(BuildContext context, Group g) {
     final terms = g.terms;
-    final ready = g.hasCompleteOrder && (terms?.allSigned ?? false);
+    final ready = g.hasCompleteOrder && !g.numberMissing && (terms?.allSigned ?? false);
     return BottomAction(
       // Bouton grisé : on dit toujours pourquoi
-      note: !g.hasCompleteOrder
+      note: g.numberMissing
+          ? Text(t('Pour démarrer : donnez votre numéro Mobile Money dans « Modifier la tontine ».'))
+          : !g.hasCompleteOrder
           ? Text(t("Pour démarrer : au moins 2 membres et l'ordre des tours fixé."))
           : terms != null && !terms.allSigned
           ? Text(

@@ -79,10 +79,12 @@ class ToVerifyScreen extends StatelessWidget {
     final style = contributionStatusStyles[p.status == 'disputed' ? 'disputed' : 'declared']!;
     // La même réponse que sur la page du tour, avec les mêmes vérifications avant « J'ai reçu »
     Future<void> answer(String decision) async {
-      if (v.isPresidentFee) {
+      if (v.isPresidentFee || v.isRemittance) {
         final note = decision == 'dispute' ? await askReason(context) : null;
         if (decision == 'dispute' && note == null) return;
-        await api.decidePresidentFee(p.contributionId, decision, note: note);
+        await (v.isRemittance
+            ? api.decideRemittance(p.contributionId, decision, note: note)
+            : api.decidePresidentFee(p.contributionId, decision, note: note));
       } else {
         final cycle = await api.cycle(v.groupId, p.cycleNumber);
         final contribution = cycle.payers
@@ -117,6 +119,7 @@ class ToVerifyScreen extends StatelessWidget {
         '${v.groupName} · ${t('Tour {n}', {'n': p.cycleNumber})}',
         [methodLabels[p.method] ?? p.method, if (p.txReference != null) 'ID ${p.txReference}'].join(' · '),
         if (v.isPresidentFee) t('Part du président'),
+        if (v.isRemittance) t('Toute la somme de votre tour, remise par le président'),
       ],
       pill: StatusPill(style.label, icon: style.icon, color: style.color, background: style.background),
       children: [

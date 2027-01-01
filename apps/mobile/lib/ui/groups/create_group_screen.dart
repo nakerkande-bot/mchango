@@ -11,10 +11,11 @@ import '../theme.dart';
 import 'frequency_picker.dart';
 import 'group_category_picker.dart';
 import 'group_screen.dart';
+import 'payout_picker.dart';
 import 'payout_preview.dart';
 import 'president_fee_picker.dart';
 
-/// Créer une tontine en quatre questions, une par écran : qui, combien, à combien, la part du président.
+/// Créer une tontine en cinq questions, une par écran : qui, combien, à combien, à qui va l'argent, la part du président.
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key});
 
@@ -36,11 +37,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   /// Part du président, points de base (0 à 1000).
   int _presidentFeeBps = 0;
+  final _payout = PayoutDraft();
 
   bool get _paydayAllowed => _category == 'workers' && _frequency == 'monthly';
   DateTime _startDate = DateTime.now().add(const Duration(days: 7));
 
-  static const _steps = 4;
+  static const _steps = 5;
   int _step = 0;
   final _scroll = ScrollController();
 
@@ -62,6 +64,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     _name.dispose();
     _amount.dispose();
     _maxMembers.dispose();
+    _payout.dispose();
     super.dispose();
   }
 
@@ -83,6 +86,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   bool _valid() {
     final amount = parseAmount(_amount.text, _currency);
     final max = int.tryParse(_maxMembers.text.trim());
+    var payoutOk = true;
     setState(() {
       switch (_step) {
         case 0:
@@ -95,13 +99,15 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               : null;
         case 2:
           _membersError = max == null || max < 2 || max > 100 ? t('Entre 2 et 100 membres.') : null;
+        case 3:
+          payoutOk = _payout.validate();
       }
     });
     return switch (_step) {
       0 => _nameError == null,
       1 => _amountError == null,
       2 => _membersError == null,
-      _ => true,
+      _ => payoutOk,
     };
   }
 
@@ -125,6 +131,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       payday: _paydayAllowed ? _payday : null,
       paydayShift: _paydayAllowed && _payday != null ? _paydayShift : null,
       presidentFeeBps: _presidentFeeBps,
+      payoutMode: _payout.mode,
+      collectionAccounts: _payout.accounts,
     );
     if (!mounted) return;
     await Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: group.id)));
@@ -172,6 +180,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 0 => _who(context),
                 1 => _howMuch(context),
                 2 => _howMany(context),
+                3 => [_title(context, t("À qui va l'argent ?")), PayoutPicker(draft: _payout)],
                 _ => _fee(context),
               },
             ),
@@ -361,7 +370,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     ]),
     const SizedBox(height: 14),
     Text(
-      t('Chaque membre paie directement le bénéficiaire du tour. {notice}', {'notice': noCustodyNotice}),
+      _payout.presidentCollects
+          ? t(
+              "Chaque membre paie sur votre numéro, puis vous remettez la somme à la personne dont c'est le tour. {notice}",
+              {'notice': noCustodyNotice},
+            )
+          : t('Chaque membre paie directement le bénéficiaire du tour. {notice}', {'notice': noCustodyNotice}),
       style: TextStyle(fontSize: 14, color: Brand.muted),
     ),
   ];

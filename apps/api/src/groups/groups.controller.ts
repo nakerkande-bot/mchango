@@ -16,6 +16,7 @@ import { AccessGuard, CurrentAuth } from '../auth/access.guard.js';
 import type { AccessTokenClaims } from '../auth/auth.service.js';
 import { parseBody } from '../common/parse-body.js';
 import { CATEGORY_PROFILES, DEFAULT_CATEGORY, GROUP_CATEGORIES } from './categories.js';
+import { CollectionAccounts } from './collection-accounts.controller.js';
 import { GroupDeletionService } from './deletion.service.js';
 import { GroupsService } from './groups.service.js';
 import { HistoryService } from './history.service.js';
@@ -39,6 +40,8 @@ const payday = z.number().int().min(1).max(31);
 const paydayShift = z.enum(['before', 'after']);
 // Part du président : 0 à 10 %, en points de base (100 = 1 %)
 const presidentFeeBps = z.number().int().min(0).max(1000);
+// Qui reçoit les paiements des membres : le bénéficiaire du tour, ou le président (spec/president-collecteur.md)
+const payoutMode = z.enum(['direct_to_beneficiary', 'president']);
 const PAYDAY_RULE = 'Le jour de paie ne concerne que les tontines mensuelles de la catégorie « Travailleurs ».';
 
 const CreateGroup = z
@@ -54,6 +57,8 @@ const CreateGroup = z
     payday: payday.nullable().optional(),
     paydayShift: paydayShift.optional(),
     presidentFeeBps: presidentFeeBps.default(0),
+    payoutMode: payoutMode.default('direct_to_beneficiary'),
+    collectionAccounts: CollectionAccounts.optional(),
   })
   .refine((g) => g.payday == null || (g.category === 'workers' && g.frequency === 'monthly'), {
     message: PAYDAY_RULE,
@@ -72,6 +77,8 @@ const UpdateGroup = z
     payday: payday.nullable(),
     paydayShift,
     presidentFeeBps,
+    payoutMode,
+    collectionAccounts: CollectionAccounts,
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Aucune modification demandée.');

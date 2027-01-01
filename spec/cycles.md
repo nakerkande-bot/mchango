@@ -89,7 +89,7 @@ Avec `contribution` (détail de la déclaration ou `null`) et `decisions` (qui a
 }
 ```
 
-- Le payeur est l'utilisateur connecté ; le receveur est **le bénéficiaire du tour** (mode direct, imposé par la base).
+- Le payeur est l'utilisateur connecté ; le receveur est **le bénéficiaire du tour** (mode direct, imposé par la base), ou **le président** s'il collecte : ce mode a ses propres règles ([`president-collecteur.md`](president-collecteur.md)).
 - `amountMinor` doit être **exactement** le montant du groupe : le paiement partiel arrive en V2.
 - `mpesa`, `airtel`, `orange`, `other` : `txReference` obligatoire, 5 à 30 lettres, chiffres, `.` ou `-`. Normalisé en majuscules sans espaces. Les formats réels des opérateurs restent à vérifier sur de vrais SMS.
 - `cash` : **les espèces se paient chez le président**, qui est alors le témoin sans qu'on le choisisse (`400` si `witnessMembershipId` désigne quelqu'un d'autre). S'il est lui-même le payeur ou le bénéficiaire, `witnessMembershipId` est obligatoire : un autre membre actif.

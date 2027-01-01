@@ -1,13 +1,18 @@
 import { createHash } from 'node:crypto';
 import type { Queryable } from '../infra/database.js';
+import { activeAccounts, type CollectionAccountInput } from './collection-accounts.js';
 import { dueDateSql } from './due-date.js';
 
 export const TERMS_VERSION = 'mchango-terms-v1';
+/** Le président collecte : ses numéros font partie du règlement (spec/president-collecteur.md). */
+export const TERMS_VERSION_COLLECT = 'mchango-terms-v2';
+
+export const termsVersion = (payoutMode: string) => (payoutMode === 'president' ? TERMS_VERSION_COLLECT : TERMS_VERSION);
 
 export interface TermsState {
   /** Empreinte SHA-256 (hex) du règlement actuel. */
   hash: string;
-  /** Règlement complet : au moins 2 membres et un tour pour chacun. Avant, rien à signer. */
+  /** Règlement complet : au moins 2 membres, un tour pour chacun, et un numéro si le président collecte. */
   ready: boolean;
   /** Adhésions qui ont signé CE règlement. */
   signedBy: string[];
@@ -35,9 +40,16 @@ export function termsHash(t: {
   payday?: { day: number; shift: string } | null;
   /** Part du président en points de base. 0 ou absente : l'empreinte reste celle d'avant cette option. */
   presidentFeeBps?: number;
+  /** Numéros du président, s'il collecte. Sinon absent, et l'empreinte reste celle de la version 1. */
+  collectionAccounts?: CollectionAccountInput[];
 }): string {
   const canonical = JSON.stringify({
     amount_minor: String(t.amountMinor),
+    ...(t.payoutMode === 'president'
+      ? { collection_accounts: [...(t.collectionAccounts ?? [])]
+            .sort((a, b) => a.operator.localeCompare(b.operator))
+            .map((a) => [a.operator, a.phone, a.holderName]) }
+      : {}),
     currency: t.currency,
     frequency: t.frequency,
     group_id: t.groupId,
@@ -49,7 +61,7 @@ export function termsHash(t: {
     // Clé seulement si un jour de paie est fixé : les règlements sans calendrier gardent leur empreinte
     ...(t.payday ? { payday: [t.payday.day, t.payday.shift] } : {}),
     start_date: t.startDate,
-    version: TERMS_VERSION,
+    version: termsVersion(t.payoutMode),
   });
   return createHash('sha256').update(canonical).digest('hex');
 }
@@ -79,6 +91,7 @@ export async function termsState(q: Queryable, groupId: string): Promise<TermsSt
     [groupId],
   );
   const row = g.rows[0];
+  const accounts = row.payout_mode === 'president' ? await activeAccounts(q, groupId) : [];
   const hash = termsHash({
     groupId,
     currency: row.currency,
@@ -88,10 +101,14 @@ export async function termsState(q: Queryable, groupId: string): Promise<TermsSt
     payoutMode: row.payout_mode,
     payday: row.payday === null ? null : { day: row.payday, shift: row.payday_shift! },
     presidentFeeBps: row.president_fee_bps,
+    collectionAccounts: accounts,
     order: members.rows.map((m) => ({ membershipId: m.id, turnOrder: m.turn_order })),
   });
   const n = members.rows.length;
-  const ready = n >= 2 && members.rows.every((m) => m.turn_order !== null);
+  const ready =
+    n >= 2 &&
+    members.rows.every((m) => m.turn_order !== null) &&
+    (row.payout_mode !== 'president' || accounts.length > 0);
   const signed = await q.query<{ membership_id: string }>(
     'SELECT membership_id FROM group_terms_signatures WHERE group_id = $1 AND terms_hash = $2',
     [groupId, hash],

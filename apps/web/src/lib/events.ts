@@ -46,8 +46,23 @@ export function describe(action: string, payload: string, actor: string, currenc
       if (s("decision") === "witness") return tr("{1} a témoigné de la remise en espèces", actor);
       if (s("decision") === "validate") return tr("{1} a validé le paiement", actor);
       return s("decision") === "dispute" ? tr("{1} a contesté : « {2} »", actor, s("note")) : tr("{1} a répondu à une déclaration", actor);
+    case "collection_accounts.insert": return tr("Numéro du président pour recevoir les paiements : {1}, {2}", METHODS[s("operator")] ?? s("operator"), s("phone"));
+    case "collection_accounts.update":
+      return s("status") === "lost"
+        ? tr("Numéro du président déclaré perdu : {1}, {2}", METHODS[s("operator")] ?? s("operator"), s("phone"))
+        : tr("Numéro du président retiré : {1}, {2}", METHODS[s("operator")] ?? s("operator"), s("phone"));
+    case "collection_account_proposals.insert": return tr("{1} a proposé un nouveau numéro : {2}, {3}", actor, METHODS[s("operator")] ?? s("operator"), s("phone"));
+    case "collection_account_proposals.update": return s("status") === "accepted" ? tr("Nouveau numéro accepté par la majorité") : tr("Nouveau numéro refusé : la proposition est annulée");
+    case "collection_account_votes.insert": return p.accepted === true ? tr("{1} a accepté le nouveau numéro", actor) : tr("{1} a refusé le nouveau numéro", actor);
+    case "remittances.insert":
+      return tr("{1} a déclaré avoir remis {2} au bénéficiaire ({3}{4})", actor, amount(Number(s("amount_minor")), currency), METHODS[s("method")] ?? s("method"), s("tx_reference") && tr(", ID {1}", s("tx_reference")));
+    case "remittances.update":
+      if (s("status") === "confirmed" && s("receipt_number")) return tr("{1} a confirmé avoir reçu la somme de son tour (reçu MCH-{2})", actor, s("receipt_number").padStart(8, "0"));
+      return s("status") === "confirmed" ? tr("{1} a confirmé avoir reçu la somme de son tour", actor) : tr("{1} a contesté la remise : « {2} »", actor, s("note"));
     case "disputes.insert": return tr("Litige ouvert");
-    case "disputes.update": return tr("Litige clos");
+    // Un avis de l'équipe ne ferme pas le litige
+    case "disputes.update": return s("status") === "open" ? tr("Litige mis à jour") : tr("Litige clos");
+    case "staff.dispute_note": return tr("Avis de l'équipe Mchango sur le litige : « {1} »", s("note"));
     default: return `${actor} : ${action}`;
   }
 }

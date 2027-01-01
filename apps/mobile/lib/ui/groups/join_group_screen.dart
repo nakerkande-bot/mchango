@@ -4,6 +4,7 @@ import '../../api/models.dart';
 import '../../services.dart';
 import '../../util/format.dart';
 import '../common.dart';
+import 'collection_numbers.dart';
 import 'group_screen.dart';
 import '../../l10n/l10n.dart';
 
@@ -94,11 +95,21 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                       ),
                     const SizedBox(height: 8),
                     Text(
-                      t(
-                        'À chaque tour, chaque membre paie directement le bénéficiaire, puis déclare son paiement dans Mchango. Le bénéficiaire confirme. Un paiement en espèces est aussi confirmé par un témoin. {notice}',
-                        {'notice': noCustodyNotice},
-                      ),
+                      p.presidentCollects
+                          ? t(
+                              'À chaque tour, chaque membre paie le président, puis déclare son paiement dans Mchango. Le président confirme, puis remet la somme au bénéficiaire, qui confirme aussi. Un paiement en espèces est aussi confirmé par un témoin. {notice}',
+                              {'notice': noCustodyNotice},
+                            )
+                          : t(
+                              'À chaque tour, chaque membre paie directement le bénéficiaire, puis déclare son paiement dans Mchango. Le bénéficiaire confirme. Un paiement en espèces est aussi confirmé par un témoin. {notice}',
+                              {'notice': noCustodyNotice},
+                            ),
                     ),
+                    if (p.presidentCollects) ...[
+                      CollectionNumbers(p.collectionAccounts),
+                      const SizedBox(height: 10),
+                      CollectionWarning(president: p.presidentName),
+                    ],
                   ],
                 ),
               ),

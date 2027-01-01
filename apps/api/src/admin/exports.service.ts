@@ -24,10 +24,11 @@ export class ExportsService {
     if (kind === 'disputes') {
       const list = await this.disputes.list(staff, '');
       header = ['Ouvert le', 'Statut', 'Tontine', 'Tour', 'Payeur', 'Téléphone payeur', 'Bénéficiaire', 'Téléphone bénéficiaire',
-        'Montant', 'Devise', 'Moyen', 'ID de transaction', 'Motif', 'Décision', 'Résolu le'];
+        'Montant', 'Devise', 'Moyen', 'ID de transaction', 'Motif', 'Décision', 'Résolu le', 'Nature'];
       rows = list.map((d) => [d.openedAt, d.status, d.group.name, d.group.cycleNumber, d.payer.fullName, d.payer.phone,
-        d.receiver.fullName, d.receiver.phone, csvAmount(d.contribution.amountMinor, d.contribution.currency), d.contribution.currency,
-        d.contribution.method, d.contribution.txReference, d.reason, d.resolutionNote, d.resolvedAt]);
+        d.receiver.fullName, d.receiver.phone, csvAmount(d.payment.amountMinor, d.payment.currency), d.payment.currency,
+        d.payment.method, d.payment.txReference, d.reason, d.resolutionNote, d.resolvedAt,
+        d.kind === 'remittance' ? 'Remise du président' : 'Cotisation']);
     } else if (kind === 'late') {
       const { rows: late } = await this.db.query<{
         group_name: string; cycle_number: number; due_date: string; payer: string; payer_phone: string;
@@ -37,7 +38,7 @@ export class ExportsService {
                 bu.full_name AS beneficiary, g.contribution_amount_minor AS amount, g.currency
          FROM cycles c
          JOIN groups g ON g.id = c.group_id AND g.status = 'active'
-         JOIN memberships m ON m.group_id = c.group_id AND m.status = 'active' AND m.id <> c.beneficiary_membership_id
+         JOIN memberships m ON m.group_id = c.group_id AND m.status = 'active' AND owes_contribution(m, c)
          JOIN users u ON u.id = m.user_id
          JOIN memberships bm ON bm.id = c.beneficiary_membership_id JOIN users bu ON bu.id = bm.user_id
          WHERE c.due_date < ${TODAY_DRC_SQL} AND c.due_date >= ${TODAY_DRC_SQL} - 30

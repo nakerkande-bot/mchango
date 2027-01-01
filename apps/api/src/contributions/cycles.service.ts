@@ -4,6 +4,7 @@ import { requireMember, TODAY_DRC_SQL } from '../groups/membership.js';
 import { toContribution, type ContributionRow } from './contribution.js';
 import { findCycle } from './cycle-lookup.js';
 import { PresidentFeesService } from './president-fees.service.js';
+import { RemittancesService } from './remittances.service.js';
 import type { RiskLevel } from './risk.js';
 
 /** Lecture des tours : le tableau d'une tontine et le détail d'un tour. */
@@ -12,6 +13,7 @@ export class CyclesService {
   constructor(
     private readonly db: Db,
     private readonly presidentFees: PresidentFeesService,
+    private readonly remittances: RemittancesService,
   ) {}
 
   /** Tableau des tours : bénéficiaire, échéance, avancement des confirmations. */
@@ -38,8 +40,7 @@ export class CyclesService {
               -- Paiements déclarés, confirmés ou non : dès le premier, le tour ne s'échange plus
               (SELECT count(*)::int FROM contributions k
                WHERE k.cycle_id = c.id AND k.status <> 'rejected') AS declared,
-              (SELECT count(*)::int - 1 FROM memberships x
-               WHERE x.group_id = c.group_id AND x.status = 'active') AS expected
+              expected_payers(c) AS expected
        FROM cycles c
        JOIN memberships m ON m.id = c.beneficiary_membership_id
        JOIN users u ON u.id = m.user_id
@@ -89,7 +90,7 @@ export class CyclesService {
     >(
       `SELECT m.id AS membership_id, u.full_name, m.turn_order,
               ($2::date < ${TODAY_DRC_SQL}) AS overdue,
-              k.id, k.witness_membership_id, k.amount_minor, k.method, k.tx_reference, k.status,
+              k.id, k.witness_membership_id, k.collection_account_id, k.amount_minor, k.method, k.tx_reference, k.status,
               k.is_late, k.offline_id, k.declared_at, k.payer_membership_id, k.receiver_membership_id,
               (SELECT json_agg(json_build_object('decision', f.decision,
                                                  'membershipId', f.confirmed_by,
@@ -99,15 +100,16 @@ export class CyclesService {
               r.level AS risk_level, r.reasons AS risk_reasons
        FROM memberships m
        JOIN users u ON u.id = m.user_id
+       JOIN cycles t ON t.id = $3
        LEFT JOIN LATERAL (
          SELECT * FROM contributions x
          WHERE x.cycle_id = $3 AND x.payer_membership_id = m.id AND x.status <> 'rejected'
          ORDER BY x.declared_at DESC LIMIT 1
        ) k ON true
        LEFT JOIN contribution_risk r ON r.contribution_id = k.id
-       WHERE m.group_id = $1 AND m.status = 'active' AND m.id <> $4
+       WHERE m.group_id = $1 AND m.status = 'active' AND owes_contribution(m, t)
        ORDER BY m.turn_order NULLS LAST, u.full_name`,
-      [groupId, cycle.due_date, cycle.id, cycle.beneficiary_membership_id],
+      [groupId, cycle.due_date, cycle.id],
     );
     return {
       myMembershipId: me.id,
@@ -115,6 +117,10 @@ export class CyclesService {
       dueDate: cycle.due_date,
       status: cycle.status,
       beneficiaryMembershipId: cycle.beneficiary_membership_id,
+      // À qui les membres paient : le bénéficiaire, ou le président s'il collecte
+      receiverMembershipId: cycle.receiver_membership_id,
+      // Remise du président au bénéficiaire (null : paiement direct, ou tour du président)
+      remittance: await this.remittances.forCycle(this.db, cycle.id),
       // Part du président pour ce tour (null : 0 %, ou tour du président)
       presidentFee: cycle.status === 'cancelled' ? null : await this.presidentFees.forCycle(this.db, groupId, cycle.id, cycle.beneficiary_membership_id),
       privateStatuses,

@@ -35,7 +35,7 @@ export class DashboardService {
                 WHERE k.cycle_id = c.id AND k.payer_membership_id = m.id AND k.status <> 'rejected'))::int AS missing
        FROM cycles c
        JOIN groups g ON g.id = c.group_id AND g.status = 'active'
-       JOIN memberships m ON m.group_id = c.group_id AND m.status = 'active' AND m.id <> c.beneficiary_membership_id
+       JOIN memberships m ON m.group_id = c.group_id AND m.status = 'active' AND owes_contribution(m, c)
        WHERE c.due_date < ${TODAY_DRC_SQL} AND c.due_date >= ${TODAY_DRC_SQL} - 30`,
     );
     const { expected, missing } = late.rows[0];

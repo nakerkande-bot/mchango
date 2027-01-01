@@ -3,6 +3,7 @@
 import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { emptyNumber, numberProblem, payoutBody } from "@/lib/collection";
 import { amount, FREQUENCY, parseAmount, shortDay, today } from "@/lib/format";
 import type { Group } from "@/lib/types";
 import { TopBar } from "@/components/bars";
@@ -10,12 +11,13 @@ import { Choices } from "@/components/choices";
 import { Icon } from "@/components/icons";
 import { Field, Form } from "@/components/ui";
 import { FeeSelect, Payday } from "./fields";
+import { checkPayout, PayoutFields } from "./payout";
 
-const STEPS = 4;
+const STEPS = 5;
 const QUICK: Record<string, number[]> = { CDF: [5000, 10000, 20000, 50000], USD: [500, 1000, 2000, 5000] };
 
 /**
- * Créer une tontine : quatre questions, une par écran. `asked` : la question demandée par l'adresse
+ * Créer une tontine : cinq questions, une par écran. `asked` : la question demandée par l'adresse
  * (#new, #new/2…) : le bouton « retour » du téléphone revient à la question d'avant, sans rien perdre.
  */
 export function CreateGroup({ asked, back, go }: { asked: number; back: () => void; go: (to: string) => void }) {
@@ -27,6 +29,8 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
   const [startDate, setStartDate] = useState(() => today());
   const [max, setMax] = useState("10");
   const [fee, setFee] = useState("0");
+  const [mode, setMode] = useState("direct_to_beneficiary");
+  const [numbers, setNumbers] = useState(() => [emptyNumber()]);
   const [payday, setPayday] = useState("");
   const [shift, setShift] = useState("before");
   const paydayAllowed = category === "workers" && frequency === "monthly";
@@ -36,7 +40,7 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
   const membersOk = Number.isInteger(members) && members >= 2 && members <= 100;
   const named = name.trim().length >= 2;
   // Page rechargée au milieu : on reprend à la première question sans réponse
-  const step = Math.min(asked, !named ? 1 : !minor ? 2 : !membersOk ? 3 : STEPS);
+  const step = Math.min(asked, !named ? 1 : !minor ? 2 : !membersOk ? 3 : mode === "president" && numberProblem(numbers) ? 4 : STEPS);
   const pot = minor && membersOk ? minor * (members - 1) : null;
 
   async function next() {
@@ -44,6 +48,7 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
     if (step === 2 && !minor) throw new Error(tr("Entrez un montant en chiffres, par exemple {1}.", usd ? "20" : "20000"));
     if (step === 3 && !membersOk) throw new Error(tr("Entre 2 et 100 membres."));
     if (step === 3 && !(startDate >= today())) throw new Error(tr("Choisissez une date à partir d'aujourd'hui."));
+    if (step === 4) checkPayout(mode, numbers);
     if (step < STEPS) return go(`new/${step + 1}`);
     const group = await api<Group>("/groups", {
       name: name.trim(),
@@ -54,6 +59,7 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
       startDate,
       maxMembers: members,
       presidentFeeBps: Number(fee),
+      ...payoutBody(mode, numbers),
       ...(paydayAllowed && payday ? { payday: Number(payday), paydayShift: shift } : {}),
     });
     // « Retour » ne revient pas dans le formulaire d'une tontine déjà créée
@@ -144,6 +150,12 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
             <Field label={tr("Quand commence le premier tour ?")} type="date" min={today()} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           </>
         )}
+        {step === 4 && (
+          <>
+            <h1>{tr("À qui va l'argent ?")}</h1>
+            <PayoutFields mode={mode} setMode={setMode} numbers={numbers} setNumbers={setNumbers} />
+          </>
+        )}
         {step === STEPS && (
           <>
             <h1>{tr("Le président reçoit-il une part ?")}</h1>
@@ -163,7 +175,11 @@ export function CreateGroup({ asked, back, go }: { asked: number; back: () => vo
                 <dd>{shortDay(startDate)}</dd>
               </div>
             </dl>
-            <small>{tr("Chaque membre paie directement le bénéficiaire du tour. Mchango ne détient jamais votre argent.")}</small>
+            <small>
+              {mode === "president"
+                ? tr("Chaque membre paie sur votre numéro, puis vous remettez la somme à la personne dont c'est le tour. Mchango ne détient jamais votre argent.")
+                : tr("Chaque membre paie directement le bénéficiaire du tour. Mchango ne détient jamais votre argent.")}
+            </small>
           </>
         )}
       </Form>

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../api/models.dart';
 import '../../services.dart';
+import '../../util/collection.dart';
 import '../../util/format.dart';
 import '../../sms/operator_sms.dart';
 import '../../sms/sms_inbox.dart';
@@ -20,11 +21,13 @@ import 'payee_number.dart';
 
 /// « J'ai payé » : moyen de paiement, puis ID de transaction (mobile money) ou témoin (espèces).
 class DeclareScreen extends StatefulWidget {
-  const DeclareScreen({super.key, required this.group, required this.cycleNumber, required this.beneficiary});
+  const DeclareScreen({super.key, required this.group, required this.cycleNumber, required this.receiver});
 
   final Group group;
   final int cycleNumber;
-  final Member beneficiary;
+
+  /// Celui que l'on paie : le bénéficiaire du tour, ou le président s'il collecte.
+  final Member receiver;
 
   @override
   State<DeclareScreen> createState() => _DeclareScreenState();
@@ -36,6 +39,12 @@ class _DeclareScreenState extends State<DeclareScreen> {
   final _txReference = TextEditingController();
   String? _method;
   String? _witnessId;
+
+  /// Le président collecte : celui de ses numéros sur lequel on a payé.
+  String? _accountId;
+
+  bool get _collects => widget.group.presidentCollects;
+  List<CollectionAccount> get _accounts => widget.group.collectionAccounts;
 
   static const _methods = [
     ('mpesa', AppIcons.deviceMobile),
@@ -87,16 +96,21 @@ class _DeclareScreenState extends State<DeclareScreen> {
         (m) =>
             m.role == 'president' &&
             m.userId != Services.of(context).auth.userId &&
-            m.membershipId != widget.beneficiary.membershipId,
+            m.membershipId != widget.receiver.membershipId,
       )
       .firstOrNull;
 
   /// « Oui, c'est ça » : le SMS trouvé suffit, la déclaration part sans rien taper.
   Future<void> _useSms(FoundSms found) async {
+    final account = _collects ? accountPaid(_accounts, _accountId, found.method) : null;
+    if (_collects && account == null) {
+      return showInfo(context, t("Choisissez d'abord, plus bas, le numéro sur lequel vous avez payé."));
+    }
     setState(() {
       _sms = found.sms;
       _txReference.text = found.sms.txId!;
-      _method = found.method ?? 'other';
+      _accountId = account?.id;
+      _method = account?.operator ?? found.method ?? 'other';
     });
     await _submit();
   }
@@ -130,10 +144,11 @@ class _DeclareScreenState extends State<DeclareScreen> {
       offlineId: _offlineId,
       txReference: isCash ? null : _txReference.text.trim(),
       witnessMembershipId: isCash ? witness : null,
+      collectionAccountId: isCash ? null : _accountId,
       smsCheck: smsCheck,
     );
     if (!mounted) return;
-    showInfo(context, t('Paiement déclaré. {name} doit maintenant confirmer.', {'name': widget.beneficiary.fullName}));
+    showInfo(context, t('Paiement déclaré. {name} doit maintenant confirmer.', {'name': widget.receiver.fullName}));
     Navigator.pop(context);
   }
 
@@ -142,7 +157,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
     final g = widget.group;
     final myUserId = Services.of(context).auth.userId;
     final witnesses = g.members
-        .where((m) => m.userId != myUserId && m.membershipId != widget.beneficiary.membershipId)
+        .where((m) => m.userId != myUserId && m.membershipId != widget.receiver.membershipId)
         .toList();
 
     final president = _president(context);
@@ -171,14 +186,14 @@ class _DeclareScreenState extends State<DeclareScreen> {
           // On voit à qui l'on paie avant de déclarer
           Row(
             children: [
-              MemberAvatar(name: widget.beneficiary.fullName, photo: widget.beneficiary.photo, radius: 32),
+              MemberAvatar(name: widget.receiver.fullName, photo: widget.receiver.photo, radius: 32),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t('À {name}', {'name': widget.beneficiary.fullName}),
+                      t('À {name}', {'name': widget.receiver.fullName}),
                       style: TextStyle(fontSize: 15, color: Brand.muted),
                     ),
                     Text(
@@ -195,18 +210,35 @@ class _DeclareScreenState extends State<DeclareScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          PayeeNumber(widget.beneficiary.phone),
-          SentSms(
-            amountMinor: g.contributionAmountMinor,
-            currency: g.currency,
-            to: widget.beneficiary.fullName,
-            toPhone: widget.beneficiary.phone,
-            onYes: _useSms,
-          ),
+          if (_collects)
+            PresidentNumbers(_accounts)
+          else if (widget.receiver.phone case final phone?)
+            PayeeNumber(phone),
+          // Aucun numéro valable : rien à retrouver dans un SMS
+          if (!_collects || _accounts.isNotEmpty)
+            SentSms(
+              amountMinor: g.contributionAmountMinor,
+              currency: g.currency,
+              to: widget.receiver.fullName,
+              toPhone: _collects ? (_accounts.length == 1 ? _accounts.single.phone : null) : widget.receiver.phone,
+              onYes: _useSms,
+            ),
           const SizedBox(height: 16),
-          Text(t('Comment avez-vous payé ?'), style: Theme.of(context).textTheme.titleMedium),
+          Text(_collects && _accounts.isNotEmpty ? t('Sur quel numéro avez-vous payé ?') : t('Comment avez-vous payé ?'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final (method, icon) in _methods)
+          if (_collects)
+            for (final a in _accounts)
+              _MethodTile(
+                key: Key('account_${a.id}'),
+                icon: AppIcons.deviceMobile,
+                label: '${methodLabels[a.operator] ?? a.operator}\n${a.phone}',
+                selected: _accountId == a.id && _method != 'cash',
+                onTap: () => setState(() {
+                  _accountId = a.id;
+                  _method = a.operator;
+                }),
+              ),
+          for (final (method, icon) in _collects ? _methods.where((m) => m.$1 == 'cash') : _methods)
             _MethodTile(
               key: Key('method_$method'),
               icon: icon,
@@ -242,7 +274,9 @@ class _DeclareScreenState extends State<DeclareScreen> {
           if (_method == 'cash') ...[
             Text(
               president == null
-                  ? t('Un autre membre doit avoir vu la remise. Il confirmera, en plus du bénéficiaire.')
+                  ? _collects
+                        ? t('Un autre membre doit avoir vu la remise. Il confirmera, en plus du président.')
+                        : t('Un autre membre doit avoir vu la remise. Il confirmera, en plus du bénéficiaire.')
                   : t("En espèces, payez chez le président. Vous ou lui marquez le paiement ; il suffit d'une fois."),
             ),
             const SizedBox(height: 8),
@@ -255,7 +289,7 @@ class _DeclareScreenState extends State<DeclareScreen> {
                 color: Brand.green,
                 track: Brand.mint,
                 highlighted: true,
-                details: [t('Président'), president.phone],
+                details: [t('Président'), ?president.phone],
               )
             else ...[
               Text(t('Touchez la personne qui a vu :'), style: const TextStyle(fontWeight: FontWeight.w600)),

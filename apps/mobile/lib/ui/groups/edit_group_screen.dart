@@ -9,6 +9,7 @@ import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
 import 'frequency_picker.dart';
+import 'payout_picker.dart';
 import 'president_fee_picker.dart';
 
 /// Le président change les règles avant le démarrage : nom, montant, tous les combien, date du
@@ -29,6 +30,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
   late String _frequency = widget.group.frequency;
   late DateTime _startDate = DateTime.parse(widget.group.startDate);
   late int _presidentFeeBps = widget.group.presidentFeeBps;
+  late final _payout = PayoutDraft(mode: widget.group.payoutMode, accounts: widget.group.collectionAccounts);
   String? _nameError, _amountError, _maxError;
 
   /// Montant déjà enregistré, sous la forme qu'on retape : « 20000 », « 20,50 ».
@@ -46,6 +48,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     _name.dispose();
     _amount.dispose();
     _max.dispose();
+    _payout.dispose();
     super.dispose();
   }
 
@@ -66,7 +69,9 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     final amount = parseAmount(_amount.text, g.currency);
     final max = int.tryParse(_max.text.trim());
     final minPeople = g.members.length < 2 ? 2 : g.members.length;
+    var payoutOk = true;
     setState(() {
+      payoutOk = _payout.validate();
       _nameError = _name.text.trim().length < 2 ? t('Donnez un nom à la tontine.') : null;
       _amountError = amount == null || amount <= 0
           ? t('Entrez un montant en chiffres, par exemple {example}.', {'example': g.currency == 'USD' ? '20' : '20000'})
@@ -75,7 +80,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
           ? t('Entre {min} et 100 personnes.', {'min': minPeople})
           : null;
     });
-    if (_nameError != null || _amountError != null || _maxError != null) return;
+    if (_nameError != null || _amountError != null || _maxError != null || !payoutOk) return;
 
     final signed = g.terms?.signedBy.isNotEmpty ?? false;
     if (signed) {
@@ -101,6 +106,8 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
       startDate: _startIso,
       maxMembers: max,
       presidentFeeBps: _presidentFeeBps,
+      payoutMode: _payout.mode,
+      collectionAccounts: _payout.accounts,
       // Le jour de paie n'existe que pour une tontine mensuelle
       removePayday: g.payday != null && _frequency != 'monthly',
     );
@@ -174,6 +181,8 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
             decoration: InputDecoration(labelText: t('Combien de personnes ?'), errorText: _maxError),
           ),
+          const SizedBox(height: 24),
+          PayoutPicker(draft: _payout),
           const SizedBox(height: 24),
           BusyButton(label: t('Enregistrer'), icon: AppIcons.check, onPressed: _save),
         ],

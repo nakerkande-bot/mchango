@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 3002",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/audit.test.ts test/i18n.test.ts test/invitations.test.ts test/sms.test.ts"
+    "test": "node --test test/audit.test.ts test/collection.test.ts test/i18n.test.ts test/invitations.test.ts test/sms.test.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

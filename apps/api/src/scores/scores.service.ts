@@ -71,7 +71,7 @@ async function countPayments(q: Queryable, by: 'tontines' | 'users', ids: string
                           WHERE r.cycle_id = c.id AND r.payer_membership_id = m.id AND r.status = 'rejected')), 0)::int AS rejected
      FROM (${scope}) s
      JOIN memberships m ON m.id = s.id AND m.status = 'active'
-     JOIN cycles c ON c.group_id = m.group_id AND c.beneficiary_membership_id <> m.id AND c.status <> 'cancelled'
+     JOIN cycles c ON c.group_id = m.group_id AND owes_contribution(m, c) AND c.status <> 'cancelled'
      -- Au plus une déclaration non rejetée par payeur et par tour (uq_contrib_active_per_payer)
      LEFT JOIN contributions k ON k.cycle_id = c.id AND k.payer_membership_id = m.id AND k.status <> 'rejected'
      WHERE c.due_date >= ${TODAY_DRC_SQL} - interval '24 months'

@@ -56,7 +56,8 @@ class TurnSummary extends StatelessWidget {
         ),
         if (!cancelled)
           Text(
-            formatAmount(group.contributionAmountMinor * total, group.currency),
+            // Le président qui collecte ajoute sa part à la remise : il ne se paie pas lui-même
+            formatAmount(cycle.remittance?.amountMinor ?? group.contributionAmountMinor * total, group.currency),
             style: const TextStyle(fontSize: 19, height: 1.4, fontWeight: FontWeight.w700, color: Brand.green),
           ),
         if (cycle.status != 'open') ...[

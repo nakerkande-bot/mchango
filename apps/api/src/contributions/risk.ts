@@ -93,6 +93,8 @@ export async function assessContribution(
                     JOIN memberships m ON m.id = o.payer_membership_id
                     WHERE m.user_id = (SELECT user_id FROM me) AND o.id <> $1
                       AND d.status IN ('open', 'resolved_rejected')
+                      -- Un payeur qui signale le silence du président n'est pas mis en cause
+                      AND d.opened_by <> o.payer_membership_id
                       AND d.opened_at > now() - interval '90 days') AS disputed,
             (SELECT count(*)::int FROM contributions o JOIN memberships m ON m.id = o.payer_membership_id
              WHERE m.user_id = (SELECT user_id FROM me) AND o.declared_at > now() - interval '30 minutes') AS burst,

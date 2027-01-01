@@ -26,7 +26,8 @@ export function TurnSummary({ group, cycle: c }: { group: Group; cycle: CycleDet
     );
   const title = tr("Tour {1} · reçoit le {2}", c.cycleNumber, shortDay(c.dueDate));
   const name = c.myMembershipId === c.beneficiaryMembershipId ? tr("Vous recevez ce tour") : (receiver?.fullName ?? "");
-  const sum = amount(group.contributionAmountMinor * total, group.currency);
+  // Le président qui collecte ajoute sa part à la remise : il ne se paie pas lui-même
+  const sum = amount(c.remittance?.amountMinor ?? group.contributionAmountMinor * total, group.currency);
   const counts = hidden || !total ? null : tr("Payé : {1} · À vérifier : {2} · En attente : {3}", paid, check, wait);
   const look = CYCLE_LOOK[c.status];
   // Au-delà de 12 personnes, une barre par état : des segments trop fins ne se voient plus

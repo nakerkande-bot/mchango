@@ -18,7 +18,10 @@ import { CarnetService } from './carnet.service.js';
 import { CyclesService } from './cycles.service.js';
 import { ReceiptsService } from './receipts.service.js';
 import { ContributionsService } from './contributions.service.js';
+import { PaymentReportsService } from './payment-reports.service.js';
 import { PresidentFeesService } from './president-fees.service.js';
+import { RemittanceReceiptsService } from './remittance-receipts.service.js';
+import { RemittancesService } from './remittances.service.js';
 
 const Declare = z.object({
   method: z.enum(['mpesa', 'airtel', 'orange', 'cash', 'other']),
@@ -26,6 +29,7 @@ const Declare = z.object({
   amountMinor: z.number().int().positive(),
   witnessMembershipId: z.uuid().optional(),
   payerMembershipId: z.uuid().optional(),
+  collectionAccountId: z.uuid().optional(),
   offlineId: z.uuid(),
   smsCheck: z
     .object({
@@ -43,13 +47,17 @@ const Decide = z.object({
   receivedTxReference: z.string().max(40).optional(),
 });
 
-const DeclareFee = z.object({
+/** Part du président, ou remise au bénéficiaire : le montant vient du règlement, pas de l'app. */
+const DeclareFixed = z.object({
   method: z.enum(['mpesa', 'airtel', 'orange', 'cash', 'other']),
   txReference: z.string().max(40).optional(),
   offlineId: z.uuid(),
 });
 
-const DecideFee = z.object({
+const Report = z.object({ note: z.string().trim().min(1, 'Expliquez le problème.').max(500) });
+
+/** Réponse à la part du président, ou à une remise. */
+const DecideFixed = z.object({
   decision: z.enum(['confirm', 'dispute']),
   note: z.string().max(500).optional(),
 });
@@ -66,7 +74,40 @@ export class ContributionsController {
     private readonly carnets: CarnetService,
     private readonly presidentFees: PresidentFeesService,
     private readonly approvals: ApprovalsService,
+    private readonly remittances: RemittancesService,
+    private readonly remittanceReceipts: RemittanceReceiptsService,
+    private readonly reports: PaymentReportsService,
   ) {}
+
+  /** Le président qui collecte déclare avoir remis la somme (spec/president-collecteur.md). */
+  @Post('groups/:id/cycles/:number/remittance')
+  declareRemittance(
+    @CurrentAuth() auth: AccessTokenClaims,
+    @Param('id', ParseUUIDPipe) groupId: string,
+    @Param('number', ParseIntPipe) cycleNumber: number,
+    @Body() body: unknown,
+  ) {
+    return this.remittances.declare(actorOf(auth), groupId, cycleNumber, parseBody(DeclareFixed, body));
+  }
+
+  /** Le bénéficiaire confirme avoir reçu la somme, ou conteste. */
+  @Post('remittances/:id/decisions')
+  @HttpCode(200)
+  decideRemittance(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return this.remittances.decide(actorOf(auth), id, parseBody(DecideFixed, body));
+  }
+
+  @Get('remittances/:id/receipt')
+  remittanceReceipt(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string) {
+    return this.remittanceReceipts.receipt(auth.sub, id);
+  }
+
+  /** Le président ne répond pas depuis 48 h : le payeur signale son paiement. */
+  @Post('contributions/:id/report')
+  @HttpCode(200)
+  report(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return this.reports.report(actorOf(auth), id, parseBody(Report, body).note);
+  }
 
   /** Le bénéficiaire déclare avoir payé la part du président (spec/president-fee.md). */
   @Post('groups/:id/cycles/:number/president-fee')
@@ -76,14 +117,14 @@ export class ContributionsController {
     @Param('number', ParseIntPipe) cycleNumber: number,
     @Body() body: unknown,
   ) {
-    return this.presidentFees.declare(actorOf(auth), groupId, cycleNumber, parseBody(DeclareFee, body));
+    return this.presidentFees.declare(actorOf(auth), groupId, cycleNumber, parseBody(DeclareFixed, body));
   }
 
   /** Le président confirme avoir reçu sa part, ou signale un problème. */
   @Post('president-fees/:id/decisions')
   @HttpCode(200)
   decideFee(@CurrentAuth() auth: AccessTokenClaims, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
-    return this.presidentFees.decide(actorOf(auth), id, parseBody(DecideFee, body));
+    return this.presidentFees.decide(actorOf(auth), id, parseBody(DecideFixed, body));
   }
 
   @Get('me/carnet')

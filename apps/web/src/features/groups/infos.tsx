@@ -10,9 +10,10 @@ import { Swaps } from "@/features/swaps/swaps";
 import { Icon } from "@/components/icons";
 import { useLoad } from "@/components/ui-extra";
 import { DeleteGroup } from "./manage";
+import { PresidentAccounts } from "./replacement";
 
 /** Onglet « Infos » : les règles de la tontine, et ce que j'y fais de temps en temps. */
-export function Infos({ group: g }: { group: Group }) {
+export function Infos({ group: g, reload }: { group: Group; reload: () => Promise<void> }) {
   return (
     <>
       <p>
@@ -30,6 +31,12 @@ export function Infos({ group: g }: { group: Group }) {
       </dl>
       {g.payday && <p>{tr("Jour de paie : {1}", paydayLabel(g.payday, g.paydayShift))}</p>}
       <p>{tr("Part du président : {1}", g.presidentFeeBps ? tr("{1} de la mise", percent(g.presidentFeeBps)) : tr("aucune"))}</p>
+      {g.payoutMode === "president" && (
+        <>
+          <p>{tr("Chaque membre paie le président, qui remet la somme au bénéficiaire du tour.")}</p>
+          <PresidentAccounts group={g} changed={reload} />
+        </>
+      )}
       <div className="settings">
         <a className="link" href={`#h/${g.id}`}>
           <Icon name="history" />

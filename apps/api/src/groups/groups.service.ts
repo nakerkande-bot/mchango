@@ -17,9 +17,11 @@ import { photoUrlSql } from '../common/photo-url.js';
 import { requirePhoto } from '../profile/photos.service.js';
 import { generateInviteCode, inviteCodeHash, normalizeInviteCode } from './invite-code.js';
 import { admitMember } from './admission.js';
+import { accountsToWrite, activeAccounts, collectionView, maskedAccounts, writeAccounts, type CollectionAccountInput } from './collection-accounts.js';
 import { deletionBlocker } from './deletion.service.js';
 import { activeMembership } from './membership.js';
 import { dueDateSql } from './due-date.js';
+import { visiblePhones } from './phone-visibility.js';
 import { termsState } from './terms.js';
 
 /** Essais de code d'invitation par utilisateur et par heure (contre le devinage). */
@@ -39,6 +41,9 @@ export interface CreateGroupInput {
   paydayShift?: 'before' | 'after' | null;
   /** Part du président, en points de base (100 = 1 %), de 0 à 1000. */
   presidentFeeBps?: number;
+  /** Qui reçoit les paiements : le bénéficiaire du tour, ou le président sur ses numéros. */
+  payoutMode: 'direct_to_beneficiary' | 'president';
+  collectionAccounts?: CollectionAccountInput[];
 }
 
 export interface GroupRow {
@@ -103,12 +108,13 @@ export class GroupsService {
 
   /** Crée le groupe (brouillon) ; son créateur en devient le président. */
   async create(actor: Actor & { id: string }, input: CreateGroupInput) {
+    const accounts = accountsToWrite(input.payoutMode, input.collectionAccounts, false);
     return this.db.transaction(actor, async (q) => {
       await requirePhoto(q, actor.id);
       const { rows } = await q.query<GroupRow>(
         `INSERT INTO groups AS g (name, type, category, currency, contribution_amount_minor, frequency,
-                                  start_date, max_members, created_by, payday, payday_shift, president_fee_bps)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                                  start_date, max_members, created_by, payday, payday_shift, president_fee_bps, payout_mode)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING ${GROUP_COLUMNS}`,
         [
           input.name,
@@ -123,6 +129,7 @@ export class GroupsService {
           input.payday ?? null,
           input.payday == null ? null : (input.paydayShift ?? 'before'),
           input.presidentFeeBps ?? 0,
+          input.payoutMode,
         ],
       );
       await q.query(
@@ -130,7 +137,13 @@ export class GroupsService {
          VALUES ($1, $2, 'president', 'active', now())`,
         [rows[0].id, actor.id],
       );
-      return { ...toGroup(rows[0]), myRole: 'president', memberCount: 1 };
+      if (accounts) await writeAccounts(q, rows[0].id, accounts);
+      return {
+        ...toGroup(rows[0]),
+        collectionAccounts: await activeAccounts(q, rows[0].id),
+        myRole: 'president',
+        memberCount: 1,
+      };
     });
   }
 
@@ -149,8 +162,9 @@ export class GroupsService {
 
   /** Détail d'un groupe, réservé à ses membres actifs (404 sinon : ne révèle pas son existence). */
   async getForMember(userId: string, groupId: string) {
-    const role = await this.activeRole(this.db, userId, groupId);
-    if (!role) throw new NotFoundException('Groupe introuvable.');
+    const me = await activeMembership(this.db, userId, groupId);
+    if (!me) throw new NotFoundException('Groupe introuvable.');
+    const { role } = me;
     const group = await this.db.query<GroupRow>(
       `SELECT ${GROUP_COLUMNS} FROM groups g WHERE g.id = $1`,
       [groupId],
@@ -182,6 +196,7 @@ export class GroupsService {
        WHERE n.previous_group_id = $1`,
       [groupId, userId],
     );
+    const phoneOf = await visiblePhones(this.db, groupId, g.payoutMode, me);
     const relaunched = await this.db.query('SELECT 1 FROM groups WHERE previous_group_id = $1', [groupId]);
     return {
       ...g,
@@ -192,12 +207,14 @@ export class GroupsService {
       memberCount: members.rowCount,
       // Signatures du règlement (avant le démarrage seulement : ensuite il est figé)
       terms: g.status === 'draft' ? await termsState(this.db, groupId) : null,
-      // Les numéros ne sont visibles que des membres du même groupe
+      // Numéros où payer, quand le président collecte (vides en paiement direct)
+      ...(await collectionView(this.db, groupId, me.id)),
+      // Les numéros ne sont visibles que des membres du même groupe ; null : caché à cette personne
       members: members.rows.map((m) => ({
         membershipId: m.membership_id,
         userId: m.user_id,
         fullName: m.full_name,
-        phone: m.phone,
+        phone: phoneOf(m.membership_id, m.phone),
         role: m.role,
         turnOrder: m.turn_order,
         joinedAt: m.joined_at.toISOString(),
@@ -304,6 +321,7 @@ export class GroupsService {
       contributionAmountMinor: g.contributionAmountMinor,
       frequency: g.frequency,
       payoutMode: g.payoutMode,
+      ...(g.payoutMode === 'president' ? { collectionAccounts: await maskedAccounts(this.db, g.id) } : {}),
       startDate: g.startDate,
       payday: g.payday,
       paydayShift: g.paydayShift,

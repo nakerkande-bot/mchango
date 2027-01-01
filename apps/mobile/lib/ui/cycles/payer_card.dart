@@ -37,19 +37,24 @@ class PayerCard extends StatelessWidget {
     final me = cycle.myMembershipId;
     final open = p.status == 'declared' || p.status == 'disputed';
     final canConfirm =
-        cycle.iAmBeneficiary && cycle.status != 'upcoming' && open && c != null && !p.hasDecision(me, 'confirm');
+        cycle.canConfirmPayments && open && c != null && !p.hasDecision(me, 'confirm');
     final canWitness =
         c != null && c.method == 'cash' && c.witnessMembershipId == me && open && !p.hasDecision(me, 'witness');
     final canValidate = c != null && group.isPresident && p.awaitingPresident;
     final canDispute =
         p.status == 'declared' &&
-        // Après « J'ai reçu », le bénéficiaire ne conteste plus
-        ((cycle.iAmBeneficiary && !p.hasDecision(me, 'confirm')) || c?.witnessMembershipId == me || canValidate);
+        // Après « J'ai reçu », on ne conteste plus
+        ((cycle.iReceivePayments && !p.hasDecision(me, 'confirm')) || c?.witnessMembershipId == me || canValidate);
 
     final payer = group.member(p.membershipId);
     // Espèces payées chez le président : lui aussi peut marquer, sauf quand c'est lui qui reçoit
-    final canMark = group.isPresident && !cycle.iAmBeneficiary && payer != null && p.membershipId != me &&
+    final canMark = group.isPresident && !cycle.iReceivePayments && payer != null && p.membershipId != me &&
         (cycle.status == 'open' || cycle.status == 'upcoming') && (p.status == 'expected' || p.status == 'late');
+
+    // Le président qui collecte ne répond pas depuis 48 h : le payeur le signale au groupe
+    final canReport =
+        group.presidentCollects && p.membershipId == me && c != null && c.canReport &&
+        !p.hasDecision(cycle.receiverMembershipId, 'confirm');
 
     final details = <String>[
       if (c != null) methodLabels[c.method] ?? c.method,
@@ -89,11 +94,20 @@ class PayerCard extends StatelessWidget {
             group: group,
             cycleNumber: cycle.cycleNumber,
             payer: payer,
-            beneficiaryName: group.member(cycle.beneficiaryMembershipId)?.fullName ?? '',
+            beneficiaryName: group.member(cycle.receiverMembershipId)?.fullName ?? '',
             onMarked: onMarked,
           ),
         if (canConfirm && c.txReference != null)
           ReceivedSms(txReference: c.txReference!, amountMinor: c.amountMinor, currency: group.currency),
+        if (canReport) ...[
+          Text(t("Le président n'a pas répondu depuis plus de 48 heures.")),
+          OutlinedButton.icon(
+            key: const Key('report_payment'),
+            icon: const Icon(AppIcons.warningOctagon),
+            label: Text(t('Il y a un problème')),
+            onPressed: () => onDecide(c, 'report'),
+          ),
+        ],
         if (canConfirm || canWitness || canValidate || canDispute)
           Wrap(
             spacing: 8,

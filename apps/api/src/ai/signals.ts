@@ -101,8 +101,8 @@ export async function groupDataset(q: Queryable, groupId: string): Promise<{ dat
      WHERE k.group_id = $1 ORDER BY c.cycle_number, k.declared_at`,
     [groupId],
   );
-  const disputes = await q.query<{ cycle_number: number; opened_by: string; payer: string; status: string; reason: string }>(
-    `SELECT c.cycle_number, d.opened_by, k.payer_membership_id AS payer, d.status, d.reason
+  const disputes = await q.query<{ cycle_number: number; opened_by: string; payer: string; receiver: string; status: string; reason: string }>(
+    `SELECT c.cycle_number, d.opened_by, k.payer_membership_id AS payer, k.receiver_membership_id AS receiver, d.status, d.reason
      FROM disputes d JOIN contributions k ON k.id = d.contribution_id JOIN cycles c ON c.id = k.cycle_id
      WHERE k.group_id = $1 ORDER BY d.opened_at`,
     [groupId],
@@ -147,7 +147,8 @@ export async function groupDataset(q: Queryable, groupId: string): Promise<{ dat
       disputes: disputes.rows.map((d) => ({
         cycle: d.cycle_number,
         openedBy: of(d.opened_by)!,
-        against: of(d.payer)!,
+        // Signalement d'un payeur sans réponse : il vise le président, pas celui qui signale
+        against: of(d.opened_by === d.payer ? d.receiver : d.payer)!,
         status: d.status,
         reason: scrub(d.reason, nameToCode),
       })),

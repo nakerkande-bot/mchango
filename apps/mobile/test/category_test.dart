@@ -35,13 +35,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Les trois questions qui suivent la première.
+  /// Les quatre questions qui suivent la première.
   Future<void> finish(WidgetTester tester) async {
     await next(tester);
-    expect(find.text('2 sur 4'), findsOneWidget);
+    expect(find.text('2 sur 5'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('group_amount')), '20000');
     await next(tester);
     await next(tester);
+    await next(tester); // à qui va l'argent : paiement direct d'office
     await tester.tap(find.text('Créer la tontine'));
     await tester.pumpAndSettle();
   }
@@ -76,7 +77,7 @@ void main() {
     final backend = await openCreateScreen(tester);
     await next(tester);
     expect(find.text('Donnez un nom à la tontine.'), findsOneWidget);
-    expect(find.text('1 sur 4'), findsOneWidget);
+    expect(find.text('1 sur 5'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('group_name')), 'Kwetu');
     await next(tester);
     await next(tester);
@@ -93,7 +94,7 @@ void main() {
     expect(find.textContaining('180 000 FC'), findsOneWidget, reason: '10 membres : 9 cotisations');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('2 sur 4'), findsOneWidget);
+    expect(find.text('2 sur 5'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(const Key('group_amount'))).controller!.text, '20 000');
   });
 }

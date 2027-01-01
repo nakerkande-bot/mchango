@@ -115,7 +115,7 @@ export function Home(props: { name: string; userId: string; lock: () => void; si
       ) : kind === "feedback" ? (
         <Feedback />
       ) : kind === "r" ? (
-        <ReceiptScreen key={route} id={id} />
+        <ReceiptScreen key={route} id={id} remittance={number === "remise"} />
       ) : kind === "h" ? (
         <HistoryScreen key={route} groupId={id} />
       ) : kind === "n" ? (

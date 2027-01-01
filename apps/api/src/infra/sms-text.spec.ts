@@ -41,7 +41,7 @@ describe('texte du rappel', () => {
     amountMinor: 20000,
     currency: 'CDF',
     beneficiaryName: 'Mama Furaha',
-    beneficiaryPhone: '+243991234567',
+    phones: ['+243991234567'],
     dueDate: '2026-11-02',
     dueToday: false,
   };
@@ -65,6 +65,18 @@ describe('texte du rappel', () => {
     );
     expect(reminderMessage({ ...base, dueToday: true }, 'ln')).toContain('Futa 20 000 FC na Mama Furaha (+243991234567) lelo');
     expect(reminderMessage(base, 'en')).toContain('Pay 20 000 FC to Mama Furaha (+243991234567) by 02/11/2026');
+  });
+
+  it('le président collecte : ses deux numéros ; aucun numéro en service : le nom seul', () => {
+    const both = { ...base, phones: ['+243991234567', '+243981234567'] };
+    expect(reminderMessage(both)).toContain('(+243991234567/+243981234567)');
+    expect(reminderMessage({ ...base, phones: [] })).toContain('à Mama Furaha d\'ici');
+  });
+
+  it.each(LANGUAGES)("deux numéros : toujours un seul SMS (%s)", (lang) => {
+    const m = reminderMessage({ ...base, phones: ['+243991234567', '+243981234567'], groupName: 'Coopérative des maraîchères de Kenya', beneficiaryName: 'Françoise Kabwe Ngoyi', cycleNumber: 12, amountMinor: 1_500_000 }, lang);
+    expect(isGsm7(m)).toBe(true);
+    expect(smsSegments(m)).toBe(1);
   });
 
   it.each(LANGUAGES)("un seul SMS GSM-7 même avec des noms longs et accentués (%s)", (lang) => {

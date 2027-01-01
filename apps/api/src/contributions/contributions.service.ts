@@ -8,7 +8,9 @@ import {
 import { appendAudit, Db, isUniqueViolation, type Queryable, type Actor } from '../infra/database.js';
 import { activeMembership, requireMember, TODAY_DRC_SQL } from '../groups/membership.js';
 import { cashWitness, payerMarkedByPresident } from './cash.js';
+import { collectionAccountFor } from './collection-payment.js';
 import { toContribution, CONTRIBUTION_COLUMNS, type ContributionRow, type PayMethod } from './contribution.js';
+import { closeCycleIfComplete } from './cycle-closing.js';
 import { findCycle } from './cycle-lookup.js';
 import { normalizeTxReference } from './tx-reference.js';
 import { assessContribution, type RiskLevel, type SmsCheck } from './risk.js';
@@ -22,6 +24,8 @@ export interface DeclareInput {
   witnessMembershipId?: string;
   /** Le président marque les espèces payées chez lui par ce membre. Absent : je déclare mon paiement. */
   payerMembershipId?: string;
+  /** Le président collecte : le numéro sur lequel j'ai payé (Mobile Money). */
+  collectionAccountId?: string;
   /** Identifiant généré par l'app : renvoyer la même déclaration (hors ligne, réseau coupé) ne crée pas de doublon. */
   offlineId: string;
   /** Ce que l'app a constaté sur le SMS collé (couche 1) ; sert au score de risque. */
@@ -49,15 +53,15 @@ export class RiskCheckRequired extends ConflictException {
 export class ContributionsService {
   constructor(private readonly db: Db) {}
 
-  /** Le payeur déclare avoir payé le bénéficiaire du tour, ou le président marque des espèces payées chez lui. */
+  /** Le payeur déclare avoir payé le bénéficiaire du tour (ou le président, s'il collecte), ou le président marque des espèces payées chez lui. */
   async declare(actor: UserActor, groupId: string, cycleNumber: number, input: DeclareInput) {
     const result = await this.db
       .transaction(actor, async (q) => {
         // Verrou partagé : l'équipe ne retire pas un participant pendant qu'un paiement se déclare
         await q.query('SELECT 1 FROM groups WHERE id = $1 FOR SHARE', [groupId]);
         const me = await requireMember(q, actor.id, groupId);
-        const group = await q.query<{ status: string; amount: string; currency: string }>(
-          `SELECT status, contribution_amount_minor AS amount, currency FROM groups WHERE id = $1`,
+        const group = await q.query<{ status: string; amount: string; currency: string; payout_mode: string }>(
+          `SELECT status, contribution_amount_minor AS amount, currency, payout_mode FROM groups WHERE id = $1`,
           [groupId],
         );
         if (group.rows[0].status !== 'active') {
@@ -74,7 +78,7 @@ export class ContributionsService {
 
         const forOther = input.payerMembershipId !== undefined && input.payerMembershipId.toLowerCase() !== me.id;
         const payer = forOther
-          ? await payerMarkedByPresident(q, groupId, me, input.payerMembershipId!.toLowerCase(), cycle.beneficiary_membership_id, input.method)
+          ? await payerMarkedByPresident(q, groupId, me, input.payerMembershipId!.toLowerCase(), cycle.beneficiary_membership_id, cycle.receiver_membership_id, input.method)
           : me;
 
         // Renvoi de la même déclaration (réseau coupé, nouvel essai) : on rend l'existante
@@ -92,16 +96,20 @@ export class ContributionsService {
         if (payer.id === cycle.beneficiary_membership_id) {
           throw new BadRequestException('Vous êtes le bénéficiaire de ce tour : vous ne cotisez pas pour vous-même.');
         }
+        if (payer.id === cycle.receiver_membership_id) {
+          throw new BadRequestException('Vous collectez : votre part est comprise dans la somme que vous remettez.');
+        }
         if (input.amountMinor !== Number(group.rows[0].amount)) {
           throw new BadRequestException(
             `Le montant doit être celui du groupe : ${group.rows[0].amount} (${group.rows[0].currency}, unités mineures).`,
           );
         }
 
+        const accountId = await collectionAccountFor(q, groupId, group.rows[0].payout_mode, input.method, input.collectionAccountId);
         let txReference: string | null = null;
         let witness: string | null = null;
         if (input.method === 'cash') {
-          witness = await cashWitness(q, groupId, payer.id, cycle.beneficiary_membership_id, input.witnessMembershipId);
+          witness = await cashWitness(q, groupId, payer.id, cycle.receiver_membership_id, input.witnessMembershipId);
         } else {
           if (input.witnessMembershipId) {
             throw new BadRequestException('Le témoin ne concerne que les paiements en espèces.');
@@ -117,20 +125,21 @@ export class ContributionsService {
         const inserted = await q.query<ContributionRow>(
           `INSERT INTO contributions (cycle_id, group_id, payer_membership_id, receiver_membership_id,
                                       witness_membership_id, amount_minor, method, tx_reference,
-                                      is_late, offline_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date < ${TODAY_DRC_SQL}, $10)
+                                      is_late, offline_id, collection_account_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date < ${TODAY_DRC_SQL}, $10, $11)
            RETURNING ${CONTRIBUTION_COLUMNS}`,
           [
             cycle.id,
             groupId,
             payer.id,
-            cycle.beneficiary_membership_id,
+            cycle.receiver_membership_id,
             witness,
             input.amountMinor,
             input.method,
             txReference,
             cycle.due_date,
             input.offlineId,
+            accountId,
           ],
         );
         await assessContribution(q, { ...inserted.rows[0], due_date: cycle.due_date }, input.smsCheck);
@@ -159,7 +168,7 @@ export class ContributionsService {
 
   /**
    * Réponse à une déclaration :
-   *   confirm : le bénéficiaire a bien reçu ;
+   *   confirm : le bénéficiaire (ou le président, s'il collecte) a bien reçu ;
    *   witness : le témoin a vu la remise en espèces ;
    *   validate : le président valide, après le bénéficiaire ;
    *   dispute : contestation (motif obligatoire), par tout membre autre que le payeur.
@@ -192,7 +201,11 @@ export class ContributionsService {
           throw new ConflictException(`Cette cotisation est déjà ${c.status === 'confirmed' ? 'confirmée' : 'rejetée'}.`);
         }
         if (input.decision === 'confirm' && me.id !== c.receiver_membership_id) {
-          throw new ForbiddenException('Seul le bénéficiaire du tour confirme avoir reçu le paiement.');
+          throw new ForbiddenException(
+            c.receiver_membership_id === (await this.beneficiaryOf(q, c))
+              ? 'Seul le bénéficiaire du tour confirme avoir reçu le paiement.'
+              : 'Seul le président confirme avoir reçu ce paiement.',
+          );
         }
         if (input.decision === 'confirm') {
           await this.requireStarted(q, c);
@@ -248,7 +261,7 @@ export class ContributionsService {
           [c.id, status],
         );
       }
-      const cycleStatus = status === 'confirmed' ? await this.closeCycleIfComplete(q, c.cycle_id) : null;
+      const cycleStatus = status === 'confirmed' ? await closeCycleIfComplete(q, c.cycle_id) : null;
       return { ...toContribution({ ...c, status }), cycleStatus };
     });
   }
@@ -287,10 +300,18 @@ export class ContributionsService {
     });
   }
 
-  /** Un tour se confirme quand il a commencé : sinon il finirait avant le précédent. Payer en avance reste permis. */
+  private async beneficiaryOf(q: Queryable, c: ContributionRow) {
+    const { rows } = await q.query<{ id: string }>('SELECT beneficiary_membership_id AS id FROM cycles WHERE id = $1', [c.cycle_id]);
+    return rows[0].id;
+  }
+
+  /**
+   * Un tour se confirme quand il a commencé : sinon il finirait avant le précédent. Payer en avance reste permis.
+   * Le président qui collecte confirme dès qu'il reçoit : c'est la remise qui attend le début du tour.
+   */
   private async requireStarted(q: Queryable, c: ContributionRow) {
     const { rows } = await q.query<{ status: string }>('SELECT status FROM cycles WHERE id = $1', [c.cycle_id]);
-    if (rows[0].status === 'upcoming') {
+    if (rows[0].status === 'upcoming' && c.receiver_membership_id === (await this.beneficiaryOf(q, c))) {
       throw new ConflictException("Ce tour n'a pas encore commencé : le tour précédent doit d'abord être terminé.");
     }
   }
@@ -313,39 +334,5 @@ export class ContributionsService {
   private async hasRequiredConfirmations(q: Queryable, c: ContributionRow): Promise<boolean> {
     const a = await this.answers(q, c);
     return a.received && (c.method !== 'cash' || a.witnessed) && (!a.needsPresident || a.validated);
-  }
-
-  /** Tous les membres ont payé : le tour est clos, le suivant s'ouvre ; après le dernier, le groupe est terminé. */
-  private async closeCycleIfComplete(q: Queryable, cycleId: string): Promise<string> {
-    const { rows } = await q.query<{ group_id: string; done: boolean }>(
-      `SELECT c.group_id,
-              (SELECT count(*) FROM contributions k WHERE k.cycle_id = c.id AND k.status = 'confirmed')
-                >= (SELECT count(*) - 1 FROM memberships m
-                    WHERE m.group_id = c.group_id AND m.status = 'active') AS done
-       FROM cycles c WHERE c.id = $1 FOR UPDATE`,
-      [cycleId],
-    );
-    const cycle = rows[0];
-    if (!cycle.done) return 'open';
-    await q.query(`UPDATE cycles SET status = 'completed' WHERE id = $1`, [cycleId]);
-    const next = await q.query(
-      `UPDATE cycles SET status = 'open'
-       WHERE group_id = $1 AND status = 'upcoming' AND cycle_number =
-             -- Le premier tour à venir : ceux annulés (participant retiré) ou déjà terminés sont sautés
-             (SELECT min(cycle_number) FROM cycles WHERE group_id = $1 AND status = 'upcoming')
-         -- Un seul tour en cours à la fois
-         AND NOT EXISTS (SELECT 1 FROM cycles WHERE group_id = $1 AND status = 'open')`,
-      [cycle.group_id],
-    );
-    if (next.rowCount === 0) {
-      const remaining = await q.query(
-        `SELECT 1 FROM cycles WHERE group_id = $1 AND status NOT IN ('completed', 'cancelled')`,
-        [cycle.group_id],
-      );
-      if (remaining.rowCount === 0) {
-        await q.query(`UPDATE groups SET status = 'closed' WHERE id = $1`, [cycle.group_id]);
-      }
-    }
-    return 'completed';
   }
 }

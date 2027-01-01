@@ -7,6 +7,7 @@ import '../../util/format.dart';
 import '../app_icons.dart';
 import '../common.dart';
 import '../theme.dart';
+import 'collection_numbers.dart';
 
 /// « Règlement à signer » : ce qui engage chaque membre, qui a signé, et le bouton pour signer.
 /// Tant que tout le monde n'a pas signé ce règlement-là, la tontine ne peut pas démarrer.
@@ -46,7 +47,14 @@ class TermsSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            if (!terms.ready)
+            if (g.numberMissing)
+              Text(
+                g.isPresident
+                    ? t('Touchez « Modifier la tontine » et donnez votre numéro Mobile Money : sans lui, personne ne peut signer.')
+                    : t('Le règlement pourra être signé quand le président aura donné son numéro Mobile Money.'),
+                key: const Key('number_missing'),
+              )
+            else if (!terms.ready)
               Text(t("Le règlement sera à signer quand le président aura fixé l'ordre des tours."))
             else ...[
               Text(
@@ -191,6 +199,11 @@ class _SignDialogState extends State<_SignDialog> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Le risque en premier : sur un petit écran, le bas du règlement est caché
+                  if (g.presidentCollects) ...[
+                    CollectionWarning(president: g.presidentName, mine: g.isPresident),
+                    const SizedBox(height: 10),
+                  ],
                   InfoRow(t('Cotisation par tour'), formatAmount(g.contributionAmountMinor, g.currency)),
                   InfoRow(t('Fréquence'), frequencyLabels[g.frequency] ?? g.frequency),
                   InfoRow(t('Premier tour'), formatDate(g.startDate)),
@@ -214,12 +227,21 @@ class _SignDialogState extends State<_SignDialog> {
                   if (g.terms?.dueDates[widget.me.membershipId] case final date?)
                     InfoRow(t('Vous recevrez le'), formatDate(date)),
                   const SizedBox(height: 10),
-                  Text(
-                    t(
+                  Text(switch ((g.presidentCollects, g.isPresident)) {
+                    (false, _) => t(
                       "Je m'engage à payer ma cotisation à chaque tour, directement au bénéficiaire, et à la déclarer dans Mchango. {notice}",
                       {'notice': noCustodyNotice},
                     ),
-                  ),
+                    (true, false) => t(
+                      "Je m'engage à payer ma cotisation à chaque tour, sur le numéro du président, et à la déclarer dans Mchango. {notice}",
+                      {'notice': noCustodyNotice},
+                    ),
+                    (true, true) => t(
+                      "Je m'engage à remettre à chaque tour toute la somme au bénéficiaire, ma cotisation comprise, et à le déclarer dans Mchango. {notice}",
+                      {'notice': noCustodyNotice},
+                    ),
+                  }),
+                  if (g.presidentCollects) CollectionNumbers(g.collectionAccounts),
                 ],
               ),
             ),

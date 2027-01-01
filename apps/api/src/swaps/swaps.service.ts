@@ -160,7 +160,8 @@ export class SwapsService {
         // Verrou sur les deux tours, dans un ordre fixe (pas d'interblocage entre deux échanges)
         const turns = await q.query<TurnState & { beneficiary_membership_id: string }>(
           `SELECT c.id, c.cycle_number, c.status, c.due_date::text AS due_date, c.beneficiary_membership_id,
-                  (SELECT count(*)::int FROM contributions k WHERE k.cycle_id = c.id AND k.status <> 'rejected') AS declared
+                  (SELECT count(*)::int FROM contributions k WHERE k.cycle_id = c.id AND k.status <> 'rejected')
+                  + (SELECT count(*)::int FROM remittances r WHERE r.cycle_id = c.id) AS declared
            FROM cycles c WHERE c.group_id = $1 AND c.cycle_number IN ($2, $3)
            ORDER BY c.cycle_number FOR UPDATE`,
           [s.group_id, s.requester_cycle_number, s.target_cycle_number],

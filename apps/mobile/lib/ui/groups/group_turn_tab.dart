@@ -10,6 +10,7 @@ import '../cycles/payments_to_confirm.dart';
 import 'group_screen.dart';
 import 'group_turns.dart';
 import 'group_widgets.dart';
+import 'number_replacement.dart';
 import 'relaunch_screen.dart';
 
 /// Onglet « Tour » : le tour en cours en entier, puis tous les tours.
@@ -38,6 +39,7 @@ class GroupTurnTab extends StatelessWidget {
     final open = board.openCycle;
     void openCycle(int n) => onOpen(CycleScreen(group: g, cycleNumber: n));
     final before = <Widget>[
+      if (NumberReplacement.urgent(g)) NumberReplacement(group: g, onChanged: onChanged),
       for (final s in swaps)
         if (s.isPending && (s.targetMembershipId == me || s.requesterMembershipId == me))
           Padding(
